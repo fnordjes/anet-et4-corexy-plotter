@@ -1,0 +1,9 @@
+*.stl
+*.3mf
+firmware/Marlin/
+.~*.lock
+pipeline/.venv/
+backup/
+out/
+__pycache__/
+.superpowers/
