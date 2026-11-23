@@ -1,0 +1,3 @@
+vpype>=1.14
+vpype-gcode>=0.13
+pytest
