@@ -21,12 +21,14 @@ _PROFILE = """\
 [gwrite.et4plotter]
 unit = "mm"
 invert_y = true
-document_start = "G21\\nG90\\nG28 X Y\\nM280 P0 S{up}\\nG4 P{dwell}\\n"
-segment_first = "G0 X{{x:.3f}} Y{{y:.3f}}\\nM280 P0 S{down}\\nG4 P{dwell}\\n"
+document_start = "G21\\nG90\\nM400\\nM280 P0 S{up}\\nG4 P{dwell}\\nG28 X Y\\n"
+segment_first = "G0 X{{x:.3f}} Y{{y:.3f}}\\nM400\\nM280 P0 S{down}\\nG4 P{dwell}\\n"
 segment = "G1 X{{x:.3f}} Y{{y:.3f}} F{speed}\\n"
-segment_last = "G1 X{{x:.3f}} Y{{y:.3f}} F{speed}\\nM280 P0 S{up}\\nG4 P{dwell}\\n"
-document_end = "M280 P0 S{up}\\nG0 X0 Y{park_y}\\n"
+segment_last = "G1 X{{x:.3f}} Y{{y:.3f}} F{speed}\\nM400\\nM280 P0 S{up}\\nG4 P{dwell}\\n"
+document_end = "M400\\nM280 P0 S{up}\\nG0 X0 Y{park_y}\\n"
 """
+# M400 before every M280: Marlin executes M280 as soon as it is parsed (it only
+# synchronises with POLARGRAPH), so without it the pen moves while queued moves still run.
 
 
 def make_gcode(svg: Path, out: Path, pen_up: int, pen_down: int, speed: int = 3000) -> Path:
@@ -73,6 +75,8 @@ def check_gcode(text: str, sheet: tuple[float, float] = SHEET, pen_down: int | N
                     problems.append(f"line {n}: {axis}{m.group(1)} outside 0..{limit:g} mm")
 
     for i, angle in servo:
+        if not (i > 0 and lines[i - 1].startswith("M400")):
+            problems.append(f"line {i + 1}: pen move without M400 before it (would run mid-move)")
         if angle in downs and not (i + 1 < len(lines) and lines[i + 1].startswith("G4 ")):
             problems.append(f"line {i + 1}: pen down without a G4 dwell after it")
 

@@ -83,3 +83,23 @@ def test_calibration_svg_keeps_true_scale(tmp_path):
                 x1, y1 = coords(nxt[0])[0][0], coords(nxt[0])[1][0]
                 strokes.append(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5)
     assert sum(1 for s in strokes if abs(s - 100) < 0.01) >= 2
+
+
+def test_every_pen_move_waits_for_motion_to_finish(tmp_path):
+    # Marlin runs M280 as soon as it is parsed (it only synchronises with POLARGRAPH),
+    # so each pen move must be preceded by M400 or the pen drops/lifts mid-move.
+    lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
+    pen = [i for i, l in enumerate(lines) if l.startswith("M280")]
+    assert pen
+    assert all(i > 0 and lines[i - 1].startswith("M400") for i in pen)
+
+
+def test_pen_is_lifted_before_homing(tmp_path):
+    lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
+    home = next(i for i, l in enumerate(lines) if l.startswith("G28"))
+    assert any(l.startswith("M280 P0 S90") for l in lines[:home])
+
+
+def test_check_gcode_flags_pen_move_without_m400():
+    g = "M400\nM280 P0 S90\nG0 X10 Y10\nM280 P0 S40\nG4 P150\nG1 X20 Y10\nM400\nM280 P0 S90\n"
+    assert check_gcode(g, pen_down=40) != []

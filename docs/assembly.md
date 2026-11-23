@@ -51,7 +51,10 @@ Follow `firmware/build.md`: back up → OpenBLT → `out/firmware.srec` on the S
 | Servo on PA2, powered from the buck converter | `M280 P0 S<up>` / `S<down>` lift and drop the pen | |
 | Find the angles: pen tip ≥ 3 mm above the paper when up; the horn clears the collar when down | up = ___ down = ___ | |
 | 20 fast up/down cycles, then `M115` | no reset, no USB disconnect | |
-| `G28 X Y`, then `G1 X100 Y100 F3000` | pen moves diagonally up and to the right (fix with `INVERT_X/Y_DIR` or by swapping the motor plugs) | |
+| Set the driver current (Vref) low to moderate before the motors move | motors hold, stay cool to the touch | |
+| `M119`, then press each endstop by hand and run `M119` again | each switch reads `open` when released and `TRIGGERED` when pressed (else flip `X/Y_MIN_ENDSTOP_INVERTING`) | |
+| **Before any homing:** gantry in the middle, `G91`, `G1 X10 F600`, then `G1 Y10 F600`, then `G90`. Each single-axis move turns **both** CoreXY motors, so it tests both | X moves right, Y moves back (away from you). Symptoms: X moves along Y (or Y along X) → swap the two motor plugs. X moves left → invert `INVERT_X_DIR`. Y moves forward → invert `INVERT_Y_DIR`. Diagonal movement → one motor reversed: flip that motor's plug orientation | |
+| Only then `G28 X Y` (keep a hand on the power switch) | carriage homes to the front-left and stops on the switches | |
 | Move the pen to the sheet corners and adjust `X/Y_MIN_POS` / `X/Y_MAX_POS` if needed | pen reaches (0, 0) and (210, 297) | |
 
 ## 4. Calibrate (plan Task 9)
