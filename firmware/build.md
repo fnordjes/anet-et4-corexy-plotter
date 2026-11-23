@@ -1,0 +1,82 @@
+# Firmware: Marlin for the ET4-MB v1.1 plotter
+
+- Marlin **2.1.2.5** (tag `2.1.2.5`), started from `config/examples/Anet/ET4` of
+  MarlinFirmware/Configurations `release-2.1.2.5`.
+- The stock example files are committed first (commit "stock Marlin 2.1.2.5 Anet ET4
+  example configs"), so `git diff` on `firmware/Configuration*.h` shows exactly what the
+  plotter changes.
+- Build: `Anet_ET4_OpenBLT` → **SUCCESS**, flash 82,416 B (7.9 %), RAM 10,124 B (7.7 %),
+  output `firmware.srec`. `GcodeSuite::M280` and `servo_init` are linked.
+
+## What the plotter config changes
+
+| Area | Setting |
+|---|---|
+| Kinematics | `COREXY`, two axes only (`Z_DRIVER_TYPE` and `E0_DRIVER_TYPE` off, `EXTRUDERS 0`) |
+| Heaters | `TEMP_SENSOR_0 0`, `TEMP_SENSOR_BED 0`, PID and thermal protection off |
+| Motion | 80 steps/mm (GT2 20T, 1/16), max 200 mm/s, accel 2000 / print 800, homing 40 mm/s |
+| Work area | origin = **front-left corner of the A4 sheet**; X −9…219, Y −16…303 (from CAD, re-measure) |
+| Pen lift | `NUM_SERVOS 1`, `SERVO0_PIN PA2` (filament-sensor connector) |
+| Off | probe, bed levelling, runout sensor, power-loss recovery, babystepping, pause, nozzle park, **touchscreen UI** |
+
+The touchscreen stays dark: Marlin's ET4 colour UI assumes a Z axis and an extruder.
+Plotting runs over USB.
+
+## Rebuild
+
+```bash
+cd firmware
+python -m venv .venv && .venv/Scripts/pip install platformio
+git clone --depth 1 --branch 2.1.2.5 https://github.com/MarlinFirmware/Marlin.git Marlin
+cp Configuration.h Configuration_adv.h Marlin/Marlin/
+cd Marlin && ../.venv/Scripts/pio run -e Anet_ET4_OpenBLT
+# -> Marlin/.pio/build/Anet_ET4_OpenBLT/firmware.srec
+```
+
+## Flashing (owner, with the ST-Link) — do in this order
+
+1. **Back up the stock firmware first.**
+   Connect the ST-Link to the board's SWD header: GND, SWCLK, SWDIO. Power the board from
+   24 V. Then run (STM32CubeProgrammer CLI):
+   ```
+   STM32_Programmer_CLI -c port=SWD -r32 0x08000000 0x100000 backup/et4-stock.bin
+   ```
+   Expected: a 1,048,576-byte file. Record its SHA-256 below. (`backup/` is git-ignored.)
+   If the read fails with "Can not connect to target", lower the SWD frequency.
+2. **Flash OpenBLT** (the ET4 build from https://github.com/davidtgbe/openblt releases) at
+   `0x08000000`:
+   ```
+   STM32_Programmer_CLI -c port=SWD -w openblt_et4.bin 0x08000000 -v
+   ```
+   Expected: "File download complete" and the board no longer boots the stock UI.
+3. **Copy `firmware.srec` to the SD card root** and power the board up. OpenBLT flashes it.
+4. Connect USB, 115200 baud: `M115` must report Marlin 2.1.2.5.
+
+To go back to stock: write `backup/et4-stock.bin` to `0x08000000` with the ST-Link.
+
+## Servo wiring and test
+
+- Servo signal → **PA2** (filament-sensor connector, signal pin).
+- Servo + and − → the **24 V → 5 V buck converter**, never the board's 5 V.
+- Buck converter − tied to the board's GND.
+
+Test: `M280 P0 S90`, then `M280 P0 S40`. The horn must move both times. Then run 20 cycles
+(Review Focus 4):
+
+```
+M280 P0 S90
+G4 P100
+M280 P0 S40
+G4 P100
+```
+
+Then send `M115`. The board must not reset or drop the USB connection.
+
+**If the servo twitches or doesn't move:** the connector's input filter (pull-up plus
+capacitor) may be rounding off the pulse. Try the probe port instead: set
+`SERVO0_PIN PC3`, rebuild, and move the signal wire. Marlin's own note says the probe
+port may need its RC filter removed for servo use.
+
+## Stock firmware backup
+
+- SHA-256: _(fill in after step 1)_

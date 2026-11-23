@@ -7,3 +7,5 @@ backup/
 out/
 __pycache__/
 .superpowers/
+firmware/.venv/
+firmware/Configurations/
