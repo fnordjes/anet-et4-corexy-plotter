@@ -60,3 +60,26 @@ def test_check_gcode_flags_missing_dwell():
 
 def test_check_gcode_flags_ending_pen_down():
     assert check_gcode("M280 P0 S40\nG4 P150\nG1 X10 Y10\n", pen_down=40) != []
+
+
+CAL = Path(__file__).parents[1] / "calibration.svg"
+
+
+def test_calibration_svg_keeps_true_scale(tmp_path):
+    g = make_gcode(CAL, tmp_path / "cal.gcode", 90, 40).read_text()
+    assert check_gcode(g, pen_down=40) == []
+    xs, ys = drawn_coords(g)
+    # The 200 x 287 frame fills the 5 mm margin box exactly, so nothing is rescaled.
+    assert abs(min(xs) - 5) < 0.01 and abs(max(xs) - 205) < 0.01
+    assert abs(min(ys) - 5) < 0.01 and abs(max(ys) - 292) < 0.01
+    # Both 100 mm ruler strokes are present at true length.
+    lines = g.splitlines()
+    strokes = []
+    for i, l in enumerate(lines):
+        if l.startswith("G0 "):
+            x0, y0 = coords(l)[0][0], coords(l)[1][0]
+            nxt = [m for m in lines[i + 1 : i + 5] if m.startswith("G1 ")]
+            if nxt:
+                x1, y1 = coords(nxt[0])[0][0], coords(nxt[0])[1][0]
+                strokes.append(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5)
+    assert sum(1 for s in strokes if abs(s - 100) < 0.01) >= 2

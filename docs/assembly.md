@@ -1,0 +1,70 @@
+# Build checklist: what's left for the owner
+
+Each step lists its pass criterion. Write results in the **Result** column.
+
+## 0. Measure and buy (plan Task 1)
+
+| Step | Pass | Result |
+|---|---|---|
+| Caliper the wheel (OD, width), eccentric spacer OD, idler OD/bore, and the distance from a wheel's axle centre to the profile face it rolls on (`wheel_gap`). Put the values in `docs/parts-measured.md` | values recorded | |
+| Roll each profile on a flat table | bow ≤ 0.3 mm (a bowed 358 mm 20×20 → use the 385 mm 20×40 as the beam) | |
+| Count drive pulleys vs idlers among the 4 pulleys | — | |
+| Read the stepper-driver chips on the ET4-MB v1.1 (A4988-class or TMC2208) | — | |
+| Measure your GT2 pulley: belt-centre to top of hub. CAD assumes 11 mm (`pul_off`) | — | |
+| Buy: 5 m GT2 6 mm belt, 2–4 GT2 idlers (3 mm bore), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws, zip ties, bed board ≥ 260 × 350 mm | — | |
+
+If a measured value differs from the nominal one, tell Claude. The CAD parameters update and the STLs get re-exported.
+
+## 1. Print (PETG, 0.2 mm layers, 4 perimeters, 40 % infill)
+
+| Part (`cad/stl/`) | Qty | Orientation |
+|---|---|---|
+| `y-carriage-left.stl` | 1 | plate down |
+| `y-carriage-right.stl` | 1 | plate down |
+| `wheel-spacer-6.5mm.stl` | 4 | flat |
+| `motor-corner-left.stl` | 1 | base down (motor plate bridges, add supports under it) |
+| `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
+| `pen-carriage.stl` | 1 | flat back face down, supports for the Ø18 bore |
+| `pen-slide.stl` | 1 | standing on the collar |
+| `endstop-mount.stl` | 2 | flat |
+
+**Print one Y carriage first** and fit it on a rail offcut with the eccentric set. It must roll freely with no rocking you can feel when you twist it. If it doesn't, `wheel_gap` is off.
+
+## 2. Assemble (plan Task 6)
+
+| Step | Pass | Result |
+|---|---|---|
+| Rails (2 × 400 mm 20×40, flat) + cross members (330 mm 20×40 back, 330 mm 20×20 front) on the bed board | frame diagonals equal within **1 mm** | |
+| Motor corners onto the rail ends (M5 into the end hole at x = ±175) and the back cross member (M5 + T-nut) | — | |
+| Y carriages (wheels + spacers), beam (358 mm 20×20) into the carriage seats, 2 × M5 each | belts off: gantry slides front to back with no binding; beam parallel to the front cross member within **0.5 mm** at both ends | |
+| Pen carriage on the beam (2 wheels on top, eccentric underneath, 1 mm washers) | rolls freely, no play | |
+| Belts: upper loop at 45 mm, lower loop at 35 mm (see `docs/parts-measured.md`, belt routing table). Ends wrap the pen-carriage posts and are zip-tied | both belts give the same tone when plucked; pushing the pen carriage diagonally doesn't rotate the gantry | |
+| Endstops: X on the left Y carriage (M3 holes), Y at the front-left rail | — | |
+| Pen slide in the bore | drops freely under its own weight from any height | |
+
+## 3. Firmware and servo (plan Task 7)
+
+Follow `firmware/build.md`: back up → OpenBLT → `out/firmware.srec` on the SD card → `M115`. Then:
+
+| Step | Pass | Result |
+|---|---|---|
+| Servo on PA2, powered from the buck converter | `M280 P0 S<up>` / `S<down>` lift and drop the pen | |
+| Find the angles: pen tip ≥ 3 mm above the paper when up; the horn clears the collar when down | up = ___ down = ___ | |
+| 20 fast up/down cycles, then `M115` | no reset, no USB disconnect | |
+| `G28 X Y`, then `G1 X100 Y100 F3000` | pen moves diagonally up and to the right (fix with `INVERT_X/Y_DIR` or by swapping the motor plugs) | |
+| Move the pen to the sheet corners and adjust `X/Y_MIN_POS` / `X/Y_MAX_POS` if needed | pen reaches (0, 0) and (210, 297) | |
+
+## 4. Calibrate (plan Task 9)
+
+```
+python pipeline/plot.py pipeline/calibration.svg out/cal.gcode --up <up> --down <down>
+pronsole  →  connect COMx 115200  →  load out/cal.gcode  →  print
+```
+
+| Check | Pass | Result |
+|---|---|---|
+| Both 100 mm rulers | 100.0 ± 0.3 mm (else `M92 X<80·100/measured> Y<…>`, `M500`) | |
+| Diagonals of the 200 × 287 frame | equal within 1 mm (else re-square the frame, even out belt tension) | |
+| 50 mm circle | closes | |
+| Corner squares | sharp corners, no late starts, no drag lines between strokes (else raise the `G4` dwell or the up angle) | |
+| First generative drawing of your choice | 🎉 | |

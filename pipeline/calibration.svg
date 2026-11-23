@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <!-- A4 portrait calibration sheet for the pen plotter. All sizes in mm. -->
+  <g fill="none" stroke="black" stroke-width="0.3">
+    <!-- 200 x 287 frame (5 mm margin) with both diagonals: diagonals must match within 1 mm -->
+    <rect x="5" y="5" width="200" height="287"/>
+    <path d="M5 5 L205 292"/>
+    <path d="M205 5 L5 292"/>
+    <!-- 10 mm squares near the four corners: corners must be sharp, strokes start on time -->
+    <rect x="10" y="10" width="10" height="10"/>
+    <rect x="190" y="10" width="10" height="10"/>
+    <rect x="10" y="277" width="10" height="10"/>
+    <rect x="190" y="277" width="10" height="10"/>
+    <!-- 50 mm circle in the centre: must close -->
+    <circle cx="105" cy="148.5" r="25"/>
+    <!-- 100 mm rulers along X and Y, with end ticks (measure with calipers: 100.0 +/- 0.3) -->
+    <path d="M55 40 L155 40"/>
+    <path d="M55 36 L55 39"/>
+    <path d="M155 36 L155 39"/>
+    <path d="M40 98.5 L40 198.5"/>
+    <path d="M36 98.5 L39 98.5"/>
+    <path d="M36 198.5 L39 198.5"/>
+  </g>
+</svg>
