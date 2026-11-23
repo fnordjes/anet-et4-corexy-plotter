@@ -69,3 +69,22 @@ Stacked, uncrossed CoreXY. No front idlers.
 - Endstop mount: 40 × 14 × 4 plate, M5 T-nut hole + 3.4 mm slot for switch boards with 9.5–19 mm hole spacing.
 
 ![belt paths](img/belt-paths-top.png)
+
+## Pen carriage (Task 5, `cad/pen-carriage.sc`)
+
+Global frame; beam centre at (x, 0, 40), beam 2020 spans y −10…10, z 30…50.
+
+| Value | Setting |
+|---|---|
+| wheels | 2 fixed on top of the beam at x = ±15, z = 59.85; 1 eccentric underneath at x = 0, z = 20.15 (centres 40 ± (10 + wheel_gap)); 1 mm washer between plate and wheel |
+| belt anchors | vertical Ø6 posts at x = ±30, y = −17.5 between caps; belt wraps the post and is zip-tied to itself; both loops on the same post (z 35 / 45) |
+| pen axis | **`pen_dx` = 0, `pen_dy` = −30 mm** (30 mm in front of the beam centreline) |
+| pen slide | sleeve OD 17.5 / ID 12.4 in an Ø18 bore, 54 mm long; lift collar Ø30 at the top; M3 thumb screw (tap 2.5 mm) near the bottom; ~8.1 cm³ (~10 g PETG) + pen ≈ 20 g pressing down |
+| servo | MG90S/SG90 pocket 12.5 × 23.1 mm, shaft pointing back (+y) at about (22.1, −33, 52); horn lies under the collar; ears screwed with M2 at 28.5 mm spacing |
+| carriage width | 68 mm (with anchors) → pen X range ±114 mm (sheet needs ±105) |
+
+**Sheet position:** because the pen sits 30 mm in front of the beam, the sheet is centred at **y = −25** in the frame (pen Y range −190…130, sheet −173.5…123.5).
+
+**Printing:** pen carriage on its flat back face (the side against the beam), supports on for the Ø18 bore. Pen slide standing on its collar.
+
+![pen carriage](img/pen-carriage.png)
