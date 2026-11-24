@@ -15,7 +15,9 @@ Each step lists its pass criterion. Write results in the **Result** column.
 
 If a measured value differs from the nominal one, tell Claude. The CAD parameters update and the STLs get re-exported.
 
-## 1. Print (PETG, 0.2 mm layers, 4 perimeters, 40 % infill)
+## 1. Print (PETG or PLA, 0.2 mm layers, 4 perimeters, 40 % infill)
+
+Either works indoors. PETG resists creep under belt tension and heat better; PLA is stiffer and easier to print. On the Prusa Mini, print PETG on the textured sheet (on smooth PEI use glue stick as a release layer).
 
 | Part (`cad/stl/`) | Qty | Orientation |
 |---|---|---|
