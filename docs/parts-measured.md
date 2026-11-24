@@ -6,10 +6,11 @@ They are SolidCraft parameters of the same name; change them with
 
 | Parameter | Value | Status | What it is |
 |---|---|---|---|
-| `wheel_od` | 24.0 | nominal | V-wheel outer diameter |
-| `wheel_w` | 11.0 | nominal | V-wheel width |
-| `wheel_gap` | 9.85 | nominal | wheel axle centre to the profile face it runs on |
-| `ecc_d` | 7.1 | nominal | eccentric spacer outer diameter |
+| `wheel_od` | 24.0 | measured | V-wheel outer diameter |
+| `wheel_w` | 10.5 | measured | V-wheel width |
+| `wheel_gap` | 10.3 | measured | wheel axle centre to the profile face it runs on (H 42.3 − 20 − 24/2) |
+| `ecc_d` | 7.0 | measured | eccentric spacer collar diameter (round part, not the hex) |
+| eccentric heights | 2 / 6.5 / 0.5 | measured | collar into the plate 2 mm, hex 6.5 mm, small shoulder towards the wheel 0.5 mm (9 mm overall), shoulder Ø7.0: wheel sits **7.0 mm** from the plate |
 | `slot_w` | 6.0 | nominal | profile slot opening |
 | `idler_od` | 18.0 | nominal | idler outer diameter |
 | `idler_bore` | 3.0 | nominal | idler bore |
@@ -40,10 +41,10 @@ Local frame: rail centre at x = 0, **rail top face at z = 0**, inner side (towar
 
 | Value | Setting |
 |---|---|
-| `ycar_w` | 2·(20 + wheel_gap) + 14 = 73.7 mm (layout assumed 70 → X travel 246 mm, still ≥ 220) |
-| plate | 8 mm, 2 mm above the rail top |
-| wheels | 2 fixed on the inner side at y = ±18 (M5 button head, counterbored), 1 eccentric on the outer side at y = 0 (7.4 mm hole) |
-| wheel spacer | separate printed tube 12 × 6.5 mm (prints flat; 4 needed) — fits between plate and wheel |
+| `ycar_w` | 2·(20 + wheel_gap) + 14 = 74.6 mm (layout assumed 70 → X travel 245 mm, still ≥ 220) |
+| plate | 8 mm, `plate_z0` = ecc_h + wheel_w/2 − 10 = 2.25 mm above the rail top (wheel mid-plane on the groove) |
+| wheels | 2 fixed on the inner side at y = ±18 (M5 button head, counterbored), 1 eccentric on the outer side at y = 0 (7.3 mm hole for the 7.0 collar) |
+| wheel spacer | separate printed part copying the eccentric: Ø12 × 6.5 mm + Ø7 × 0.5 mm step that touches only the bearing inner race (7.0 mm total; 4 needed) |
 | `belt_z1` | **15 mm** above rail top (lower loop); upper loop at 15 + `belt_dz` = **25 mm** |
 | `belt_dz` | **10 mm** (not 8: a flanged GT2 idler is ~8.5 mm tall) |
 | idler post | M3 through the plate at (−10, −3); both idlers stacked on it |

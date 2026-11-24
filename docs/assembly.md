@@ -11,7 +11,7 @@ Each step lists its pass criterion. Write results in the **Result** column.
 | Count drive pulleys vs idlers among the 4 pulleys | — | |
 | Read the stepper-driver chips on the ET4-MB v1.1 (A4988-class or TMC2208) | — | |
 | Measure your GT2 pulley: belt-centre to top of hub. CAD assumes 11 mm (`pul_off`) | — | |
-| Buy: 5 m GT2 6 mm belt, 2–4 GT2 idlers (3 mm bore), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws, zip ties, bed board ≥ 260 × 350 mm | — | |
+| Buy: 5 m GT2 6 mm belt, 2–4 GT2 idlers (3 mm bore), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws, zip ties, one flat base board ≈ 450 × 420 mm (frame and sheet both sit on it; the drawing area alone is 260 × 350) | — | |
 
 If a measured value differs from the nominal one, tell Claude. The CAD parameters update and the STLs get re-exported.
 
@@ -21,7 +21,7 @@ If a measured value differs from the nominal one, tell Claude. The CAD parameter
 |---|---|---|
 | `y-carriage-left.stl` | 1 | plate down |
 | `y-carriage-right.stl` | 1 | plate down |
-| `wheel-spacer-6.5mm.stl` | 4 | flat |
+| `wheel-spacer-7mm.stl` | 4 | wide end down, small 0.5 mm step on top |
 | `motor-corner-left.stl` | 1 | base down (motor plate bridges, add supports under it) |
 | `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
 | `pen-carriage.stl` | 1 | flat back face down, supports for the Ø18 bore |
