@@ -11,7 +11,7 @@ Each step lists its pass criterion. Write results in the **Result** column.
 | Count drive pulleys vs idlers among the 4 pulleys | — | |
 | Read the stepper-driver chips on the ET4-MB v1.1 (A4988-class or TMC2208) | — | |
 | Measure your GT2 pulley: belt-centre to top of hub. CAD assumes 11 mm (`pul_off`) | — | |
-| Buy: 5 m GT2 6 mm belt, 2–4 GT2 idlers (3 mm bore), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws, zip ties, one flat base board ≈ 450 × 420 mm (frame and sheet both sit on it; the drawing area alone is 260 × 350) | — | |
+| Buy: 5 m GT2 6 mm belt, 4 GT2 idlers, 5 mm bore, flanged, 6 mm belt (match the ET4 ones: smooth, Ø16 running surface, Ø20 flange, 9 mm tall; tell Claude if yours differ), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws, zip ties, one flat base board ≈ 450 × 420 mm (frame and sheet both sit on it; the drawing area alone is 260 × 350) | — | |
 
 If a measured value differs from the nominal one, tell Claude. The CAD parameters update and the STLs get re-exported.
 

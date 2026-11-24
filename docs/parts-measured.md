@@ -12,8 +12,8 @@ They are SolidCraft parameters of the same name; change them with
 | `ecc_d` | 7.0 | measured | eccentric spacer collar diameter (round part, not the hex) |
 | eccentric heights | 2 / 6.5 / 0.5 | measured | collar into the plate 2 mm, hex 6.5 mm, small shoulder towards the wheel 0.5 mm (9 mm overall), shoulder Ø7.0: wheel sits **7.0 mm** from the plate |
 | `slot_w` | 6.0 | nominal | profile slot opening |
-| `idler_od` | 18.0 | nominal | idler outer diameter |
-| `idler_bore` | 3.0 | nominal | idler bore |
+| `idler_od` | 16.2 | measured | idler running-surface diameter (smooth, flange Ø20, height 9) |
+| `idler_bore` | 5.0 | measured | idler bore (ET4 mounted it on a plain M5 button-head screw) |
 | drive pulleys / idlers | ? / ? | to count | of the 4 pulleys on hand |
 | driver chips | ? | to read | on the ET4-MB v1.1 |
 
