@@ -23,7 +23,7 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 |---|---|---|
 | `y-carriage-left.stl` | 1 | plate down |
 | `y-carriage-right.stl` | 1 | plate down |
-| `wheel-spacer-7mm.stl` | 4 | wide end down, small 0.5 mm step on top |
+| `wheel-spacer-7mm.stl` | 6 | wide end down, small 0.5 mm step on top |
 | `motor-corner-left.stl` | 1 | base down (motor plate bridges, add supports under it) |
 | `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
 | `pen-carriage.stl` | 1 | flat back face down, supports for the Ø18 bore |
@@ -37,9 +37,10 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | Step | Pass | Result |
 |---|---|---|
 | Rails (2 × 400 mm 20×40, flat) + cross members (330 mm 20×40 back, 330 mm 20×20 front) on the bed board | frame diagonals equal within **1 mm** | |
+| Drive pulleys on the motor shafts, **hub towards the motor**, pulley top 6.3 mm from the motor face (set screw on the shaft flat) | belt centre at 35 / 45 mm | |
 | Motor corners onto the rail ends (M5 into the end hole at x = ±175) and the back cross member (M5 + T-nut) | — | |
 | Y carriages (wheels + spacers), beam (358 mm 20×20) into the carriage seats, 2 × M5 each | belts off: gantry slides front to back with no binding; beam parallel to the front cross member within **0.5 mm** at both ends | |
-| Pen carriage on the beam (2 wheels on top, eccentric underneath, 1 mm washers) | rolls freely, no play | |
+| Pen carriage on the beam (2 wheels on top, eccentric underneath, 7 mm printed spacers on the top wheels) | rolls freely, no play | |
 | Belts: upper loop at 45 mm, lower loop at 35 mm (see `docs/parts-measured.md`, belt routing table). Ends wrap the pen-carriage posts and are zip-tied | both belts give the same tone when plucked; pushing the pen carriage diagonally doesn't rotate the gantry | |
 | Endstops: X on the left Y carriage (M3 holes), Y at the front-left rail | — | |
 | Pen slide in the bore | drops freely under its own weight from any height | |
