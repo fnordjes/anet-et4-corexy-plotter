@@ -47,7 +47,7 @@ Local frame: rail centre at x = 0, **rail top face at z = 0**, inner side (towar
 | wheel spacer | separate printed part copying the eccentric: Ø12 × 6.5 mm + Ø7 × 0.5 mm step that touches only the bearing inner race (7.0 mm total; 4 needed) |
 | `belt_z1` | **15 mm** above rail top (lower loop); upper loop at 15 + `belt_dz` = **25 mm** |
 | `belt_dz` | **10 mm** (not 8: a flanged GT2 idler is ~8.5 mm tall) |
-| idler post | M3 through the plate at (−10, −3); both idlers stacked on it |
+| idler post | M5 (Ø5.4 hole) at (belt_yrun_x + idler_od/2, belt_xrun_y + idler_od/2) = (−10.9, −3.9), in a Ø23 × 0.75 mm recess. Stack from the plate: washer, lower idler, washer, upper idler, washer, nut (M5 × ~35 from below) |
 | belt X-runs | in front of the beam at y = −12 (beam front face −10) |
 | belt Y-runs | above the rail at x = −19 |
 | beam seat | beam end at x = 6, back wall with 2 × M5 into the beam's rear slot (x = 10, 18; z = 20) |
