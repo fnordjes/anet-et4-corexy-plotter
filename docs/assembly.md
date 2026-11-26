@@ -45,6 +45,22 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | Endstops: X on the left Y carriage (M3 holes), Y at the front-left rail | — | |
 | Pen slide in the bore | drops freely under its own weight from any height | |
 
+### Wiring
+
+The X motor, the X endstop and the servo signal go through the ET4's 20-pin ribbon to its head board **ET5_END(IFB)_V1.0**. Screw the head board down near the left back corner (it no longer moves). Only the X endstop cable runs to a moving part (the left Y carriage): leave a loop of slack.
+
+| Signal | Board, socket | Notes |
+|---|---|---|
+| Motor at the back-left corner (CoreXY "X" / A) | head board **S-X X-M** (6-pin, J3) | 4 of the 6 pins are the motor, 2 the X endstop. Reuse the ET4 cable; split off the endstop pair |
+| X endstop (left Y carriage) | head board **S-X X-M**, endstop pair | firmware `X_STOP_PIN` PC13 |
+| Motor at the back-right corner (CoreXY "Y" / B) | main board **Y-M** | extend the cable if it doesn't reach |
+| Y endstop (front-left rail) | main board **S-Y** | |
+| Servo signal | head board **MAT** (2-pin: signal + GND) | firmware `SERVO0_PIN` PA2 (filament-sensor input). Fallback: **LV** (3-pin, probe input PC3), needs a firmware change |
+| Servo + / − | 24 → 5 V buck converter | never the board's 5 V; buck − to board GND (MAT's GND pin) |
+| Not used | E-M, TMP, FAN, S-Z, BL, END; main board Z1-M, Z2-M | |
+
+Which corner motor ends up as A or B is checked in stage 3 (swap the plugs if X moves along Y).
+
 ## 3. Firmware and servo (plan Task 7)
 
 Follow `firmware/build.md`: back up → OpenBLT → `out/firmware.srec` on the SD card → `M115`. Then:
