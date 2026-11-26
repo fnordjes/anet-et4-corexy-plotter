@@ -53,9 +53,10 @@ The X motor, the X endstop and the servo signal go through the ET4's 20-pin ribb
 |---|---|---|
 | Motor at the back-left corner (CoreXY "X" / A) | head board **S-X X-M** (6-pin, J3) | 4 of the 6 pins are the motor, 2 the X endstop. Reuse the ET4 cable; split off the endstop pair |
 | X endstop (left Y carriage) | head board **S-X X-M**, endstop pair | firmware `X_STOP_PIN` PC13 |
-| Motor at the back-right corner (CoreXY "Y" / B) | main board **Y-M** | extend the cable if it doesn't reach |
-| Y endstop (front-left rail) | main board **S-Y** | |
+| Motor at the back-right corner (CoreXY "Y" / B) | main board **Y-M S-Y** (6-pin) | 4 pins motor, 2 pins Y endstop, like S-X X-M. Extend the cable if it doesn't reach |
+| Y endstop (front-left rail) | main board **Y-M S-Y**, endstop pair | |
 | Servo signal | head board **MAT** (2-pin: signal + GND) | firmware `SERVO0_PIN` PA2 (filament-sensor input). Fallback: **LV** (3-pin, probe input PC3), needs a firmware change |
+| Connectors | white sockets: JST **XH** (2.5 mm pitch); ribbon: 20-pin IDC, 2.54 mm, 2 × 10 | make cables with XH housings + crimp contacts, or splice and solder |
 | Servo + / − | 24 → 5 V buck converter | never the board's 5 V; buck − to board GND (MAT's GND pin) |
 | Not used | E-M, TMP, FAN, S-Z, BL, END; main board Z1-M, Z2-M | |
 
