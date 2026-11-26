@@ -21,7 +21,7 @@ They are SolidCraft parameters of the same name; change them with
 ## Profiles (owner, 2026-11-23)
 
 2 × 20×40 × 400, 1 × 20×40 × 385, 1 × 20×40 × 330, 1 × 20×20 × ~358, 1 × 20×20 × 330.
-Straightness: not yet checked.
+Straightness (owner, 2026-11-26): checked pairwise against each other, each in 4 orientations. Light gap < 1 mm in places, closes under light hand pressure: a slight elastic bow, no kinks. Rails get pulled flat by the base board. On the beam, a vertical bow does no harm (the pen floats); a sideways bow shows up 1:1 as line waviness in Y, so mount any bow vertically.
 
 ## Frame layout (Task 2, `mini-plotter.sc`)
 

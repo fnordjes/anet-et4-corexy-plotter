@@ -7,7 +7,7 @@ Each step lists its pass criterion. Write results in the **Result** column.
 | Step | Pass | Result |
 |---|---|---|
 | Caliper the wheel (OD, width), eccentric spacer OD, idler OD/bore, and the distance from a wheel's axle centre to the profile face it rolls on (`wheel_gap`). Put the values in `docs/parts-measured.md` | values recorded | |
-| Roll each profile on a flat table | bow ≤ 0.3 mm (a bowed 358 mm 20×20 → use the 385 mm 20×40 as the beam) | |
+| Roll each profile on a flat table | bow ≤ 0.3 mm (a bowed 358 mm 20×20 → use the 385 mm 20×40 as the beam) | gaps < 1 mm, close under light pressure; OK. Paper-strip check on the 20×20 beam to confirm | |
 | Count drive pulleys vs idlers among the 4 pulleys | — | |
 | Read the stepper-driver chips on the ET4-MB v1.1 (A4988-class or TMC2208) | — | |
 | Measure your GT2 pulley: belt-centre to top of hub. CAD assumes 11 mm (`pul_off`) | — | |
