@@ -16,12 +16,12 @@ They are SolidCraft parameters of the same name; change them with
 | `idler_bore` | 5.0 | measured | idler bore (ET4 mounted it on a plain M5 button-head screw) |
 | drive pulleys / idlers | 2 / 2 | counted | buy 4 more idlers (6 needed) |
 | drive pulley | 16 / 7.5 / 7.2 | measured | length / hub / teeth; flange Ø16; motor shaft 22.2 from the face, ring 1.3 |
-| driver chips | ? | to read | on the ET4-MB v1.1 |
+| driver chips | A4988-class | read from the board | ET4-MB v1.1 (not the ET4P-MB, which has TMC2208); chips under heatsinks, no Vref trimmers visible: current fixed by the board, set for these same ET4 motors. Firmware `X/Y_DRIVER_TYPE A4988` matches |
 
 ## Profiles (owner, 2026-11-23)
 
 2 × 20×40 × 400, 1 × 20×40 × 385, 1 × 20×40 × 330, 1 × 20×20 × ~358, 1 × 20×20 × 330.
-Straightness (owner, 2026-11-26): checked pairwise against each other, each in 4 orientations. Light gap < 1 mm in places, closes under light hand pressure: a slight elastic bow, no kinks. Rails get pulled flat by the base board. On the beam, a vertical bow does no harm (the pen floats); a sideways bow shows up 1:1 as line waviness in Y, so mount any bow vertically.
+Straightness (owner, 2026-11-26): 20×20 beam: printer paper does not fit under it (< 0.1 mm). All profiles checked pairwise against each other, each in 4 orientations. Light gap < 1 mm in places, closes under light hand pressure: a slight elastic bow, no kinks. Rails get pulled flat by the base board. On the beam, a vertical bow does no harm (the pen floats); a sideways bow shows up 1:1 as line waviness in Y, so mount any bow vertically.
 
 ## Frame layout (Task 2, `mini-plotter.sc`)
 

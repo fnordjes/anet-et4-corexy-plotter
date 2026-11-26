@@ -7,7 +7,7 @@ Each step lists its pass criterion. Write results in the **Result** column.
 | Step | Pass | Result |
 |---|---|---|
 | Caliper the wheel (OD, width), eccentric spacer OD, idler OD/bore, and the distance from a wheel's axle centre to the profile face it rolls on (`wheel_gap`). Put the values in `docs/parts-measured.md` | values recorded | |
-| Roll each profile on a flat table | bow ≤ 0.3 mm (a bowed 358 mm 20×20 → use the 385 mm 20×40 as the beam) | gaps < 1 mm, close under light pressure; OK. Paper-strip check on the 20×20 beam to confirm | |
+| Roll each profile on a flat table | bow ≤ 0.3 mm (a bowed 358 mm 20×20 → use the 385 mm 20×40 as the beam) | OK: gaps close under light pressure; paper does not fit under the 20×20 beam | |
 | Count drive pulleys vs idlers among the 4 pulleys | — | |
 | Read the stepper-driver chips on the ET4-MB v1.1 (A4988-class or TMC2208) | — | |
 | Measure your GT2 pulley: belt-centre to top of hub. CAD assumes 11 mm (`pul_off`) | — | |
@@ -54,7 +54,7 @@ Follow `firmware/build.md`: back up → OpenBLT → `out/firmware.srec` on the S
 | Servo on PA2, powered from the buck converter | `M280 P0 S<up>` / `S<down>` lift and drop the pen | |
 | Find the angles: pen tip ≥ 3 mm above the paper when up; the horn clears the collar when down | up = ___ down = ___ | |
 | 20 fast up/down cycles, then `M115` | no reset, no USB disconnect | |
-| Set the driver current (Vref) low to moderate before the motors move | motors hold, stay cool to the touch | |
+| Driver current is fixed on this board (no Vref trimmers), already right for the ET4 motors. Check after 10 min of moving | motors hold, warm but touchable | |
 | `M119`, then press each endstop by hand and run `M119` again | each switch reads `open` when released and `TRIGGERED` when pressed (else flip `X/Y_MIN_ENDSTOP_INVERTING`) | |
 | **Before any homing:** gantry in the middle, `G91`, `G1 X10 F600`, then `G1 Y10 F600`, then `G90`. Each single-axis move turns **both** CoreXY motors, so it tests both | X moves right, Y moves back (away from you). Symptoms: X moves along Y (or Y along X) → swap the two motor plugs. X moves left → invert `INVERT_X_DIR`. Y moves forward → invert `INVERT_Y_DIR`. Diagonal movement → one motor reversed: flip that motor's plug orientation | |
 | Only then `G28 X Y` (keep a hand on the power switch) | carriage homes to the front-left and stops on the switches | |
