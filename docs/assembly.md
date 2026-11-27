@@ -11,7 +11,7 @@ Each step lists its pass criterion. Write results in the **Result** column.
 | Count drive pulleys vs idlers among the 4 pulleys | — | |
 | Read the stepper-driver chips on the ET4-MB v1.1 (A4988-class or TMC2208) | — | |
 | Measure your GT2 pulley: belt-centre to top of hub. CAD assumes 11 mm (`pul_off`) | — | |
-| Buy: 5 m GT2 6 mm belt, 4 GT2 idlers, 5 mm bore, flanged, 6 mm belt (match the ET4 ones: smooth, Ø16 running surface, Ø20 flange, 9 mm tall; tell Claude if yours differ), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws, zip ties, one flat base board, 18 mm Multiplex (birch plywood), at least 480 × 480 mm (frame with motor corners 460 × 470; the drawing area alone is 260 × 350), 6 × M5 × 25 button/socket head + 6 large washers (5.3 × 15) + T-nuts for the rails, 4 feet ≥ 10 mm, 4 × 4 × 20 pan-head wood screws for the corners | — | |
+| Buy: 5 m GT2 6 mm belt, 4 GT2 idlers, 5 mm bore, flanged, 6 mm belt (match the ET4 ones: smooth, Ø16 running surface, Ø20 flange, 9 mm tall; tell Claude if yours differ), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws (4 × M3 × 10, 2 × M3 × 12, 1 × M3 × 10 thumb screw), 4 × LM3UU + 2 × 3 mm rods (on hand), zip ties, one flat base board, 18 mm Multiplex (birch plywood), at least 480 × 480 mm (frame with motor corners 460 × 470; the drawing area alone is 260 × 350), 6 × M5 × 25 button/socket head + 6 large washers (5.3 × 15) + T-nuts for the rails, 4 feet ≥ 10 mm, 4 × 4 × 20 pan-head wood screws for the corners | — | |
 
 If a measured value differs from the nominal one, tell Claude. The CAD parameters update and the STLs get re-exported.
 
@@ -26,8 +26,10 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | `wheel-spacer-7mm.stl` | 6 | wide end down, small 0.5 mm step on top |
 | `motor-corner-left.stl` | 1 | base down (motor plate bridges, add supports under it) |
 | `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
-| `pen-carriage.stl` | 1 | **standing upright** on its bottom edge (pen bore vertical, as on the plotter); supports everywhere, "don't support bridges" on; 5 mm brim |
-| `pen-slide.stl` | 1 | upside down on the clamp hub; supports under the collar (build plate only) |
+| `pen-carriage.stl` | 1 | standing upright on its bottom edge; supports everywhere (belt-post caps), 5 mm brim |
+| `pen-head.stl` | 1 | standing on its bottom (shelf and back plate down, rod holes vertical); supports everywhere (top shelf, servo pads) |
+| `pen-sled.stl` | 1 | upside down (flat top with the lift tab on the bed); no supports. Bearing pockets Ø7.0 print slightly tight: LM3UU press in |
+| `pen-holder.stl` | 1 | upside down (flange on the bed); no supports |
 | `endstop-mount.stl` | 2 | flat |
 
 **Print one Y carriage first** and fit it on a rail offcut with the eccentric set. It must roll freely with no rocking you can feel when you twist it. If it doesn't, `wheel_gap` is off.
@@ -43,7 +45,8 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | Pen carriage on the beam (2 wheels on top, eccentric underneath, 7 mm printed spacers on the top wheels) | rolls freely, no play | |
 | Belts: upper loop at 45 mm, lower loop at 35 mm (see `docs/parts-measured.md`, belt routing table). Ends wrap the pen-carriage posts and are zip-tied | both belts give the same tone when plucked; pushing the pen carriage diagonally doesn't rotate the gantry | |
 | Endstops: X on the left Y carriage (M3 holes), Y at the front-left rail | — | |
-| Pen slide into the bore **from the top** (collar and clamp hub stay above the guide block). Pen down through the slide, tip a few mm below the slide's bottom end; snug the M3 thumb screw in the hub by hand | slide drops freely under its own weight from any height; pen doesn't turn or slip | |
+| Pen head: press 2 LM3UU into each sled pocket (one from the top, one from the bottom, flush). Servo into the head from the front, shaft forward, ears on the pads, 2 × M2. Slide the sled between the shelves, push each 3 mm rod down through the top shelf and the bearings into the bottom shelf's seat (optional: cut the rods to 51 mm). Pen holder onto the sled: 2 × M3 × 12 from the top. **Adjust the pen carriage's eccentric first**, then screw the head to the carriage: 4 × M3 × 10 from the front (they cut their own thread in the carriage) | sled with holder drops freely under its own weight from any height | |
+| Pen into the holder's Ø12.4 bore, tip about 26 mm below the holder with the sled resting on it; snug the M3 thumb screw by hand | pen doesn't turn or slip | |
 
 ### Wiring
 

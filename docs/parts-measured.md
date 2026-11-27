@@ -84,13 +84,14 @@ Global frame; beam centre at (x, 0, 40), beam 2020 spans y −10…10, z 30…50
 | wheels | 2 fixed on top of the beam at x = ±15, z = 60.3; 1 eccentric underneath at x = 0, z = 19.7 (centres 40 ± (10 + wheel_gap)); 7 mm printed spacers (fixed) / the eccentric (bottom) between plate and wheel |
 | plate | back face at `plate_y` = −(wheel_w/2 + ecc_h) = −12.25, 2.25 mm clear of the beam (the first version overlapped the beam by 3.5 mm) |
 | belt anchors | vertical Ø6 posts at x = ±30, y = −15 (tangent to the belt line y = −12) between caps; belt wraps the post and is zip-tied to itself; both loops on the same post (z 35 / 45) |
-| pen axis | **`pen_dx` = 0, `pen_dy` = −33.5 mm** (33.5 mm in front of the beam centreline; the Ø30 collar clears the plate by 1.25 mm) |
-| pen slide | sleeve OD 17.5 / ID 12.4 in an Ø18 bore, 54 mm long; lift collar Ø30 at the top; clamp hub Ø20 × 8 above the collar with the M3 thumb screw (2.5 mm hole, screw cuts its own thread). Everything below the collar is ≤ Ø17.5, so the slide drops in from the top (the first version had the screw boss at the bottom and could not be fitted); ~8.1 cm³ (~10 g PETG) + pen ≈ 20 g pressing down |
-| servo | MG90S/SG90 pocket 12.5 × 23.1 mm, shaft pointing back (+y) at about (22.1, −36.5, 52); horn lies under the collar; ears screwed with M2 at 28.5 mm spacing |
-| carriage width | 68 mm (with anchors) → pen X range ±113.5 mm (sheet needs ±105) |
+| tool head | separate module screwed to the plate front with 4 × M3 at (±19, z 23 / 36) into Ø2.5 holes in the plate, so other tools (laser, rotary tool) can get their own head later. The wheel bolts' front heads sit in Ø11.5 holes in the head's back plate; adjust the eccentric before fitting the head |
+| pen guide | 2 × Ø3 rods at x = ±10, y = −30.25, from the bottom shelf (blind seat, z 15) through the top shelf (z 60–66); the sled (32 × 12 × 24) runs on 4 × LM3UU (2 per rod, pressed into Ø7.0 pockets), travel z 20…60 |
+| pen holder | screwed to the top of the sled with 2 × M3 (x = 0, y = −27.5 / −33); Ø12.4 pen bore at **`pen_dy` = −44.45** (44.45 mm in front of the beam centreline); M3 thumb screw from the front. Sled + holder ≈ 14 cm³ (~18 g) + bearings + pen press the pen down |
+| servo | MG90S on the right of the sled, shaft pointing forward at about (28, −50, 45.35), body against the head's back plate, ears on two pads (M2, 28.5 mm spacing). The horn lifts the sled's tab (x 13…20, z 46…50); the top shelf stops the sled after about 6 mm of lift |
+| carriage width | 68 mm with the anchors; the servo wall reaches x = 36.25 → pen X range −113.5 … +111.25 mm (sheet needs ±105) |
 
-**Sheet position:** because the pen sits 33.5 mm in front of the beam, the sheet is centred at **y = −28.5** in the frame (pen Y range −193.5…126.5, sheet −177…120). Margins to the pen's reach are unchanged, so the firmware limits stay as they are.
+**Sheet position:** the pen sits 44.45 mm in front of the beam, so the sheet is centred at **y = −39.45** in the frame (pen Y range −204.45…115.55, sheet −187.95…109.05). Margins to the pen's reach are unchanged, so the firmware limits stay as they are.
 
-**Printing:** pen carriage standing upright on its bottom edge, so the Ø18 bore prints round with no support inside. Supports everywhere (the belt-post caps stick out 5.75 mm behind the plate, so lying on the back face would leave the whole plate on supports); 5 mm brim. Pen slide upside down, standing on the clamp hub, supports under the collar (build plate only).
+**Printing:** carriage plate standing upright on its bottom edge, supports everywhere, 5 mm brim. Head standing on its bottom, supports everywhere. Sled and pen holder upside down, no supports.
 
 ![pen carriage](img/pen-carriage.png)
