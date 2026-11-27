@@ -34,6 +34,8 @@ Frame centred on the origin; X across, Y front→back, Z up. Rails at X = ±185.
 | Y travel = rail_l − ycar_l − 2·end_clear | 320 mm | ≥ 307 |
 | Frame footprint (incl. carriages) | 440 × 400 mm | — |
 
+**Change 2026-11-27: no cross members.** Butted between the rails, they would sit where the Y carriages' inner wheels run (the wheel reaches 22 mm in from the rail's inner face) and limit Y travel to about 280 mm. The rails are screwed to an 18 mm Multiplex board instead, which also keeps them square. Footprint with the motor corners: x −229.6…229.6, y −200…269 → board ≥ 480 × 480 mm.
+
 ![layout](img/layout.png)
 
 ## Y carriage (Task 3, `cad/y-carriage.sc`)
@@ -67,7 +69,7 @@ Stacked, uncrossed CoreXY. No front idlers.
 - Side runs on x = ±204 (just outside the rails, over the rail's outer edge).
 - Motor plates: left at z 57.25–62.25 (motor face on top), right at z 47.25–52.25. Pulley **hub up, towards the motor**, its top 0.5 mm below the plate (6.3 mm from the motor face): `pul_off` = 0.5 + 7.5 + 0.65 + 3.6 = 12.25 mm from plate underside to belt centre. The pulley's far end is then 21.5 mm from the motor face (shaft 22.2).
 - Idlers on M5 (Ø5.4 hole) through Ø12 posts; a 1 mm washer between post and idler. The right motor plate starts 1 mm further back so it clears idler U's Ø20 flange.
-- Each corner bolts to the rail end (M5 into the profile's end hole at x = ±175) and to the back cross member (M5 + T-nut at x = ±157).
+- Each corner bolts to the rail end (M5 into the profile's end hole at x = ±175) and is screwed to the base board with 2 × 4 × 20 wood screws (Ø4.5 holes: R at (171, 217) and (216, 214), L at (−176, 248) and (−216, 248), all with straight screwdriver access past the motor plate and idler). The hole at x = ±157 was for the dropped back cross member and stays empty.
 - Interference check (belts, idlers, pulleys, motors vs brackets): **no collisions**; the only overlaps are belts wrapping their own pulleys.
 - Endstop mount: 40 × 14 × 4 plate, M5 T-nut hole + 3.4 mm slot for switch boards with 9.5–19 mm hole spacing.
 
