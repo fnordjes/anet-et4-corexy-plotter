@@ -85,12 +85,12 @@ Global frame; beam centre at (x, 0, 40), beam 2020 spans y −10…10, z 30…50
 | plate | back face at `plate_y` = −(wheel_w/2 + ecc_h) = −12.25, 2.25 mm clear of the beam (the first version overlapped the beam by 3.5 mm) |
 | belt anchors | vertical Ø6 posts at x = ±30, y = −15 (tangent to the belt line y = −12) between caps; belt wraps the post and is zip-tied to itself; both loops on the same post (z 35 / 45) |
 | pen axis | **`pen_dx` = 0, `pen_dy` = −33.5 mm** (33.5 mm in front of the beam centreline; the Ø30 collar clears the plate by 1.25 mm) |
-| pen slide | sleeve OD 17.5 / ID 12.4 in an Ø18 bore, 54 mm long; lift collar Ø30 at the top; M3 thumb screw (tap 2.5 mm) near the bottom; ~8.1 cm³ (~10 g PETG) + pen ≈ 20 g pressing down |
+| pen slide | sleeve OD 17.5 / ID 12.4 in an Ø18 bore, 54 mm long; lift collar Ø30 at the top; clamp hub Ø20 × 8 above the collar with the M3 thumb screw (2.5 mm hole, screw cuts its own thread). Everything below the collar is ≤ Ø17.5, so the slide drops in from the top (the first version had the screw boss at the bottom and could not be fitted); ~8.1 cm³ (~10 g PETG) + pen ≈ 20 g pressing down |
 | servo | MG90S/SG90 pocket 12.5 × 23.1 mm, shaft pointing back (+y) at about (22.1, −36.5, 52); horn lies under the collar; ears screwed with M2 at 28.5 mm spacing |
 | carriage width | 68 mm (with anchors) → pen X range ±113.5 mm (sheet needs ±105) |
 
 **Sheet position:** because the pen sits 33.5 mm in front of the beam, the sheet is centred at **y = −28.5** in the frame (pen Y range −193.5…126.5, sheet −177…120). Margins to the pen's reach are unchanged, so the firmware limits stay as they are.
 
-**Printing:** pen carriage standing upright on its bottom edge, so the Ø18 bore prints round with no support inside. Supports everywhere (the belt-post caps stick out 5.75 mm behind the plate, so lying on the back face would leave the whole plate on supports); 5 mm brim. Pen slide standing on its collar.
+**Printing:** pen carriage standing upright on its bottom edge, so the Ø18 bore prints round with no support inside. Supports everywhere (the belt-post caps stick out 5.75 mm behind the plate, so lying on the back face would leave the whole plate on supports); 5 mm brim. Pen slide upside down, standing on the clamp hub, supports under the collar (build plate only).
 
 ![pen carriage](img/pen-carriage.png)

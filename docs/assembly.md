@@ -27,7 +27,7 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | `motor-corner-left.stl` | 1 | base down (motor plate bridges, add supports under it) |
 | `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
 | `pen-carriage.stl` | 1 | **standing upright** on its bottom edge (pen bore vertical, as on the plotter); supports everywhere, "don't support bridges" on; 5 mm brim |
-| `pen-slide.stl` | 1 | standing on the collar |
+| `pen-slide.stl` | 1 | upside down on the clamp hub; supports under the collar (build plate only) |
 | `endstop-mount.stl` | 2 | flat |
 
 **Print one Y carriage first** and fit it on a rail offcut with the eccentric set. It must roll freely with no rocking you can feel when you twist it. If it doesn't, `wheel_gap` is off.
@@ -43,7 +43,7 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | Pen carriage on the beam (2 wheels on top, eccentric underneath, 7 mm printed spacers on the top wheels) | rolls freely, no play | |
 | Belts: upper loop at 45 mm, lower loop at 35 mm (see `docs/parts-measured.md`, belt routing table). Ends wrap the pen-carriage posts and are zip-tied | both belts give the same tone when plucked; pushing the pen carriage diagonally doesn't rotate the gantry | |
 | Endstops: X on the left Y carriage (M3 holes), Y at the front-left rail | — | |
-| Pen slide in the bore | drops freely under its own weight from any height | |
+| Pen slide into the bore **from the top** (collar and clamp hub stay above the guide block). Pen down through the slide, tip a few mm below the slide's bottom end; snug the M3 thumb screw in the hub by hand | slide drops freely under its own weight from any height; pen doesn't turn or slip | |
 
 ### Wiring
 
