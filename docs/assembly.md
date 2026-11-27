@@ -26,7 +26,7 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | `wheel-spacer-7mm.stl` | 6 | wide end down, small 0.5 mm step on top |
 | `motor-corner-left.stl` | 1 | base down (motor plate bridges, add supports under it) |
 | `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
-| `pen-carriage.stl` | 1 | flat back face down, supports for the Ø18 bore |
+| `pen-carriage.stl` | 1 | **standing upright** on its bottom edge (pen bore vertical, as on the plotter); supports everywhere, "don't support bridges" on; 5 mm brim |
 | `pen-slide.stl` | 1 | standing on the collar |
 | `endstop-mount.stl` | 2 | flat |
 

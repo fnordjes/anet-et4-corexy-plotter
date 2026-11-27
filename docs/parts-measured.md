@@ -91,6 +91,6 @@ Global frame; beam centre at (x, 0, 40), beam 2020 spans y −10…10, z 30…50
 
 **Sheet position:** because the pen sits 33.5 mm in front of the beam, the sheet is centred at **y = −28.5** in the frame (pen Y range −193.5…126.5, sheet −177…120). Margins to the pen's reach are unchanged, so the firmware limits stay as they are.
 
-**Printing:** pen carriage on its flat back face (the side against the beam), supports on for the Ø18 bore. Pen slide standing on its collar.
+**Printing:** pen carriage standing upright on its bottom edge, so the Ø18 bore prints round with no support inside. Supports everywhere (the belt-post caps stick out 5.75 mm behind the plate, so lying on the back face would leave the whole plate on supports); 5 mm brim. Pen slide standing on its collar.
 
 ![pen carriage](img/pen-carriage.png)
