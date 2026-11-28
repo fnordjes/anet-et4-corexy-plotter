@@ -16,6 +16,7 @@ They are SolidCraft parameters of the same name; change them with
 | `idler_bore` | 5.0 | measured | idler bore (ET4 mounted it on a plain M5 button-head screw) |
 | drive pulleys / idlers | 2 / 2 | counted | buy 4 more idlers (6 needed) |
 | drive pulley | 16 / 7.5 / 7.2 | measured | length / hub / teeth; flange Ø16; motor shaft 22.2 from the face, ring 1.3 |
+| hole shrinkage | 0.2–0.3 mm | measured | owner's Prusa Mini, PLA: Ø7.0 printed 6.7–6.8. Fits that matter are drawn oversize by 0.25 mm |
 | driver chips | A4988-class | read from the board | ET4-MB v1.1 (not the ET4P-MB, which has TMC2208); chips under heatsinks, no Vref trimmers visible: current fixed by the board, set for these same ET4 motors. Firmware `X/Y_DRIVER_TYPE A4988` matches |
 
 ## Profiles (owner, 2026-11-23)
@@ -85,8 +86,8 @@ Global frame; beam centre at (x, 0, 40), beam 2020 spans y −10…10, z 30…50
 | plate | back face at `plate_y` = −(wheel_w/2 + ecc_h) = −12.25, 2.25 mm clear of the beam (the first version overlapped the beam by 3.5 mm) |
 | belt anchors | vertical Ø6 posts at x = ±30, y = −15 (tangent to the belt line y = −12) between caps; belt wraps the post and is zip-tied to itself; both loops on the same post (z 35 / 45) |
 | tool head | separate module screwed to the plate front with 4 × M3 at (±19, z 23 / 36) into Ø2.5 holes in the plate, so other tools (laser, rotary tool) can get their own head later. The wheel bolts' front heads sit in Ø11.5 holes in the head's back plate; adjust the eccentric before fitting the head |
-| pen guide | 2 × Ø3 rods at x = ±10, y = −30.25, from the bottom shelf (blind seat, z 15) through the top shelf (z 60–66); the sled (32 × 12 × 24) runs on 4 × LM3UU (2 per rod, pressed into Ø7.0 pockets), travel z 20…60 |
-| pen holder | screwed to the top of the sled with 2 × M3 (x = 0, y = −27.5 / −33); Ø12.4 pen bore at **`pen_dy` = −44.45** (44.45 mm in front of the beam centreline); M3 thumb screw from the front. Sled + holder ≈ 14 cm³ (~18 g) + bearings + pen press the pen down |
+| pen guide | 2 × Ø3 rods at x = ±10, y = −30.25, from the bottom shelf (blind seat, z 15) through the top shelf (z 60–66); the sled (32 × 12 × 24) runs on 4 × LM3UU (2 per rod, pressed into Ø7.25 pockets), travel z 20…60. Rod seats Ø3.2 (snug), top-shelf rod holes Ø3.3 (slip) |
+| pen holder | screwed to the top of the sled with 2 × M3 (x = 0, y = −27.5 / −33); Ø12.65 pen bore (prints about Ø12.4) at **`pen_dy` = −44.45** (44.45 mm in front of the beam centreline); M3 thumb screw from the front. Sled + holder ≈ 14 cm³ (~18 g) + bearings + pen press the pen down |
 | servo | MG90S on the right of the sled, shaft pointing forward at about (28, −50, 45.35), body against the head's back plate, ears on two pads (M2, 28.5 mm spacing). The horn lifts the sled's tab (x 13…20, z 46…50); the top shelf stops the sled after about 6 mm of lift |
 | carriage width | 68 mm with the anchors; the servo wall reaches x = 36.25 → pen X range −113.5 … +111.25 mm (sheet needs ±105) |
 

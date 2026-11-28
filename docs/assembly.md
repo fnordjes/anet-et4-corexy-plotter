@@ -11,7 +11,7 @@ Each step lists its pass criterion. Write results in the **Result** column.
 | Count drive pulleys vs idlers among the 4 pulleys | — | |
 | Read the stepper-driver chips on the ET4-MB v1.1 (A4988-class or TMC2208) | — | |
 | Measure your GT2 pulley: belt-centre to top of hub. CAD assumes 11 mm (`pul_off`) | — | |
-| Buy: 5 m GT2 6 mm belt, 4 GT2 idlers, 5 mm bore, flanged, 6 mm belt (match the ET4 ones: smooth, Ø16 running surface, Ø20 flange, 9 mm tall; tell Claude if yours differ), 24 V 3–5 A PSU, 24→5 V buck converter (≥ 1 A), MG90S, M5 T-nuts and screws, M3 screws (4 × M3 × 10, 2 × M3 × 12, 1 × M3 × 10 thumb screw), 4 × LM3UU + 2 × 3 mm rods (on hand), zip ties, one flat base board, 18 mm Multiplex (birch plywood), at least 480 × 480 mm (frame with motor corners 460 × 470; the drawing area alone is 260 × 350), 6 × M5 × 25 button/socket head + 6 large washers (5.3 × 15) + T-nuts for the rails, 4 feet ≥ 10 mm, 4 × 4 × 20 pan-head wood screws for the corners | — | |
+| Buy: 5 m GT2 6 mm belt, 4 GT2 idlers, 5 mm bore, flanged, 6 mm belt (match the ET4 ones: smooth, Ø16 running surface, Ø20 flange, 9 mm tall; tell Claude if yours differ), 24 V 3–5 A PSU or a 19–20 V laptop supply (≥ 2 A, check polarity with a multimeter), buck converter to 5 V (≥ 1 A, input range covering your supply voltage), MG90S, M5 T-nuts and screws, M3 screws (4 × M3 × 10, 2 × M3 × 12, 1 × M3 × 10 thumb screw), 4 × LM3UU + 2 × 3 mm rods (on hand), zip ties, one flat base board, 18–19 mm thick (Multiplex, or a shelf board, owner uses a 50 × 80 cm Regalboden), at least 480 × 480 mm; the extra depth behind the motors holds the electronics (frame with motor corners 460 × 470; the drawing area alone is 260 × 350), 6 × M5 × 25 button/socket head + 6 large washers (5.3 × 15) + T-nuts for the rails, 4 feet ≥ 10 mm, 4 × 4 × 20 pan-head wood screws for the corners | — | |
 
 If a measured value differs from the nominal one, tell Claude. The CAD parameters update and the STLs get re-exported.
 
@@ -28,7 +28,7 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
 | `pen-carriage.stl` | 1 | standing upright on its bottom edge; supports everywhere (belt-post caps), 5 mm brim |
 | `pen-head.stl` | 1 | standing on its bottom (shelf and back plate down, rod holes vertical); supports everywhere (top shelf, servo pads) |
-| `pen-sled.stl` | 1 | upside down (flat top with the lift tab on the bed); no supports. Bearing pockets Ø7.0 print slightly tight: LM3UU press in |
+| `pen-sled.stl` | 1 | upside down (flat top with the lift tab on the bed); no supports. Bearing pockets drawn Ø7.25 (owner's Mini prints holes 0.2–0.3 mm small: Ø7.0 came out 6.7–6.8): LM3UU go in with firm thumb pressure, never force them (the shell squeezes the balls) |
 | `pen-holder.stl` | 1 | upside down (flange on the bed); no supports |
 | `endstop-mount.stl` | 2 | flat |
 
