@@ -50,24 +50,32 @@ Local frame: rail centre at x = 0, **rail top face at z = 0**, inner side (towar
 | wheels | 2 fixed on the inner side at y = ±18 (M5 button head, counterbored), 1 eccentric on the outer side at y = 0 (7.3 mm hole for the 7.0 collar) |
 | wheel spacer | separate printed part copying the eccentric: Ø12 × 6.5 mm + Ø7 × 0.5 mm step that touches only the bearing inner race (7.0 mm total; 6 needed: 2 per Y carriage, 2 on the pen carriage) |
 | `belt_z1` | **15 mm** above rail top (lower loop); upper loop at 15 + `belt_dz` = **25 mm** |
-| `belt_dz` | **10 mm** (two 9 mm idlers + a 1 mm washer between them) |
-| idler post | M5 (Ø5.4 hole) at (belt_yrun_x + idler_od/2, belt_xrun_y + idler_od/2) = (−10.9, −3.9), in a Ø23 × 0.75 mm recess. Stack from the plate: washer, lower idler, washer, upper idler, washer, nut (M5 × ~35 from below) |
-| belt X-runs | in front of the beam at y = −12 (beam front face −10) |
-| belt Y-runs | above the rail at x = −19 |
+| `belt_dz` | **10 mm** |
+| outer post | M5 (Ø5.4) at (−10.9, −7), Ø23 × 0.75 recess: **toothed Ø12** idler (teeth side), turns the X-run into the side run to the back idler |
+| inner post (new, 2026-11-29) | M5 (Ø5.4) at (1.1, −21.1), Ø22 × 0.75 recess: **ET4 Ø16.2 smooth** idler (belt back side), turns the return run from the front idler into the X-run. Flange 1.1 mm clear of the beam's front face |
+| stacks | lower idler: 1 mm washer in the recess, idler, washer, nut. Upper idler: printed `idler-spacer-11mm` (Ø10 + Ø7 step) in the recess, idler, washer, nut. Left carriage: outer = lower loop, inner = upper loop; right carriage the other way round |
+| belt X-runs | in front of the beam at y = **−13** (beam front face −10) |
+| belt Y-runs | side run to the back idler at x = −16.9; side run motor → front idler at x = −19 (passes outside the posts, ≥ 2.8 mm clear of the nut) |
 | beam seat | beam end at x = 6, back wall with 2 × M5 into the beam's rear slot (x = 10, 18; z = 20) |
 | X endstop | 2 × M3 at (12, −22) and (21.5, −22) |
 
 ## Back corners and belt routing (Task 4, `cad/corners.sc`)
 
 Global frame (same as `mini-plotter.sc`): rails at x = ±185, rail ends at y = ±200, table at z = 0, rail top z = 20.
-Stacked, uncrossed CoreXY. No front idlers.
+Stacked, uncrossed CoreXY **with one front idler per loop**.
 
-| Loop | Height (belt centre) | Left back corner | Right back corner | Back run |
-|---|---|---|---|---|
-| U (upper) | z = 45 | **motor U** pulley at (−197.6, 212.6), shaft down | idler U at (195.9, 210.9) | y = 219 |
-| L (lower) | z = 35 | idler L at (−195.9, 243.3) | **motor L** pulley at (197.6, 245.0), shaft down | y = 251.4 |
+**Correction 2026-11-29:** the first routing (no front idlers, both side runs of a loop running from the Y carriages to the back) locked the gantry in Y: the loop would have to shorten by 2 mm per mm of Y travel. Found by the owner. Each loop now runs motor → front idler → back to the Y carriage on one side, and Y carriage → back idler → motor on the other, so the two side runs change length in opposite directions. `pipeline/belt_check.py` checks this: the loop length is constant over the whole travel (0.000 mm), and the motor feed is A = X + Y, B = X − Y.
 
-- Side runs on x = ±204 (just outside the rails, over the rail's outer edge).
+| Loop | Height | Motor (back) | Front idler | Y carriage, motor side | Y carriage, other side | Back idler |
+|---|---|---|---|---|---|---|
+| U (upper) | z = 45 | back-left (−197.6, 212.6) | front-left (−198, −210), toothed Ø12 | left inner, ET4 Ø16.2 | right outer, toothed Ø12 | back-right (195.9, 210.9), smooth Ø12 |
+| L (lower) | z = 35 | back-right (197.6, 245.0) | front-right (198, −210), toothed Ø12 | right inner, ET4 Ø16.2 | left outer, toothed Ø12 | back-left (−195.9, 243.3), smooth Ø12 |
+
+Idlers: 8 in total (2 ET4 smooth Ø16.2 on the Y carriages' inner posts; 4 toothed and 2 smooth bought ones: running Ø12, flange 18, height 8.5, bore 5). Belt: about 1.6 + 1.7 m for the two loops plus about 15 cm per loop for wrapping the posts, so roughly 3.6 m.
+
+- Full side runs motor → front idler on x = ±204 (the motor pulley tangent). Side runs Y carriage → back idler on x = ±201.9 (Ø12 back idler). Return runs front idler → Y carriage on x = ±192.
+- Front corners: tower on the board in front of each rail end, M5 × 30 with counterbore into the rail end's outer core hole (x = ±195, z = 10), 2 × 4 × 20 wood screws (x = ±218 and ±177, y = −211). Idler on M5 × 25 from the top, cutting its own thread in a Ø4.5 hole: tower top at z 39.75 (left, upper loop) or 29.75 (right, lower loop), 1 mm washer, idler, washer, screw head. Interference check with belts and idlers: clear.
+- Back corners unchanged. The bought back idlers are 0.5 mm lower than the ET4 ones: use a 1.25 mm washer stack under them (or accept the belt 0.25 mm low).
 - Motor plates: left at z 57.25–62.25 (motor face on top), right at z 47.25–52.25. Pulley **hub up, towards the motor**, its top 0.5 mm below the plate (6.3 mm from the motor face): `pul_off` = 0.5 + 7.5 + 0.65 + 3.6 = 12.25 mm from plate underside to belt centre. The pulley's far end is then 21.5 mm from the motor face (shaft 22.2).
 - Idlers on M5 (Ø5.4 hole) through Ø12 posts; a 1 mm washer between post and idler. The right motor plate starts 1 mm further back so it clears idler U's Ø20 flange.
 - Each corner bolts to the rail end (M5 into the profile's end hole at x = ±175) and is screwed to the base board with 2 × 4 × 20 wood screws (Ø4.5 holes: R at (171, 217) and (216, 214), L at (−176, 248) and (−216, 248), all with straight screwdriver access past the motor plate and idler). The hole at x = ±157 was for the dropped back cross member and stays empty.
@@ -84,7 +92,7 @@ Global frame; beam centre at (x, 0, 40), beam 2020 spans y −10…10, z 30…50
 |---|---|
 | wheels | 2 fixed on top of the beam at x = ±15, z = 60.3; 1 eccentric underneath at x = 0, z = 19.7 (centres 40 ± (10 + wheel_gap)); 7 mm printed spacers (fixed) / the eccentric (bottom) between plate and wheel |
 | plate | back face at `plate_y` = −(wheel_w/2 + ecc_h) = −12.25, 2.25 mm clear of the beam (the first version overlapped the beam by 3.5 mm) |
-| belt anchors | vertical Ø6 posts at x = ±30, y = −15 (tangent to the belt line y = −12) between caps; belt wraps the post and is zip-tied to itself; both loops on the same post (z 35 / 45) |
+| belt anchors | vertical Ø6 posts at x = ±30, y = −16 (tangent to the belt line y = −13) between caps; belt wraps the post and is zip-tied to itself; both loops on the same post (z 35 / 45) |
 | tool head | separate module screwed to the plate front with 4 × M3 at (±19, z 23 / 36) into Ø2.5 holes in the plate, so other tools (laser, rotary tool) can get their own head later. The wheel bolts' front heads sit in Ø11.5 holes in the head's back plate; adjust the eccentric before fitting the head |
 | pen guide | 2 × Ø3 rods at x = ±10, y = −30.25, from the bottom shelf (blind seat, z 15) through the top shelf (z 60–66); the sled (32 × 12 × 24) runs on 4 × LM3UU (2 per rod, pressed into Ø7.25 pockets), travel z 20…60. Rod seats Ø3.2 (snug), top-shelf rod holes Ø3.3 (slip) |
 | pen holder | screwed to the top of the sled with 2 × M3 (x = 0, y = −27.5 / −33); Ø12.65 pen bore (prints about Ø12.4) at **`pen_dy` = −44.45** (44.45 mm in front of the beam centreline); M3 thumb screw from the front. Sled + holder ≈ 14 cm³ (~18 g) + bearings + pen press the pen down |

@@ -1,0 +1,367 @@
+<title>Plotter Assembly Sketch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: drafting sheet. Top view on the left, front view and pen-head section on the right, parts list below. */
+:root {
+  --bg: #eef1f4; --card: #ffffff; --fg: #1c2430; --muted: #5a6677; --line: #c6ced8;
+  --alu: #c3cbd4; --alu-edge: #6c7886;
+  --pla: #e9a23b; --pla-edge: #9c6410; --pla2: #f4cd85;
+  --bought: #4a5361; --bought-edge: #262c35; --steel: #9aa5b2;
+  --wood: #e6d2ad; --wood-edge: #b4935f; --paper: #ffffff; --paper-edge: #b9c2cc;
+  --elec: #d5e5d8; --elec-edge: #6f9478; --pen: #7b8796;
+  --belt-u: #2363cf; --belt-l: #c23a77;
+  --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151b; --card: #181e26; --fg: #e4e9ef; --muted: #98a4b3; --line: #2d3541;
+  --alu: #56616e; --alu-edge: #a3aebb; --pla: #c98a2b; --pla-edge: #f2bc63; --pla2: #8e6a2c;
+  --bought: #2b313b; --bought-edge: #8d98a6; --steel: #7d8896;
+  --wood: #45392a; --wood-edge: #85704f; --paper: #cfd6de; --paper-edge: #8d98a6;
+  --elec: #22352a; --elec-edge: #6f9478; --pen: #96a2b0;
+  --belt-u: #5b95f2; --belt-l: #ea6aa4; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151b; --card: #181e26; --fg: #e4e9ef; --muted: #98a4b3; --line: #2d3541;
+  --alu: #56616e; --alu-edge: #a3aebb; --pla: #c98a2b; --pla-edge: #f2bc63; --pla2: #8e6a2c;
+  --bought: #2b313b; --bought-edge: #8d98a6; --steel: #7d8896;
+  --wood: #45392a; --wood-edge: #85704f; --paper: #cfd6de; --paper-edge: #8d98a6;
+  --elec: #22352a; --elec-edge: #6f9478; --pen: #96a2b0;
+  --belt-u: #5b95f2; --belt-l: #ea6aa4; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+h1 { font-size: 1.6rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.col { display: grid; gap: 20px; min-width: 0; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; }
+figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+figcaption b { color: var(--fg); font-weight: 600; }
+h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin: 0 0 8px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--mono); fill: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; margin: 0 0 20px; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 12px; border: 1px solid; border-radius: 2px; flex: none; }
+.ln { width: 22px; height: 0; border-top: 2.5px solid; flex: none; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td.n { font-family: var(--mono); font-weight: 500; width: 2.5em; }
+td code { font-family: var(--mono); font-size: 0.82rem; }
+.chip { display: inline-block; font-size: 0.72rem; padding: 1px 7px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
+.c-print { background: var(--pla); border-color: var(--pla-edge); color: #1c1408; }
+.c-prof { background: var(--alu); border-color: var(--alu-edge); color: var(--fg); }
+.c-buy { background: var(--bought); border-color: var(--bought-edge); color: #eef1f4; }
+.c-base { background: var(--wood); border-color: var(--wood-edge); color: var(--fg); }
+.parts { margin-top: 20px; }
+
+/* drawing classes */
+.board { fill: var(--wood); stroke: var(--wood-edge); stroke-width: 1; }
+.profile { fill: var(--alu); stroke: var(--alu-edge); stroke-width: 1; }
+.printed { fill: var(--pla); stroke: var(--pla-edge); stroke-width: 1; }
+.printed2 { fill: var(--pla2); stroke: var(--pla-edge); stroke-width: 1; }
+.bought { fill: var(--bought); stroke: var(--bought-edge); stroke-width: 1; }
+.motor { fill: var(--bought); stroke: var(--bought-edge); stroke-width: 1; fill-opacity: 0.55; }
+.steel { fill: var(--steel); stroke: var(--bought-edge); stroke-width: 0.8; }
+.paper { fill: var(--paper); stroke: var(--paper-edge); stroke-width: 1; }
+.elec { fill: var(--elec); stroke: var(--elec-edge); stroke-width: 1; }
+.zone { fill: none; stroke: var(--elec-edge); stroke-width: 1; stroke-dasharray: 5 4; }
+.hidden { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.pen { fill: var(--pen); stroke: var(--bought-edge); stroke-width: 0.8; }
+.hole { fill: var(--card); stroke: var(--alu-edge); stroke-width: 0.8; }
+.belt-u { fill: none; stroke: var(--belt-u); stroke-width: 2.4; stroke-linejoin: round; }
+.belt-l { fill: none; stroke: var(--belt-l); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.belt-u-f { fill: var(--belt-u); } .belt-l-f { fill: var(--belt-l); }
+.dim { stroke: var(--fg); stroke-width: 0.8; fill: none; }
+.lead { stroke: var(--fg); stroke-width: 0.8; }
+.dot { fill: var(--fg); }
+.mk { fill: var(--fg); }
+.mk-t { fill: var(--card) !important; font-size: 9.5px; font-weight: 500; }
+.lbl { font-size: 10px; }
+.lbl-s { font-size: 8.5px; fill: var(--muted) !important; }
+.lbl-b { font-size: 12px; font-weight: 500; }
+
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Plotter Assembly Sketch</h1>
+    <p>A4 CoreXY pen plotter from Labists ET4 parts. Drawn to scale from the CAD values in millimetres, with the gantry at y = 0. The motor corner outlines are approximate.</p>
+  </header>
+
+  <ul class="legend" aria-label="Legend">
+    <li><span class="sw" style="background:var(--pla);border-color:var(--pla-edge)"></span>printed (PLA)</li>
+    <li><span class="sw" style="background:var(--alu);border-color:var(--alu-edge)"></span>aluminium profile</li>
+    <li><span class="sw" style="background:var(--bought);border-color:var(--bought-edge)"></span>bought or reused part</li>
+    <li><span class="ln" style="border-color:var(--belt-u)"></span>upper belt loop, z 45, motor back-left</li>
+    <li><span class="ln" style="border-color:var(--belt-l);border-top-style:dashed"></span>lower belt loop, z 35, motor back-right</li>
+    <li><span class="ln" style="border-color:var(--muted);border-top-style:dashed;border-top-width:1.5px"></span>hidden or behind</li>
+  </ul>
+
+  <div class="grid">
+    <figure>
+      <h2>Top view</h2>
+      <div class="scroll"><svg id="top" viewBox="0 0 600 780" role="img" aria-label="Top view of the plotter with rails, gantry, motor corners and both belt loops"></svg></div>
+      <figcaption>The <b>upper loop</b> runs from the back-left motor down the left side to the front-left idler, back to the left Y carriage's inner idler, to the pen carriage, then from the right Y carriage's outer idler to the back-right idler and back to the motor. The <b>lower loop</b> is its mirror image, with the motor at the back right. On each side one run gets shorter by as much as the other gets longer when the gantry moves, so the loop length stays constant. Where the loops share a line, the upper one runs 10 mm above the lower.</figcaption>
+    </figure>
+
+    <div class="col">
+      <figure>
+        <h2>Front view</h2>
+        <div class="scroll"><svg id="front" viewBox="0 0 560 232" role="img" aria-label="Front view showing rails, Y carriages, beam, idler stacks, pen carriage and pen head"></svg></div>
+        <figcaption>Each Y carriage has two idler posts: the outer one with a toothed Ø12 idler, the inner one with an ET4 Ø16 idler. One carries the lower loop at z 35, the other the upper loop at z 45, raised on a printed 11 mm spacer. The dashed outlines are the front corners (in front of everything else) and the motor corners (at the back).</figcaption>
+      </figure>
+      <figure>
+        <h2>Pen head, section at the pen axis</h2>
+        <div class="scroll"><svg id="side" viewBox="0 0 470 470" role="img" aria-label="Side section through the pen head showing beam, wheels, carriage plate, head, sled, rods, holder, servo and pen"></svg></div>
+        <figcaption>Seen from the right, with the front on the left. The sled runs on the two 3 mm rods (dashed, at x = ±10) on four LM3UU. The servo horn lifts the sled's tab. The holder flange hits the top shelf after <b>6 mm</b>, which is the lift stop. Gravity brings the pen down onto the paper.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <figure class="parts">
+    <h2>Parts</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>#</th><th>Part</th><th>Source</th><th>Kind</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>Rails 20×40 × 400, lying flat, screwed to the board from underneath</td><td>2 × ET4 profile</td><td><span class="chip c-prof">profile</span></td></tr>
+        <tr><td class="n">2</td><td>Beam 20×20 × 358</td><td>ET4 profile</td><td><span class="chip c-prof">profile</span></td></tr>
+        <tr><td class="n">3</td><td>Y carriages with the idler stack and the beam seat</td><td><code>y-carriage-left.stl</code>, <code>y-carriage-right.stl</code></td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">4</td><td>Motor corners on the back rail ends</td><td><code>motor-corner-left.stl</code>, <code>motor-corner-right.stl</code></td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">5</td><td>Pen carriage plate with the belt posts</td><td><code>pen-carriage.stl</code></td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">6</td><td>Pen head (shelves, servo pads), 4 × M3 × 10 onto the plate</td><td><code>pen-head.stl</code></td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">7</td><td>Sled with 4 × LM3UU</td><td><code>pen-sled.stl</code></td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">8</td><td>Pen holder, 2 × M3 × 12, M3 thumb screw</td><td><code>pen-holder.stl</code></td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">9</td><td>Endstop mounts (X on the left Y carriage, Y at the front-left rail)</td><td><code>endstop-mount.stl</code> × 2</td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">10</td><td>Wheel spacers 7 mm (fixed wheels)</td><td><code>wheel-spacer-7mm.stl</code> × 6</td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">11</td><td>Stepper motors with GT2 drive pulleys</td><td>ET4</td><td><span class="chip c-buy">reused</span></td></tr>
+        <tr><td class="n">12</td><td>Idlers on M5: 2 ET4 Ø16 (Y carriage inner posts), 4 toothed Ø12 (front corners, Y carriage outer posts), 2 smooth Ø12 (back corners)</td><td>2 ET4 + 6 bought</td><td><span class="chip c-buy">bought</span></td></tr>
+        <tr><td class="n">13</td><td>Servo MG90S</td><td>bought</td><td><span class="chip c-buy">bought</span></td></tr>
+        <tr><td class="n">14</td><td>3 mm rods, 86 mm (or cut to 51)</td><td>on hand</td><td><span class="chip c-buy">bought</span></td></tr>
+        <tr><td class="n">15</td><td>V-wheels and eccentric spacers</td><td>ET4</td><td><span class="chip c-buy">reused</span></td></tr>
+        <tr><td class="n">16</td><td>Pen, up to Ø12</td><td>—</td><td><span class="chip c-buy">bought</span></td></tr>
+        <tr><td class="n">17</td><td>Base board 50 × 80 cm shelf board, on feet</td><td>bought</td><td><span class="chip c-base">base</span></td></tr>
+        <tr><td class="n">18</td><td>Front corners with the front idlers (left: upper loop, right: lower loop)</td><td><code>front-corner-left.stl</code>, <code>front-corner-right.stl</code></td><td><span class="chip c-print">printed</span></td></tr>
+        <tr><td class="n">19</td><td>Idler spacers under the upper idler on each Y carriage</td><td><code>idler-spacer-11mm.stl</code> × 2</td><td><span class="chip c-print">printed</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </figure>
+</div>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  function view(id, S, map) {
+    const svg = document.getElementById(id);
+    const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+    const v = {
+      S, map, el,
+      rect(x0, y0, x1, y1, cls) { const [a, b] = map(x0, y0), [c, d] = map(x1, y1);
+        return el("rect", { x: Math.min(a, c), y: Math.min(b, d), width: Math.abs(c - a), height: Math.abs(d - b), class: cls }); },
+      circ(x, y, r, cls) { const [a, b] = map(x, y); return el("circle", { cx: a, cy: b, r: r * S, class: cls }); },
+      poly(pts, cls, closed) { const d = pts.map((p, i) => { const [a, b] = map(p[0], p[1]); return (i ? "L" : "M") + a.toFixed(2) + " " + b.toFixed(2); }).join(" ") + (closed ? " Z" : "");
+        return el("path", { d, class: cls }); },
+      text(X, Y, s, cls, anchor, rot) { const t = el("text", { x: X, y: Y, class: cls || "lbl", "text-anchor": anchor || "start" });
+        if (rot) t.setAttribute("transform", `rotate(${rot} ${X} ${Y})`); t.textContent = s; return t; },
+      tmm(x, y, s, cls, anchor, rot) { const [a, b] = map(x, y); return v.text(a, b, s, cls, anchor, rot); },
+      mark(n, x, y, dx, dy) { const [a, b] = map(x, y);
+        if (dx || dy) { el("line", { x1: a, y1: b, x2: a + dx, y2: b + dy, class: "lead" }); el("circle", { cx: a, cy: b, r: 1.6, class: "dot" }); }
+        el("circle", { cx: a + dx, cy: b + dy, r: 8, class: "mk" });
+        v.text(a + dx, b + dy + 3.3, String(n), "mk-t", "middle"); },
+    };
+    return v;
+  }
+  const arc = (cx, cy, r, a0, a1, n = 14) => { const p = []; for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; };
+
+  /* ---------- TOP VIEW (x across, y front→back) ---------- */
+  {
+    const S = 0.9, v = view("top", S, (x, y) => [300 + x * S, 555 - y * S]);
+    v.rect(-250, -225, 250, 575, "board");
+    v.rect(-235, 290, 235, 560, "zone");
+    v.tmm(0, 540, "electronics area, behind the motors", "lbl-s", "middle");
+    v.rect(-225, 300, -150, 345, "elec"); v.tmm(-187.5, 318, "head board", "lbl-s", "middle");
+    v.rect(-60, 300, 60, 400, "elec"); v.tmm(0, 345, "ET4 main board", "lbl-s", "middle");
+    v.rect(90, 300, 145, 330, "elec"); v.tmm(117.5, 311, "buck 5 V", "lbl-s", "middle");
+    v.rect(170, 300, 225, 330, "elec"); v.tmm(197.5, 311, "DC in", "lbl-s", "middle");
+
+    v.rect(-105, -187.95, 105, 109.05, "paper");
+    v.tmm(0, 70, "A4 sheet", "lbl-b", "middle");
+    v.tmm(0, 58, "centred at y = −39.45", "lbl-s", "middle");
+    v.circ(-105, -187.95, 2.2, "dot"); v.tmm(-100, -182, "(0, 0)", "lbl-s", "start");
+
+    v.rect(-205, -200, -165, 200, "profile"); v.rect(165, -200, 205, 200, "profile");
+    v.rect(-229.6, 198, -165, 262, "printed"); v.rect(165, 198, 229.6, 269, "printed");
+    v.circ(-195.9, 243.3, 9, "steel"); v.circ(195.9, 210.9, 9, "steel");
+    // front corners with their idlers
+    v.rect(-224, -222, -170, -200, "printed"); v.rect(-212, -222, -184, -200, "printed");
+    v.rect(170, -222, 224, -200, "printed"); v.rect(184, -222, 212, -200, "printed");
+    v.circ(-198, -210, 9, "steel"); v.circ(198, -210, 9, "steel");
+    v.circ(-197.6, 212.6, 6.4, "steel"); v.circ(197.6, 245, 6.4, "steel");
+
+    v.rect(-222.3, -40, -147.7, 40, "printed"); v.rect(147.7, -40, 222.3, 40, "printed");
+    v.circ(-195.9, -7, 9, "steel"); v.circ(195.9, -7, 9, "steel");
+    v.circ(-183.9, -21.1, 10, "steel"); v.circ(183.9, -21.1, 10, "steel");
+    v.rect(-177, -30, -159, -14, "printed"); v.rect(-165, -200, -150, -186, "printed");
+    v.rect(-179, -10, 179, 10, "profile");
+
+    v.rect(-34, -17.25, 34, -12.25, "printed");
+    v.rect(-36, -21, -24, -6.5, "printed"); v.rect(24, -21, 36, -6.5, "printed");
+    v.circ(-30, -15, 3, "printed2"); v.circ(30, -15, 3, "printed2");
+    v.rect(-21, -39, 36.25, -17.25, "printed");
+    v.rect(21.75, -46, 34.25, -23.3, "bought");
+    v.rect(-10, -56.65, 10, -24.25, "printed2");
+    v.circ(0, -44.45, 6, "pen");
+
+    const U = [[-30, -13], ...arc(-183.9, -21.1, 8.1, 90, 180), ...arc(-198, -210, 6, 0, -180), ...arc(-197.635, 212.635, 6.365, 180, 90),
+      ...arc(195.9, 210.9, 6, 90, 0), ...arc(195.9, -7, 6, 0, -90), [30, -13]];
+    const L = [[30, -13], ...arc(183.9, -21.1, 8.1, 90, 0), ...arc(198, -210, 6, 180, 360), ...arc(197.635, 245.035, 6.365, 0, 90),
+      ...arc(-195.9, 243.3, 6, 90, 180), ...arc(-195.9, -7, 6, 180, 270), [-30, -13]];
+    v.poly(U, "belt-u"); v.poly(L, "belt-l");
+
+    v.rect(-218.6, 191.6, -176.6, 233.6, "motor"); v.rect(176.6, 224, 218.6, 266, "motor");
+
+    // dimensions
+    const [a1, b1] = v.map(-165, 150), [a2] = v.map(165, 150);
+    v.el("line", { x1: a1, y1: b1, x2: a2, y2: b1, class: "dim" });
+    v.el("line", { x1: a1, y1: b1 - 5, x2: a1, y2: b1 + 5, class: "dim" }); v.el("line", { x1: a2, y1: b1 - 5, x2: a2, y2: b1 + 5, class: "dim" });
+    v.text((a1 + a2) / 2, b1 - 4, "330 between the rails", "lbl", "middle");
+    const [c1, d1] = v.map(-240, -200), [, d2] = v.map(-240, 200);
+    v.el("line", { x1: c1, y1: d1, x2: c1, y2: d2, class: "dim" });
+    v.el("line", { x1: c1 - 5, y1: d1, x2: c1 + 5, y2: d1, class: "dim" }); v.el("line", { x1: c1 - 5, y1: d2, x2: c1 + 5, y2: d2, class: "dim" });
+    v.text(c1 - 4, (d1 + d2) / 2, "rails 400", "lbl", "middle", -90);
+    // axes
+    const [ox, oy] = v.map(200, -213);
+    v.el("line", { x1: ox, y1: oy, x2: ox + 30, y2: oy, class: "dim" }); v.el("line", { x1: ox, y1: oy, x2: ox, y2: oy - 30, class: "dim" });
+    v.el("path", { d: `M${ox + 30} ${oy} l-6 -3 v6 Z M${ox} ${oy - 30} l-3 6 h6 Z`, class: "dot" });
+    v.text(ox + 34, oy + 3.5, "X", "lbl"); v.text(ox, oy - 34, "Y", "lbl", "middle");
+    v.tmm(0, -216, "front", "lbl-s", "middle");
+
+    v.mark(1, -185, 140, 0, 0);
+    v.mark(2, 120, 0, 0, 0);
+    v.mark(3, -160, 25, 0, 0);
+    v.mark(4, -222, 255, -22, -18); v.mark(4, 222, 200, 22, 14);
+    v.mark(11, -185, 228, 40.5, 6.3); v.mark(11, 185, 235, -40.5, 0);
+    v.mark(12, 187, 210.9, -60, 3.5);
+    v.mark(5, -30, -20, -36, 10.8);
+    v.mark(6, -15, -37, -31.5, 16.2);
+    v.mark(8, -9, -55, -27.9, 20.7);
+    v.mark(13, 32, -44, 27, -3.6);
+    v.mark(16, 0, -44.45, 27, 36.5);
+    v.mark(9, -168, -22, 34, 20.7); v.mark(9, -158, -193, 29.7, -20.7);
+    v.mark(17, -238, -170, 0, 0);
+    v.mark(18, -218, -211, -14, 22); v.mark(18, 218, -211, 14, 22);
+  }
+
+  /* ---------- FRONT VIEW (x across, z up) ---------- */
+  {
+    const S = 1.1, v = view("front", S, (x, z) => [280 + x * S, 200 - z * S]);
+    v.rect(-250, -18, 250, 0, "board");
+    v.rect(-105, 0, 105, 0.8, "paper");
+    // back corners (behind)
+    v.rect(-229.6, 57.25, -165, 62.25, "hidden"); v.rect(-218.6, 62.25, -176.6, 102.25, "hidden"); v.rect(-205.6, 40, -189.6, 57.25, "hidden");
+    v.rect(165, 47.25, 229.6, 52.25, "hidden"); v.rect(176.6, 52.25, 218.6, 92.25, "hidden"); v.rect(189.6, 30, 205.6, 47.25, "hidden");
+    v.tmm(-197.6, 106, "motor U", "lbl-s", "middle"); v.tmm(197.6, 96, "motor L", "lbl-s", "middle");
+
+    v.rect(-205, 0, -165, 20, "profile"); v.rect(165, 0, 205, 20, "profile");
+    for (const s of [-1, 1]) {
+      const inner = s * -154.7, outer = s * -215.3;
+      v.rect(inner - 12, 4.75, inner + 12, 15.25, "bought"); v.rect(outer - 12, 4.75, outer + 12, 15.25, "bought");
+      v.rect(inner - 6, 15.25, inner + 6, 22.25, "printed"); v.rect(outer - 3.5, 15.25, outer + 3.5, 22.25, "steel");
+      v.rect(s * 147.7, 22.25, s * 222.3, 30.25, "printed");
+      // left: outer (toothed) = lower loop, inner (ET4) = upper loop on the spacer; right the other way round
+      const lo = s < 0 ? [s * 195.9, 9] : [s * 183.9, 10], up = s < 0 ? [s * 183.9, 10] : [s * 195.9, 9];
+      v.rect(up[0] - 5, 30.25, up[0] + 5, 40.6, "printed");
+      v.rect(lo[0] - lo[1], 30.75, lo[0] + lo[1], 39.25, "steel"); v.rect(up[0] - up[1], 40.75, up[0] + up[1], 49.25, "steel");
+      v.rect(lo[0] - 2.5, 40.25, lo[0] + 2.5, 44.25, "bought"); v.rect(up[0] - 2.5, 50.25, up[0] + 2.5, 54.25, "bought");
+    }
+    v.rect(-179, 30, 179, 50, "profile");
+    // belts
+    v.poly([[-183.9, 45], [-30, 45]], "belt-u"); v.poly([[30, 45], [195.9, 45]], "belt-u");
+    v.poly([[-195.9, 35], [-30, 35]], "belt-l"); v.poly([[30, 35], [183.9, 35]], "belt-l");
+    // front corners (in front of everything): outlines only
+    v.rect(-224, 0, -170, 6, "hidden"); v.rect(-212, 6, -184, 39.75, "hidden"); v.rect(-207, 40.75, -189, 49.25, "hidden");
+    v.rect(170, 0, 224, 6, "hidden"); v.rect(184, 6, 212, 29.75, "hidden"); v.rect(189, 30.75, 207, 39.25, "hidden");
+    // pen carriage
+    v.rect(-34, 14, 34, 66, "printed");
+    v.circ(-15, 60.3, 12, "hidden"); v.circ(15, 60.3, 12, "hidden"); v.circ(0, 19.7, 12, "hidden");
+    v.rect(-21, 14, 21, 66, "printed"); v.rect(-21, 14, 36.25, 20, "printed"); v.rect(-21, 60, 36.25, 66, "printed"); v.rect(34.25, 14, 36.25, 66, "printed");
+    v.rect(-11.5, 15, -8.5, 101, "steel"); v.rect(8.5, 15, 11.5, 101, "steel");
+    v.rect(-16, 26, 16, 50, "printed"); v.rect(13, 46, 20, 50, "printed");
+    v.rect(21.75, 23.9, 34.25, 56.1, "bought");
+    v.poly([[-6, 8], [-1, 0], [1, 0], [6, 8], [6, 105], [-6, 105]], "pen", true);
+    v.rect(-10, 26, 10, 54, "printed2"); v.circ(0, 38, 4, "printed2"); v.circ(0, 38, 1.4, "hole");
+
+    v.mark(1, -185, 10, 0, 0);
+    v.mark(2, -110, 40, 0, 0);
+    v.mark(3, -220, 26, -14, -30);
+    v.mark(4, -225, 59.75, -10, -20);
+    v.mark(15, -215, 10, -25, 0);
+    v.mark(10, -154.7, 18.7, 25, 12);
+    v.mark(12, 205, 45, 22, -10);
+    v.mark(11, 200, 80, 30, -20);
+    v.mark(5, -30, 62, -30, -40);
+    v.mark(16, -6, 90, -28, 0);
+    v.mark(6, 36, 63, 25, -35);
+    v.mark(14, 10, 90, 30, -20);
+    v.mark(7, -14, 30, -40, 15);
+    v.mark(8, 8, 30, 35, 15);
+    v.mark(13, 34, 50, 28, 0);
+    v.text(553, 226, "z 0 = board top", "lbl-s", "end");
+  }
+
+  /* ---------- SIDE SECTION (y across, front left; z up) ---------- */
+  {
+    const S = 4, v = view("side", S, (y, z) => [60 + (y + 62) * S, 440 - z * S]);
+    v.rect(-62, -6, 15, 0, "board"); v.rect(-62, 0, 15, 0.4, "paper");
+    v.tmm(14, -4.2, "paper on the base board", "lbl-s", "end");
+    // beam 2020 section
+    v.rect(-10, 30, 10, 50, "profile"); v.circ(0, 40, 2.1, "hole");
+    for (const [y0, z0, y1, z1] of [[-3, 50, 3, 48.2], [-3, 30, 3, 31.8], [-10, 37, -8.2, 43], [8.2, 37, 10, 43]]) v.rect(y0, z0, y1, z1, "hole");
+    // wheels
+    v.rect(-5.25, 48.3, 5.25, 72.3, "hidden"); v.rect(-12.25, 54.3, -5.25, 66.3, "hidden");
+    v.rect(-5.25, 7.7, 5.25, 31.7, "bought"); v.rect(-12.25, 16.2, -5.25, 23.2, "steel");
+    // belts
+    v.rect(-13, 32, -11.6, 38, "belt-l-f"); v.rect(-13, 42, -11.6, 48, "belt-u-f");
+    // carriage plate, head
+    v.rect(-17.25, 14, -12.25, 66, "printed");
+    v.rect(-23.25, 14, -17.25, 66, "printed");
+    v.rect(-36.25, 14, -23.25, 20, "printed"); v.rect(-36.25, 60, -23.25, 66, "printed");
+    // rods (x = ±10, behind the cut)
+    v.rect(-31.75, 15, -28.75, 101, "hidden");
+    // sled + holder (section)
+    v.rect(-36.25, 26, -24.25, 50, "printed");
+    v.rect(-36.25, 50, -24.25, 54, "printed2");
+    v.poly([[-50.45, 8], [-45.45, 0], [-43.45, 0], [-38.45, 8], [-38.45, 100], [-50.45, 100]], "pen", true);
+    v.rect(-52.65, 26, -50.775, 54, "printed2"); v.rect(-38.125, 26, -36.25, 54, "printed2");
+    v.rect(-56.65, 34, -52.65, 42, "printed2"); v.rect(-56.65, 37.3, -52.65, 38.7, "hole");
+    // servo and lift tab (not in the cut)
+    v.rect(-46, 23.9, -23.3, 56.1, "hidden"); v.rect(-53, 46, -24.25, 50, "hidden");
+    v.tmm(-45, 58, "servo", "lbl-s", "start");
+    // lift stop dimension
+    const [ya, za] = v.map(-34, 54), [, zb] = v.map(-34, 60);
+    v.el("line", { x1: ya, y1: za, x2: ya, y2: zb, class: "dim" });
+    v.el("line", { x1: ya - 4, y1: za, x2: ya + 4, y2: za, class: "dim" }); v.el("line", { x1: ya - 4, y1: zb, x2: ya + 4, y2: zb, class: "dim" });
+    v.text(ya - 3, (za + zb) / 2 + 3.5, "6", "lbl", "end");
+
+    v.mark(2, 0, 40, 0, 0);
+    v.mark(5, -14.75, 64, 0, -30);
+    v.mark(6, -24, 63, 0, -30);
+    v.mark(10, -8.75, 60, 0, -60);
+    v.mark(14, -30.25, 85, 22, 0);
+    v.mark(7, -30, 32, 0, 0);
+    v.mark(8, -55, 45, -30, 0);
+    v.mark(16, -50.45, 90, -30, 0);
+    v.mark(13, -25, 24, 0, 60);
+    v.mark(15, 5, 20, 40, 25);
+    v.tmm(15, 96, "back →", "lbl-s", "end"); v.tmm(-61, 96, "← front", "lbl-s", "start");
+  }
+})();
+</script>
