@@ -49,7 +49,7 @@ c = sub(c, r"^#define X_BED_SIZE 220\b", "#define X_BED_SIZE 210", path=P)
 c = sub(c, r"^#define Y_BED_SIZE 220\b", "#define Y_BED_SIZE 297", path=P)
 c = sub(c, r"^#define X_MIN_POS 0\b", "#define X_MIN_POS -3", path=P)  # X switch on the pen carriage triggers ~6 mm before the hard stop
 c = sub(c, r"^#define Y_MIN_POS 0\b", "#define Y_MIN_POS -16", path=P)
-c = sub(c, r"^#define X_MAX_POS X_BED_SIZE\b", "#define X_MAX_POS 219", path=P)
+c = sub(c, r"^#define X_MAX_POS X_BED_SIZE\b", "#define X_MAX_POS 217", path=P)  # right belt anchor cap 1.7 mm from the right Y carriage plate
 c = sub(c, r"^#define Y_MAX_POS Y_BED_SIZE\b", "#define Y_MAX_POS 303", path=P)
 # Y homes to the BACK (switch on the back-left motor corner, short cable to the board).
 # The ET4 has one Y_STOP_PIN (PE12); with Y_HOME_DIR 1 Marlin uses it as Y_MAX.

@@ -12,7 +12,8 @@ from __future__ import annotations
 import math
 
 XR = -13.0  # belt X-run line, relative to the beam centre (gantry y)
-POST_X = 30.0  # pen-carriage belt posts at x = pen_x -/+ 30, y = gantry + XR - 3 (r 3)
+NOSE_X = {"U": 41.0, "L": 31.0}  # pen-carriage belt noses (r 3) at x = pen_x -/+ NOSE_X, y = gantry + XR - 3;
+# the lower loop (L, z 35) wraps the inner noses, the upper loop (U, z 45) the outer ones
 
 
 def tangent(p, q):
@@ -51,9 +52,10 @@ def loop_length(chain):
 
 def loops(px, gy):
     yc = gy  # gantry (beam centre) y
-    post_l = (px - POST_X, yc + XR - 3, 3.0)
-    post_r = (px + POST_X, yc + XR - 3, 3.0)
+    def posts(loop):
+        return ((px - NOSE_X[loop], yc + XR - 3, 3.0), (px + NOSE_X[loop], yc + XR - 3, 3.0))
     # s = +1: pulley centre on the left of the belt (left turn) in chain order
+    post_l, post_r = posts("U")
     U = [(*post_l, +1),
          (-183.9, yc - 21.1, 8.1, +1),    # left Y carriage, inner (ET4 16.2, belt back side)
          (-198.0, -210.0, 6.0, -1),       # front-left idler (toothed 12)
@@ -61,6 +63,7 @@ def loops(px, gy):
          (195.9, 210.9, 6.0, -1),         # back-right idler (smooth 12)
          (195.9, yc - 7.0, 6.0, -1),      # right Y carriage, outer (toothed 12)
          (*post_r, +1)]
+    post_l, post_r = posts("L")
     L = [(*post_r, -1),
          (183.9, yc - 21.1, 8.1, -1),     # right Y carriage, inner
          (198.0, -210.0, 6.0, +1),        # front-right idler

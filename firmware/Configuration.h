@@ -1739,7 +1739,7 @@
 #define X_MIN_POS -3
 #define Y_MIN_POS -16
 #define Z_MIN_POS 0
-#define X_MAX_POS 219
+#define X_MAX_POS 217
 #define Y_MAX_POS 303
 #define Z_MAX_POS 250
 //#define I_MIN_POS 0
