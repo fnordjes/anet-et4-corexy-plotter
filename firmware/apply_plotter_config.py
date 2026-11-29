@@ -51,6 +51,12 @@ c = sub(c, r"^#define X_MIN_POS 0\b", "#define X_MIN_POS -9", path=P)
 c = sub(c, r"^#define Y_MIN_POS 0\b", "#define Y_MIN_POS -16", path=P)
 c = sub(c, r"^#define X_MAX_POS X_BED_SIZE\b", "#define X_MAX_POS 219", path=P)
 c = sub(c, r"^#define Y_MAX_POS Y_BED_SIZE\b", "#define Y_MAX_POS 303", path=P)
+# Y homes to the BACK (switch on the back-left motor corner, short cable to the board).
+# The ET4 has one Y_STOP_PIN (PE12); with Y_HOME_DIR 1 Marlin uses it as Y_MAX.
+c = sub(c, r"^#define Y_HOME_DIR -1\b", "#define Y_HOME_DIR 1", path=P)
+c = disable(c, "USE_YMIN_PLUG", P)
+c = enable(c, "USE_YMAX_PLUG", P)
+c = sub(c, r"^#define Y_MAX_ENDSTOP_INVERTING false\b", "#define Y_MAX_ENDSTOP_INVERTING true ", path=P)
 # Pen-lift servo on the filament-sensor connector (PA2); PC3 (probe port) is the fallback.
 c = sub(c, r"^//#define NUM_SERVOS 3\b.*$",
         "#define NUM_SERVOS 1 // Pen lift (MG90S). M280 P0 S<angle>\n"

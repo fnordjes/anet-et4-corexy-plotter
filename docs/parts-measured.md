@@ -81,6 +81,7 @@ Idlers: 8 in total (2 ET4 smooth Ø16.2 on the Y carriages' inner posts; 4 tooth
 - Each corner bolts to the rail end (M5 into the profile's end hole at x = ±175) and is screwed to the base board with 2 × 4 × 20 wood screws (Ø4.5 holes: R at (171, 217) and (216, 214), L at (−176, 248) and (−216, 248), all with straight screwdriver access past the motor plate and idler). The hole at x = ±157 was for the dropped back cross member and stays empty.
 - Interference check (belts, idlers, pulleys, motors vs brackets): **no collisions**; the only overlaps are belts wrapping their own pulleys.
 - Endstop mount: 40 × 14 × 4 plate, M5 T-nut hole + 3.4 mm slot for switch boards with 9.5–19 mm hole spacing.
+- **Y endstop (2026-11-29): at the back-left motor corner** instead of the front-left rail (the front corner now sits there, and the cable to the main board gets short). The mount stands upright against the rail flange's front face (y = 196…200, x = −164…−150), bolted with M5 through the corner's empty second hole (x = −157, z = 10), so the slot spans z ≈ 22…40. The switch lever points forward at z 22…30 and is pressed by the Y carriage plate's back edge (z 22.25…30.25, x −222…−148). The carriage's back edge is at y 189.5 at Y = 303, so the switch sits about 6 mm behind the planned maximum. The M5 head at y 193…196, z 10 is about 4 mm behind the inner wheel at the trigger point. Firmware homes Y to MAX.
 
 ![belt paths](img/belt-paths-top.png)
 
