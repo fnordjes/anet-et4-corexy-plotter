@@ -16,7 +16,7 @@
 | Heaters | `TEMP_SENSOR_0 0`, `TEMP_SENSOR_BED 0`, PID and thermal protection off |
 | Motion | 80 steps/mm (GT2 20T, 1/16), max 200 mm/s, accel 2000 / print 800, homing 40 mm/s |
 | Work area | origin = **front-left corner of the A4 sheet**; X −9…219, Y −16…303 (from CAD, re-measure) |
-| Homing | X to MIN (left), **Y to MAX (back)**: Y switch on the back-left motor corner, `Y_HOME_DIR 1`, `USE_YMAX_PLUG`, `Y_MAX_ENDSTOP_INVERTING true`. Home position = `Y_MAX_POS` (303 from CAD; set to the measured value) |
+| Homing | X to MIN (left; switch on the pen carriage, `X_MIN_POS` −3 estimated, re-measure), **Y to MAX (back)**: Y switch on the back-left motor corner, `Y_HOME_DIR 1`, `USE_YMAX_PLUG`, `Y_MAX_ENDSTOP_INVERTING true`. Home position = `Y_MAX_POS` (303 from CAD; set to the measured value) |
 | Pen lift | `NUM_SERVOS 1`, `SERVO0_PIN PA2` (filament-sensor connector) |
 | Off | probe, bed levelling, runout sensor, power-loss recovery, babystepping, pause, nozzle park, **touchscreen UI** |
 

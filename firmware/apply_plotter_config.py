@@ -47,7 +47,7 @@ c = sub(c, r"^#define HOMING_FEEDRATE_MM_M .*$", "#define HOMING_FEEDRATE_MM_M {
 # layout: X -9..219, Y -16.5..303.5 (re-measure after assembly and adjust).
 c = sub(c, r"^#define X_BED_SIZE 220\b", "#define X_BED_SIZE 210", path=P)
 c = sub(c, r"^#define Y_BED_SIZE 220\b", "#define Y_BED_SIZE 297", path=P)
-c = sub(c, r"^#define X_MIN_POS 0\b", "#define X_MIN_POS -9", path=P)
+c = sub(c, r"^#define X_MIN_POS 0\b", "#define X_MIN_POS -3", path=P)  # X switch on the pen carriage triggers ~6 mm before the hard stop
 c = sub(c, r"^#define Y_MIN_POS 0\b", "#define Y_MIN_POS -16", path=P)
 c = sub(c, r"^#define X_MAX_POS X_BED_SIZE\b", "#define X_MAX_POS 219", path=P)
 c = sub(c, r"^#define Y_MAX_POS Y_BED_SIZE\b", "#define Y_MAX_POS 303", path=P)

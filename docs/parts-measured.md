@@ -57,7 +57,7 @@ Local frame: rail centre at x = 0, **rail top face at z = 0**, inner side (towar
 | belt X-runs | in front of the beam at y = **−13** (beam front face −10) |
 | belt Y-runs | side run to the back idler at x = −16.9; side run motor → front idler at x = −19 (passes outside the posts, ≥ 2.8 mm clear of the nut) |
 | beam seat | beam end at x = 6, back wall with 2 × M5 into the beam's rear slot (x = 10, 18; z = 20) |
-| X endstop | 2 × M3 at (12, −22) and (21.5, −22) |
+| X endstop | 2 × M3 at (12, −22) and (21.5, −22): **no longer used** (X switch moved to the pen carriage 2026-11-29). The inner plate edge (x = 37.3, z 2.25…10.25) is now the X switch's striker |
 
 ## Back corners and belt routing (Task 4, `cad/corners.sc`)
 
@@ -98,6 +98,8 @@ Global frame; beam centre at (x, 0, 40), beam 2020 spans y −10…10, z 30…50
 | pen guide | 2 × Ø3 rods at x = ±10, y = −30.25, from the bottom shelf (blind seat, z 15) through the top shelf (z 60–66); the sled (32 × 12 × 24) runs on 4 × LM3UU (2 per rod, pressed into Ø7.25 pockets), travel z 20…60. Rod seats Ø3.2 (snug), top-shelf rod holes Ø3.3 (slip) |
 | pen holder | screwed to the top of the sled with 2 × M3 (x = 0, y = −27.5 / −33); Ø12.65 pen bore (prints about Ø12.4) at **`pen_dy` = −44.45** (44.45 mm in front of the beam centreline); M3 thumb screw from the front. Sled + holder ≈ 14 cm³ (~18 g) + bearings + pen press the pen down |
 | servo | MG90S on the right of the sled, shaft pointing forward at about (28, −50, 45.35), body against the head's back plate, ears on two pads (M2, 28.5 mm spacing). The horn lifts the sled's tab (x 13…20, z 46…50); the top shelf stops the sled after about 6 mm of lift |
+| X endstop (2026-11-29) | measured switch 20 × 10 × 6.5, holes 9.5 apart about 5.2 mm from each end and 3 mm from the back edge; small board with a JST XH plug along the back edge, the plug past the lever's hinge end. Lies flat under the left anchor: body x −37.5…−27.5, y −30.8…−10.8, z 20.5…27; lever side at x −37.5 facing the left Y carriage; plug at the back (y −10.8…−2.8, under the beam, 2 mm below it). 2 × Ø1.8 pilot holes for M2 at (−30.5, −16) into the anchor cap and post, and (−30.5, −25.6) into a 7 × 8 × 5 boss in front of the anchor (front face 0.6 mm in front of the belt wrapped round the post). The lever is pressed by the left Y carriage plate edge (z 22.25…30.25) at about x −40, so the switch triggers about 6 mm before the anchor would touch: `X_MIN_POS` ≈ −3. Interference check with head, servo, beam and sled: clear |
+| anchor caps | trimmed to y −21…−11 (2026-11-29): they used to reach y −6.5 and sat flush on the beam's top and bottom faces (0 mm gap), so they would have rubbed. Now 1 mm in front of the beam |
 | carriage width | 68 mm with the anchors; the servo wall reaches x = 36.25 → pen X range −113.5 … +111.25 mm (sheet needs ±105) |
 
 **Sheet position:** the pen sits 44.45 mm in front of the beam, so the sheet is centred at **y = −39.45** in the frame (pen Y range −204.45…115.55, sheet −187.95…109.05). Margins to the pen's reach are unchanged, so the firmware limits stay as they are.

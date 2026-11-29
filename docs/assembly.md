@@ -29,11 +29,11 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | `front-corner-right.stl` | 1 | base down, no supports |
 | `motor-corner-left.stl` | 1 | base down (motor plate bridges, add supports under it) |
 | `motor-corner-right.stl` | 1 | base down (supports under the motor plate) |
-| `pen-carriage.stl` | 1 | standing upright on its bottom edge; supports everywhere (belt-post caps), 5 mm brim |
+| `pen-carriage.stl` | 1 | standing upright on its bottom edge; supports everywhere (belt-post caps, X switch boss), 5 mm brim |
 | `pen-head.stl` | 1 | standing on its bottom (shelf and back plate down, rod holes vertical); supports everywhere (top shelf, servo pads) |
 | `pen-sled.stl` | 1 | upside down (flat top with the lift tab on the bed); no supports. Bearing pockets drawn Ø7.25 (owner's Mini prints holes 0.2–0.3 mm small: Ø7.0 came out 6.7–6.8): LM3UU go in with firm thumb pressure, never force them (the shell squeezes the balls) |
 | `pen-holder.stl` | 1 | upside down (flange on the bed); no supports |
-| `endstop-mount.stl` | 2 | flat |
+| `endstop-mount.stl` | 1 | flat (only for Y now; the X switch screws to the pen carriage) |
 
 **Print one Y carriage first** and fit it on a rail offcut with the eccentric set. It must roll freely with no rocking you can feel when you twist it. If it doesn't, `wheel_gap` is off.
 
@@ -48,18 +48,18 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 | Pen carriage on the beam (2 wheels on top, eccentric underneath, 7 mm printed spacers on the top wheels) | rolls freely, no play | |
 | Idlers: Y carriages: outer post toothed Ø12, inner post ET4 Ø16 (left: outer on a 1 mm washer = lower loop, inner on the 11 mm spacer = upper loop; right the other way round). Back corners: smooth Ø12 on a 1.25 mm washer stack. Front corners: toothed Ø12 on M5 × 25 from the top, 1 mm washer under and over. Front corners: M5 × 30 into the rail end's outer core hole, 2 × 4 × 20 wood screws | every idler turns freely by hand | |
 | Belts (see `docs/parts-measured.md`, belt routing table). **Upper loop, 45 mm:** left post → left inner idler → front-left idler → back-left motor → back-right idler → right outer idler → right post. **Lower loop, 35 mm:** right post → right inner → front-right → back-right motor → back-left idler → left outer → left post. Teeth face the motor pulleys, the toothed idlers and the outer posts; the belt's back runs on the inner ET4 idlers. Ends wrap the pen-carriage posts and are zip-tied | motors unpowered: pushing the gantry front to back and the pen carriage left to right moves them smoothly (the motors turn along); both belts give the same tone when plucked; pushing the pen carriage diagonally doesn't rotate the gantry | |
-| Endstops. **Y:** `endstop-mount` standing upright against the front face of the back-left motor corner's rail flange, M5 × 16 (button head in front) through the corner's empty second M5 hole (x = −157, z = 10) with a nut behind. Switch in the slot at the top, lever pointing forward at the height of the Y carriage plate (22–30 mm above the board), so the carriage's back edge presses it. **X:** for now on the left Y carriage (M3 holes); moving it to the pen carriage is pending (switch measurements needed) | Y: pushing the gantry back by hand clicks the switch before anything else touches; the button head on the mount clears the inner wheel | |
+| Endstops. **Y:** `endstop-mount` standing upright against the front face of the back-left motor corner's rail flange, M5 × 16 (button head in front) through the corner's empty second M5 hole (x = −157, z = 10) with a nut behind. Switch in the slot at the top, lever pointing forward at the height of the Y carriage plate (22–30 mm above the board), so the carriage's back edge presses it. **X:** on the pen carriage, under the left belt anchor: switch lying flat, lever pointing left (towards the left Y carriage), plug at the back under the beam. 2 × M2 × 10–12 from below through the switch into the carriage (they cut their own thread). The left Y carriage plate presses the lever; its old M3 endstop holes stay empty | Y: pushing the gantry back by hand clicks the switch before anything else touches; the button head on the mount clears the inner wheel. X: pushing the pen carriage left clicks the switch before the carriage touches the Y carriage | |
 | Pen head: test each LM3UU alone on a rod first (replace any that grinds), then press 2 into each sled pocket so they touch each other in the middle (the pocket is 24 mm, the bearings 2 × 10). Servo into the head from the front, shaft forward, ears on the pads, 2 × M2. Slide the sled between the shelves, push each 3 mm rod down through the top shelf and the bearings into the bottom shelf's seat (optional: cut the rods to 51 mm). Pen holder onto the sled: 2 × M3 × 12 from the top. **Adjust the pen carriage's eccentric first**, then screw the head to the carriage: 4 × M3 × 10 from the front (they cut their own thread in the carriage) | sled with holder drops freely under its own weight from any height | |
 | Pen into the holder's Ø12.4 bore, tip about 26 mm below the holder with the sled resting on it; snug the M3 thumb screw by hand | pen doesn't turn or slip | |
 
 ### Wiring
 
-The X motor, the X endstop and the servo signal go through the ET4's 20-pin ribbon to its head board **ET5_END(IFB)_V1.0**. Screw the head board down near the left back corner (it no longer moves). Only the X endstop cable runs to a moving part (the left Y carriage): leave a loop of slack.
+The X motor, the X endstop and the servo signal go through the ET4's 20-pin ribbon to its head board **ET5_END(IFB)_V1.0**. Screw the head board down near the left back corner (it no longer moves). Only one cable runs to a moving part: servo (3 wires) and X endstop (2 wires) together to the pen carriage. Run it along the left Y carriage to the gantry, then in a loop to the pen carriage, with enough slack for full X and Y travel.
 
 | Signal | Board, socket | Notes |
 |---|---|---|
 | Motor at the back-left corner (CoreXY "X" / A) | head board **S-X X-M** (6-pin, J3) | 4 of the 6 pins are the motor, 2 the X endstop. Reuse the ET4 cable; split off the endstop pair |
-| X endstop (left Y carriage) | head board **S-X X-M**, endstop pair | firmware `X_STOP_PIN` PC13 |
+| X endstop (pen carriage) | head board **S-X X-M**, endstop pair | firmware `X_STOP_PIN` PC13; bundled with the servo cable |
 | Motor at the back-right corner (CoreXY "Y" / B) | main board **Y-M S-Y** (6-pin) | 4 pins motor, 2 pins Y endstop, like S-X X-M. Extend the cable if it doesn't reach |
 | Y endstop (back-left motor corner) | main board **Y-M S-Y**, endstop pair | firmware homes Y to MAX (`Y_HOME_DIR 1`, `USE_YMAX_PLUG`, same pin PE12); short run along the back edge |
 | Servo signal | head board **MAT** (2-pin: signal + GND) | firmware `SERVO0_PIN` PA2 (filament-sensor input). Fallback: **LV** (3-pin, probe input PC3), needs a firmware change |
