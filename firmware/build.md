@@ -43,14 +43,16 @@ cd Marlin && ../.venv/Scripts/pio run -e Anet_ET4_OpenBLT
    Connect the ST-Link to the board's SWD header: GND, SWCLK, SWDIO. Power the board from
    24 V. Then run (STM32CubeProgrammer CLI):
    ```
-   STM32_Programmer_CLI -c port=SWD -r32 0x08000000 0x100000 backup/et4-stock.bin
+   STM32_Programmer_CLI -c port=SWD freq=1000 mode=HOTPLUG -u 0x08000000 0x100000 backup/et4-stock.bin
    ```
    Expected: a 1,048,576-byte file. Record its SHA-256 below. (`backup/` is git-ignored.)
-   If the read fails with "Can not connect to target", lower the SWD frequency.
+   The board must be on (24 V); the ST-Link's 3.3 V stays unconnected. "No STM32 target found"
+   = board off, or SWCLK/SWDIO swapped. (`-r32` reads at most 32 KB; use `-u`.)
 2. **Flash OpenBLT** (the ET4 build from https://github.com/davidtgbe/openblt releases) at
    `0x08000000`:
    ```
-   STM32_Programmer_CLI -c port=SWD -w openblt_et4.bin 0x08000000 -v
+   STM32_Programmer_CLI -c port=SWD freq=1000 mode=NORMAL reset=SWrst -e all
+   STM32_Programmer_CLI -c port=SWD freq=1000 mode=NORMAL reset=SWrst -w openblt_et4.bin 0x08000000 -v
    ```
    Expected: "File download complete" and the board no longer boots the stock UI.
 3. **Copy `firmware.srec` to the SD card root** and power the board up. OpenBLT flashes it.
@@ -83,4 +85,8 @@ port may need its RC filter removed for servo use.
 
 ## Stock firmware backup
 
-- SHA-256: _(fill in after step 1)_
+- 2026-12-05: STM32F407, RDP level 0. Read twice, identical.
+- SHA-256: `25B56740D243FC363416BE2B0E797CB6591730DB0C724F45957A005A16AEB980`
+- 2026-12-06: OpenBLT v1.0 (`openblt_et4.bin`, 45,776 B, SHA-256 `6b688162…d93ecc`) flashed and verified.
+  Mass erase fails in hot-plug mode (stock firmware running): use `mode=NORMAL`.
+- Copies: `backup/et4-stock.bin` and `%USERPROFILE%\Documents\ET4-stock-firmware-backup\`

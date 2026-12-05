@@ -47,6 +47,9 @@ if not DONE:
     c = sub(c, r"^#define DEFAULT_MAX_FEEDRATE .*$", "#define DEFAULT_MAX_FEEDRATE          { 200, 200 }", path=P)
     c = sub(c, r"^#define DEFAULT_MAX_ACCELERATION .*$", "#define DEFAULT_MAX_ACCELERATION      { 2000, 2000 }", path=P)
     c = sub(c, r"^#define HOMING_FEEDRATE_MM_M .*$", "#define HOMING_FEEDRATE_MM_M { (40*60), (40*60) }", path=P)
+    # CoreXY motor directions (INVERT_X_DIR = motor A, INVERT_Y_DIR = motor B). Direction test
+    # 2026-12-06: X +10 moved the pen +Y (one motor reversed) with the stock values -> flip B.
+    c = sub(c, r"^#define INVERT_Y_DIR false\b", "#define INVERT_Y_DIR true", path=P)
     # Work area: origin = front-left corner of the A4 sheet (portrait). Pen reach from the CAD
     # layout: X -9..219, Y -16.5..303.5 (re-measure after assembly and adjust).
     c = sub(c, r"^#define X_BED_SIZE 220\b", "#define X_BED_SIZE 210", path=P)
