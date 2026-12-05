@@ -54,18 +54,18 @@ Either works indoors. PETG resists creep under belt tension and heat better; PLA
 
 ### Wiring
 
-The X motor, the X endstop and the servo signal go through the ET4's 20-pin ribbon to its head board **ET5_END(IFB)_V1.0**. Screw the head board down near the left back corner (it no longer moves). Only one cable runs to a moving part: servo (3 wires) and X endstop (2 wires) together to the pen carriage. Run it along the left Y carriage to the gantry, then in a loop to the pen carriage, with enough slack for full X and Y travel.
+Both motors run from the **main board**. The X endstop and the servo signal go through the ET4's 20-pin ribbon to its head board **ET5_END(IFB)_V1.0**. Screw the head board down near the left back corner (it no longer moves). Only one cable runs to a moving part: servo (3 wires) and X endstop (2 wires) together to the pen carriage. Run it along the left Y carriage to the gantry, then in a loop to the pen carriage, with enough slack for full X and Y travel.
 
 | Signal | Board, socket | Notes |
 |---|---|---|
-| Motor at the back-left corner (CoreXY "X" / A) | head board **S-X X-M** (6-pin, J3) | 4 of the 6 pins are the motor, 2 the X endstop. Reuse the ET4 cable; split off the endstop pair |
-| X endstop (pen carriage) | head board **S-X X-M**, endstop pair | firmware `X_STOP_PIN` PC13; bundled with the servo cable |
+| Motor at the back-left corner (CoreXY "X" / A) | main board **Z1-M** | the firmware drives X from the ET4's Z driver (pins swapped by `apply_plotter_config.py`). Extend the cable if it doesn't reach |
+| X endstop (pen carriage) | head board **S-X X-M**, the 2 endstop pins (the 4 motor pins stay empty) | firmware `X_STOP_PIN` PC13; bundled with the servo cable |
 | Motor at the back-right corner (CoreXY "Y" / B) | main board **Y-M S-Y** (6-pin) | 4 pins motor, 2 pins Y endstop, like S-X X-M. Extend the cable if it doesn't reach |
 | Y endstop (back-left motor corner) | main board **Y-M S-Y**, endstop pair | firmware homes Y to MAX (`Y_HOME_DIR 1`, `USE_YMAX_PLUG`, same pin PE12); short run along the back edge |
 | Servo signal | head board **MAT** (2-pin: signal + GND) | firmware `SERVO0_PIN` PA2 (filament-sensor input). Fallback: **LV** (3-pin, probe input PC3), needs a firmware change |
 | Connectors | board sockets: JST **XH** (2.5 mm pitch), motor plugs: JST **PH** 6-pin (2.0 mm), confirmed by the owner; ribbon: 20-pin IDC, 2.54 mm, 2 × 10 | make cables with XH housings + crimp contacts, or splice and solder |
 | Servo + / − | 24 → 5 V buck converter | never the board's 5 V; buck − to board GND (MAT's GND pin) |
-| Not used | E-M, TMP, FAN, S-Z, BL, END; main board Z1-M, Z2-M | |
+| Not used | head board X-M motor pins, E-M, TMP, FAN, S-Z, BL, END; main board Z2-M | |
 
 Which corner motor ends up as A or B is checked in stage 3 (swap the plugs if X moves along Y).
 

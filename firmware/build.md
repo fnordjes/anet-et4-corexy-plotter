@@ -18,6 +18,7 @@
 | Work area | origin = **front-left corner of the A4 sheet**; X −3…217, Y −16…303 (from CAD, re-measure) |
 | Homing | X to MIN (left; switch on the pen carriage, `X_MIN_POS` −3 estimated, re-measure), **Y to MAX (back)**: Y switch on the back-left motor corner, `Y_HOME_DIR 1`, `USE_YMAX_PLUG`, `Y_MAX_ENDSTOP_INVERTING true`. Home position = `Y_MAX_POS` (303 from CAD; set to the measured value) |
 | Pen lift | `NUM_SERVOS 1`, `SERVO0_PIN PA2` (filament-sensor connector) |
+| Motor pins | `pins_ANET_ET4.h`: X and Z stepper pins swapped, so motor A (Marlin X) runs on the Z driver from the main board's **Z1-M** socket. The head board carries only the X endstop and the servo |
 | Off | probe, bed levelling, runout sensor, power-loss recovery, babystepping, pause, nozzle park, **touchscreen UI** |
 
 The touchscreen stays dark: Marlin's ET4 colour UI assumes a Z axis and an extruder.
@@ -30,6 +31,7 @@ cd firmware
 python -m venv .venv && .venv/Scripts/pip install platformio
 git clone --depth 1 --branch 2.1.2.5 https://github.com/MarlinFirmware/Marlin.git Marlin
 cp Configuration.h Configuration_adv.h Marlin/Marlin/
+python apply_plotter_config.py Marlin/Marlin   # configs already edited: only swaps the X/Z stepper pins
 cd Marlin && ../.venv/Scripts/pio run -e Anet_ET4_OpenBLT
 # -> Marlin/.pio/build/Anet_ET4_OpenBLT/firmware.srec
 ```
