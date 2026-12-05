@@ -12,8 +12,8 @@ from __future__ import annotations
 import math
 
 XR = -13.0  # belt X-run line, relative to the beam centre (gantry y)
-NOSE_X = {"U": 41.0, "L": 31.0}  # pen-carriage belt noses (r 3) at x = pen_x -/+ NOSE_X, y = gantry + XR - 3;
-# the lower loop (L, z 35) wraps the inner noses, the upper loop (U, z 45) the outer ones
+NOSE_X = {"U": 30.0, "L": 30.0}  # pen-carriage belt posts (r 3) at x = pen_x -/+ NOSE_X, y = gantry + XR - 3;
+# both loops wrap the same Ø6 posts (lower loop z 35, upper z 45) and are zip-tied to themselves
 
 
 def tangent(p, q):
