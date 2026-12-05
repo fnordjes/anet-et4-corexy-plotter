@@ -19,10 +19,11 @@
 | Homing | X to MIN (left; switch on the pen carriage, `X_MIN_POS` −3 estimated, re-measure), **Y to MAX (back)**: Y switch on the back-left motor corner, `Y_HOME_DIR 1`, `USE_YMAX_PLUG`, `Y_MAX_ENDSTOP_INVERTING true`. Home position = `Y_MAX_POS` (303 from CAD; set to the measured value) |
 | Pen lift | `NUM_SERVOS 1`, `SERVO0_PIN PA2` (filament-sensor connector) |
 | Motor pins | `pins_ANET_ET4.h`: X and Z stepper pins swapped, so motor A (Marlin X) runs on the Z driver from the main board's **Z1-M** socket. The head board carries only the X endstop and the servo |
-| Off | probe, bed levelling, runout sensor, power-loss recovery, babystepping, pause, nozzle park, **touchscreen UI** |
+| Off | probe, bed levelling, runout sensor, power-loss recovery, babystepping, pause, nozzle park |
+| Touchscreen | `TFT_CLASSIC_UI` + `TOUCH_SCREEN` (the colour UI needs a Z axis and an extruder and doesn't compile). Main menu **Plotter**: Pen up (`M280 P0 S90`), Pen down (`S40`), Home X Y, Pen up + go to 0,0, Motors off. The angles are placeholders: put your measured up/down angles into `apply_plotter_config.py` and rebuild |
 
-The touchscreen stays dark: Marlin's ET4 colour UI assumes a Z axis and an extruder.
-Plotting runs over USB.
+Plot over USB, or put the G-code on the SD card and start it with **Print from media**.
+On first start the screen may ask for touch calibration (tap the four corners); `M995` repeats it.
 
 ## Rebuild
 

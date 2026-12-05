@@ -14,7 +14,7 @@ main board. A few bought parts and 3D-printed brackets complete it.
 | Frame | 2 × 400 mm 20×40 rails screwed to an 18 mm base board (no cross members), 358 mm 20×20 beam on two printed Y carriages |
 | Drawing area | A4 portrait (210 × 297 mm); pen reach about X −3…217, Y −16…303 |
 | Pen | on a sled with 2 × 3 mm rods and 4 × LM3UU bearings; it rests on the paper by its own weight, an MG90S servo lifts it |
-| Electronics | ET4-MB v1.1 with Marlin 2.1.2.5 (CoreXY, 2 axes, servo on the filament-sensor pin), driven over USB; the touchscreen stays dark |
+| Electronics | ET4-MB v1.1 with Marlin 2.1.2.5 (CoreXY, 2 axes, servo on the filament-sensor pin), driven over USB or from the SD card via the touchscreen (Marlin Classic UI, with a Plotter menu for pen up/down) |
 | Software | SVG → G-code with [vpype](https://github.com/abey79/vpype) and vpype-gcode |
 
 ## Repository
@@ -47,7 +47,8 @@ export the STLs from the `.sc` files, and build the firmware as described in `fi
    python plot.py drawing.svg ../out/drawing.gcode --up 90 --down 40 --speed 3000
    ```
 
-   Send the G-code over USB at 115200 baud (e.g. with Pronterface/pronsole). Find your
+   Send the G-code over USB at 115200 baud (e.g. with Pronterface/pronsole), or copy it to the
+   SD card and start it from the touchscreen (Print from media). Find your
    servo's `--up` / `--down` angles with `M280 P0 S<angle>` first.
 
 ## Status

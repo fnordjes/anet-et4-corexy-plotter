@@ -69,9 +69,10 @@ if not DONE:
     c = disable(c, "LCD_BED_LEVELING", P)
     c = disable(c, "NOZZLE_PARK_FEATURE", P)
     c = disable(c, "LCD_BED_TRAMMING", P)
-    # Marlin's TFT UI needs a Z axis and an extruder; the plotter is driven over USB.
-    for name in ("ANET_ET4_TFT28", "TFT_COLOR_UI", "TOUCH_SCREEN"):
-        c = disable(c, name, P)
+    # Touchscreen: the colour UI needs a Z axis and an extruder; the Classic UI (Marlin's
+    # generic menus drawn on the TFT, touch buttons) handles a 2-axis machine.
+    c = disable(c, "TFT_COLOR_UI", P)
+    c = enable(c, "TFT_CLASSIC_UI", P)
     cfg.write_text(c, encoding="utf-8")
     print("Configuration.h edited")
 
@@ -83,6 +84,18 @@ if not DONE:
     a = sub(a, r"^(\s*)#define MANUAL_FEEDRATE .*$", r"\1#define MANUAL_FEEDRATE { 50*60, 50*60 } // (mm/min) Feedrates for manual moves along X, Y", path=P)
     for name in ("HOTEND_IDLE_TIMEOUT", "POWER_LOSS_RECOVERY", "BABYSTEPPING", "ADVANCED_PAUSE_FEATURE"):
         a = disable(a, name, P)
+    # "Plotter" menu on the touchscreen. Pen angles = plot.py's example values; set them to
+    # the measured up/down angles and rebuild.
+    a = enable(a, "CUSTOM_MENU_MAIN", P)
+    a = sub(a, r'^\s*//#define CUSTOM_MENU_MAIN_TITLE .*$', '  #define CUSTOM_MENU_MAIN_TITLE "Plotter"', path=P)
+    a = sub(a, r'^(\s*)#define CUSTOM_MENU_MAIN_SCRIPT_DONE .*$', r'\1#define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 Done"', path=P)
+    a = disable(a, "CUSTOM_MENU_MAIN_SCRIPT_AUDIBLE_FEEDBACK", P)
+    a = enable(a, "CUSTOM_MENU_MAIN_SCRIPT_RETURN", P)
+    items = [("Pen up", "M280 P0 S90"), ("Pen down", "M280 P0 S40"), ("Home X Y", "M280 P0 S90\\nG28 X Y"),
+             ("Pen up, go to 0,0", "M280 P0 S90\\nG0 X0 Y0 F6000"), ("Motors off", "M18")]
+    for i, (desc, gcode) in enumerate(items, 1):
+        a = sub(a, rf'^\s*(//)?#define MAIN_MENU_ITEM_{i}_DESC .*$', f'  #define MAIN_MENU_ITEM_{i}_DESC "{desc}"', path=P)
+        a = sub(a, rf'^\s*(//)?#define MAIN_MENU_ITEM_{i}_GCODE .*$', f'  #define MAIN_MENU_ITEM_{i}_GCODE "{gcode.replace(chr(92), chr(92) * 2)}"', path=P)  # keep \n literal through re.sub
     adv.write_text(a, encoding="utf-8")
     print("Configuration_adv.h edited")
 
