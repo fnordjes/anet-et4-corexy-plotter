@@ -1737,7 +1737,7 @@
 
 // Travel limits (linear=mm, rotational=°) after homing, corresponding to endstop positions.
 #define X_MIN_POS -3
-#define Y_MIN_POS -16
+#define Y_MIN_POS -31
 #define Z_MIN_POS 0
 #define X_MAX_POS 217
 #define Y_MAX_POS 303

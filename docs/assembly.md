@@ -81,8 +81,8 @@ Follow `firmware/build.md`: back up → OpenBLT → `out/firmware.srec` on the S
 | Driver current is fixed on this board (no Vref trimmers), already right for the ET4 motors. Check after 10 min of moving | motors hold, warm but touchable | |
 | `M119`, then press each endstop by hand and run `M119` again | each switch reads `open` when released and `TRIGGERED` when pressed (else flip `X_MIN_ENDSTOP_INVERTING` / `Y_MAX_ENDSTOP_INVERTING`) | |
 | **Before any homing:** gantry in the middle, `G91`, `G1 X10 F600`, then `G1 Y10 F600`, then `G90`. Each single-axis move turns **both** CoreXY motors, so it tests both | X moves right, Y moves back (away from you). Symptoms (CoreXY): X moves along Y (or Y along X) → **one motor reversed**: flip `INVERT_Y_DIR` (motor B), retest. Both X and Y reversed → flip both `INVERT_X_DIR` and `INVERT_Y_DIR`. X right but Y reversed → swap the two motor plugs. X reversed but Y right → swap the plugs and flip both. Diagonal movement → one motor isn't turning (wiring, plug). 2026-12-06: X moved +Y with the stock directions → `INVERT_Y_DIR true` | |
-| Only then `G28 X Y` (keep a hand on the power switch) | X homes left, Y homes to the **back**; both stop on the switches. Then set `Y_MAX_POS` to the pen's real Y at the switch (move to the sheet's back edge, read `M114`) | |
-| Move the pen to the sheet corners and adjust `X/Y_MIN_POS` / `X/Y_MAX_POS` if needed | pen reaches (0, 0) and (210, 297) | |
+| Only then `G28 X Y` (keep a hand on the power switch) | X homes left, Y homes to the **back**; both stop on the switches. Then set `Y_MAX_POS` to the pen's real Y at the switch (move to the sheet's back edge, read `M114`) | 2026-12-06: `G28 X`, `G28 Y` OK, both switches trigger and release |
+| Move the pen to the sheet corners and adjust `X/Y_MIN_POS` / `X/Y_MAX_POS` if needed | pen reaches (0, 0) and (210, 297) | 2026-12-06: tape the sheet to the pen at (210, 0) and (0, 0); (0, 297) and (210, 297) then spot on. Clearance at X 217: 2.5 mm right; at Y −16: 19 mm front → `Y_MIN_POS −31` for the next build |
 
 ## 4. Calibrate (plan Task 9)
 
