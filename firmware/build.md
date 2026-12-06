@@ -6,7 +6,7 @@
   example configs"), so `git diff` on `firmware/Configuration*.h` shows exactly what the
   plotter changes.
 - Build: `Anet_ET4_OpenBLT` → **SUCCESS**, flash 82,416 B (7.9 %), RAM 10,124 B (7.7 %),
-  output `firmware.srec`. `GcodeSuite::M280` and `servo_init` are linked.
+  output `firmware.srec`. Rebuilt 2026-12-06 (Y_MIN_POS −31, servo 65/95): flash 125,080 B (11.9 %), RAM 13,344 B (10.2 %). `GcodeSuite::M280` and `servo_init` are linked.
 
 ## What the plotter config changes
 
@@ -15,12 +15,12 @@
 | Kinematics | `COREXY`, two axes only (`Z_DRIVER_TYPE` and `E0_DRIVER_TYPE` off, `EXTRUDERS 0`) |
 | Heaters | `TEMP_SENSOR_0 0`, `TEMP_SENSOR_BED 0`, PID and thermal protection off |
 | Motion | 80 steps/mm (GT2 20T, 1/16), max 200 mm/s, accel 2000 / print 800, homing 40 mm/s |
-| Work area | origin = **front-left corner of the A4 sheet**; X −3…217, Y −16…303 (from CAD, re-measure) |
+| Work area | origin = **front-left corner of the A4 sheet**; X −3…217, Y −31…303 (checked 2026-12-06: corners of a taped A4 sheet spot on; 2.5 mm right at X 217, 19 mm front at Y −16 → −31) |
 | Homing | X to MIN (left; switch on the pen carriage, `X_MIN_POS` −3 estimated, re-measure), **Y to MAX (back)**: Y switch on the back-left motor corner, `Y_HOME_DIR 1`, `USE_YMAX_PLUG`, `Y_MAX_ENDSTOP_INVERTING true`. Home position = `Y_MAX_POS` (303 from CAD; set to the measured value) |
 | Pen lift | `NUM_SERVOS 1`, `SERVO0_PIN PA2` (filament-sensor connector) |
 | Motor pins | `pins_ANET_ET4.h`: X and Z stepper pins swapped, so motor A (Marlin X) runs on the Z driver from the main board's **Z1-M** socket. The head board carries only the X endstop and the servo |
 | Off | probe, bed levelling, runout sensor, power-loss recovery, babystepping, pause, nozzle park |
-| Touchscreen | `TFT_CLASSIC_UI` + `TOUCH_SCREEN` (the colour UI needs a Z axis and an extruder and doesn't compile). Main menu **Plotter**: Pen up (`M280 P0 S90`), Pen down (`S40`), Home X Y, Pen up + go to 0,0, Motors off. The angles are placeholders: put your measured up/down angles into `apply_plotter_config.py` and rebuild |
+| Touchscreen | `TFT_CLASSIC_UI` + `TOUCH_SCREEN` (the colour UI needs a Z axis and an extruder and doesn't compile). Main menu **Plotter**: Pen up (`M280 P0 S65`), Pen down (`S95`), Home X Y, Pen up + go to 0,0, Motors off. Angles measured 2026-12-06 (lower angle = pen up); to change them, edit `apply_plotter_config.py` and `Configuration_adv.h` and rebuild |
 
 Plot over USB, or put the G-code on the SD card and start it with **Print from media**.
 On first start the screen may ask for touch calibration (tap the four corners); `M995` repeats it.
@@ -64,15 +64,15 @@ To go back to stock: write `backup/et4-stock.bin` to `0x08000000` with the ST-Li
 
 - Servo signal → **PA2** (filament-sensor connector, signal pin).
 - Servo + and − → the **24 V → 5 V buck converter**, never the board's 5 V.
-- Buck converter − tied to the board's GND.
+- Buck converter − tied to the board's GND (MAT GND); its IN+ from the head board's FAN + (permanent 24 V).
 
-Test: `M280 P0 S90`, then `M280 P0 S40`. The horn must move both times. Then run 20 cycles
+Test: `M280 P0 S65` (up), then `M280 P0 S95` (down). The horn must move both times. Then run 20 cycles
 (Review Focus 4):
 
 ```
-M280 P0 S90
+M280 P0 S65
 G4 P100
-M280 P0 S40
+M280 P0 S95
 G4 P100
 ```
 
