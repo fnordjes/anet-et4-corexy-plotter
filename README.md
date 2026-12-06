@@ -44,7 +44,7 @@ export the STLs from the `.sc` files, and build the firmware as described in `fi
    ```bash
    cd pipeline
    pip install -r requirements.txt
-   python plot.py drawing.svg ../out/drawing.gcode --up 90 --down 40 --speed 3000
+   python plot.py drawing.svg ../out/drawing.gcode --up 65 --down 95 --speed 3000
    ```
 
    Send the G-code over USB at 115200 baud (e.g. with Pronterface/pronsole), or copy it to the

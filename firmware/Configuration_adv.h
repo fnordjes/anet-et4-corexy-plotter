@@ -3760,16 +3760,16 @@
   #define CUSTOM_MENU_MAIN_SCRIPT_RETURN   // Return to status screen after a script
   #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
   #define MAIN_MENU_ITEM_1_DESC "Pen up"
-  #define MAIN_MENU_ITEM_1_GCODE "M280 P0 S90"
+  #define MAIN_MENU_ITEM_1_GCODE "M280 P0 S65"
   //#define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   #define MAIN_MENU_ITEM_2_DESC "Pen down"
-  #define MAIN_MENU_ITEM_2_GCODE "M280 P0 S40"
+  #define MAIN_MENU_ITEM_2_GCODE "M280 P0 S95"
   //#define MAIN_MENU_ITEM_2_CONFIRM
   #define MAIN_MENU_ITEM_3_DESC "Home X Y"
-  #define MAIN_MENU_ITEM_3_GCODE "M280 P0 S90\nG28 X Y"
+  #define MAIN_MENU_ITEM_3_GCODE "M280 P0 S65\nG28 X Y"
   //#define MAIN_MENU_ITEM_3_CONFIRM
   #define MAIN_MENU_ITEM_4_DESC "Pen up, go to 0,0"
-  #define MAIN_MENU_ITEM_4_GCODE "M280 P0 S90\nG0 X0 Y0 F6000"
+  #define MAIN_MENU_ITEM_4_GCODE "M280 P0 S65\nG0 X0 Y0 F6000"
   //#define MAIN_MENU_ITEM_4_CONFIRM
   #define MAIN_MENU_ITEM_5_DESC "Motors off"
   #define MAIN_MENU_ITEM_5_GCODE "M18"

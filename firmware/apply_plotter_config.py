@@ -94,8 +94,8 @@ if not DONE:
     a = sub(a, r'^(\s*)#define CUSTOM_MENU_MAIN_SCRIPT_DONE .*$', r'\1#define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 Done"', path=P)
     a = disable(a, "CUSTOM_MENU_MAIN_SCRIPT_AUDIBLE_FEEDBACK", P)
     a = enable(a, "CUSTOM_MENU_MAIN_SCRIPT_RETURN", P)
-    items = [("Pen up", "M280 P0 S90"), ("Pen down", "M280 P0 S40"), ("Home X Y", "M280 P0 S90\\nG28 X Y"),
-             ("Pen up, go to 0,0", "M280 P0 S90\\nG0 X0 Y0 F6000"), ("Motors off", "M18")]
+    items = [("Pen up", "M280 P0 S65"), ("Pen down", "M280 P0 S95"), ("Home X Y", "M280 P0 S65\\nG28 X Y"),
+             ("Pen up, go to 0,0", "M280 P0 S65\\nG0 X0 Y0 F6000"), ("Motors off", "M18")]
     for i, (desc, gcode) in enumerate(items, 1):
         a = sub(a, rf'^\s*(//)?#define MAIN_MENU_ITEM_{i}_DESC .*$', f'  #define MAIN_MENU_ITEM_{i}_DESC "{desc}"', path=P)
         a = sub(a, rf'^\s*(//)?#define MAIN_MENU_ITEM_{i}_GCODE .*$', f'  #define MAIN_MENU_ITEM_{i}_GCODE "{gcode.replace(chr(92), chr(92) * 2)}"', path=P)  # keep \n literal through re.sub

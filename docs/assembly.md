@@ -64,8 +64,8 @@ Both motors run from the **main board**. The X endstop and the servo signal go t
 | Y endstop (back-left motor corner) | main board **Y-M S-Y**, endstop pair | firmware homes Y to MAX (`Y_HOME_DIR 1`, `USE_YMAX_PLUG`, same pin PE12); short run along the back edge |
 | Servo signal | head board **MAT** (2-pin: signal + GND) | firmware `SERVO0_PIN` PA2 (filament-sensor input). Fallback: **LV** (3-pin, probe input PC3), needs a firmware change |
 | Connectors | board sockets: JST **XH** (2.5 mm pitch), motor plugs: JST **PH** 6-pin (2.0 mm), confirmed by the owner; ribbon: 20-pin IDC, 2.54 mm, 2 × 10 | make cables with XH housings + crimp contacts, or splice and solder |
-| Servo + / − | 24 → 5 V buck converter | never the board's 5 V; buck − to board GND (MAT's GND pin) |
-| Not used | head board X-M motor pins, E-M, TMP, FAN, S-Z, BL, END; main board Z2-M | |
+| Servo + / − | 24 → 5 V buck converter | never the board's 5 V; buck − to board GND (MAT's GND pin). Buck IN+ from the head board's **FAN +** pin (permanent 24 V: continuity to PSU + measured by the owner 2026-12-06; the fan is switched on its − side, so never use FAN − as ground). Set the buck to 5.0 V before connecting the servo |
+| Not used | head board X-M motor pins, E-M, TMP, FAN − (FAN + feeds the buck), S-Z, BL, END; main board Z2-M | |
 
 Which corner motor ends up as A or B is checked in stage 3 (swap the plugs if X moves along Y).
 
@@ -75,9 +75,9 @@ Follow `firmware/build.md`: back up → OpenBLT → `out/firmware.srec` on the S
 
 | Step | Pass | Result |
 |---|---|---|
-| Servo on PA2, powered from the buck converter | `M280 P0 S<up>` / `S<down>` lift and drop the pen | |
-| Find the angles: pen tip ≥ 3 mm above the paper when up; the horn clears the collar when down | up = ___ down = ___ | |
-| 20 fast up/down cycles, then `M115` | no reset, no USB disconnect | |
+| Servo on PA2, powered from the buck converter | `M280 P0 S<up>` / `S<down>` lift and drop the pen | 2026-12-06: OK; lower angle = pen up |
+| Find the angles: pen tip ≥ 3 mm above the paper when up; the horn clears the collar when down | up = ___ down = ___ | up = **65** (≈ 5 mm lift, gap to the top shelf), down = **95** (horn first touches the tab at 85) |
+| 20 fast up/down cycles, then `M115` | no reset, no USB disconnect | 2026-12-06: OK (also a 10 s free sweep 10–170°) |
 | Driver current is fixed on this board (no Vref trimmers), already right for the ET4 motors. Check after 10 min of moving | motors hold, warm but touchable | |
 | `M119`, then press each endstop by hand and run `M119` again | each switch reads `open` when released and `TRIGGERED` when pressed (else flip `X_MIN_ENDSTOP_INVERTING` / `Y_MAX_ENDSTOP_INVERTING`) | |
 | **Before any homing:** gantry in the middle, `G91`, `G1 X10 F600`, then `G1 Y10 F600`, then `G90`. Each single-axis move turns **both** CoreXY motors, so it tests both | X moves right, Y moves back (away from you). Symptoms (CoreXY): X moves along Y (or Y along X) → **one motor reversed**: flip `INVERT_Y_DIR` (motor B), retest. Both X and Y reversed → flip both `INVERT_X_DIR` and `INVERT_Y_DIR`. X right but Y reversed → swap the two motor plugs. X reversed but Y right → swap the plugs and flip both. Diagonal movement → one motor isn't turning (wiring, plug). 2026-12-06: X moved +Y with the stock directions → `INVERT_Y_DIR true` | |
@@ -87,7 +87,7 @@ Follow `firmware/build.md`: back up → OpenBLT → `out/firmware.srec` on the S
 ## 4. Calibrate (plan Task 9)
 
 ```
-python pipeline/plot.py pipeline/calibration.svg out/cal.gcode --up <up> --down <down>
+python pipeline/plot.py pipeline/calibration.svg out/cal.gcode --up 65 --down 95
 pronsole  →  connect COMx 115200  →  load out/cal.gcode  →  print
 ```
 

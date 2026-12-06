@@ -1,6 +1,6 @@
 """SVG -> G-code for the A4 CoreXY pen plotter (Marlin, servo pen lift on M280 P0).
 
-Usage: python plot.py in.svg out.gcode --up 90 --down 40 [--speed 3000]
+Usage: python plot.py in.svg out.gcode --up 65 --down 95 [--speed 3000]
 """
 
 from __future__ import annotations
