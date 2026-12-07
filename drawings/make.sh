@@ -23,4 +23,7 @@ $PY sleeper/cloth.py   # blanket simulation, about 2 minutes
 $PY sleeper/render.py
 $PY graphomat/graphomat.py
 $PY preview.py graphomat/preview.svg "graphomat/graphomat.gcode=#111=.4"
+$PY knot/knot.py
+$PY sign.py "Good Knot" 281 knot/knot-3-sign.gcode
+$PY preview.py knot/preview.svg "knot/knot-1-lilac.gcode=#c9a2ee=2.5" "knot/knot-2-black.gcode=#111=.4" "knot/knot-3-sign.gcode=#111=.4"
 $PY template.py
