@@ -1,12 +1,16 @@
 # Drawings
 
-Two-colour drawings for felt tips (lines about 1.3 mm wide), plotted on A4. The scenes come from
+Two-colour drawings. Dissolve, Summit and Drift are for felt tips (lines about 1.3 mm wide) on A4; their scenes come from
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift |
-|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper |
+|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) |
+
+**Sleeper** is a person asleep under a blanket, from a cloth simulation (`sleeper/cloth.py`). The
+highlights are text marker (plotted twice for a stronger colour), the fabric is black uni-ball. It
+uses nearly the full drawing area, so it needs paper larger than A4, such as A3.
 
 **To plot one:** send `*-1-….gcode` (lighter pen), change the pen without moving the sheet, send
 `*-2-….gcode` (darker pen), then `*-3-sign.gcode` (black ballpoint). The files use pen up 65 / down 95.

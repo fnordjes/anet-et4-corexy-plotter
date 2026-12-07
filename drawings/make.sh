@@ -16,4 +16,6 @@ draw() { # name, title, baseline, pens (file suffixes), preview colours, scene a
 draw dissolve Dissolve 268 1-red 2-blue '#ee6a1f' '#2c5bb0' 7
 draw summit Summit 277 1-yellow 2-green '#f4c300' '#1f8a46' 5 2
 draw drift Drift 285 1-light 2-dark '#f0a050' '#4a3a80' 2
+$PY sleeper/cloth.py   # blanket simulation, about 2 minutes
+$PY sleeper/render.py
 $PY template.py
