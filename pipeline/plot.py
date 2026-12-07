@@ -34,6 +34,13 @@ document_end = "M400\\nM280 P0 S{up}\\nG0 X0 Y{park_y}\\n"
 # synchronises with POLARGRAPH), so without it the pen moves while queued moves still run.
 
 
+def prime_pen(text: str, pen_up: int, pen_down: int) -> str:
+    """Add one extra pen down and up where the first stroke starts: the first one is unreliable."""
+    cycle = f"M400\nM280 P0 S{pen_down}\nG4 P500\nM400\nM280 P0 S{pen_up}\nG4 P500\n"
+    first = f"M400\nM280 P0 S{pen_down}\n"
+    return text.replace(first, cycle + first, 1)
+
+
 def make_gcode(
     svg: Path, out: Path, pen_up: int, pen_down: int, speed: int = 3000, sheet: tuple[float, float] = SHEET
 ) -> Path:
@@ -50,6 +57,7 @@ def make_gcode(
             f'linemerge linesort gwrite -p et4plotter "{out.as_posix()}"'
         )
         vpype_cli.execute(pipeline)
+    out.write_text(prime_pen(out.read_text(), pen_up, pen_down))
     return out
 
 

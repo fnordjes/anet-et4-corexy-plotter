@@ -44,10 +44,20 @@ def test_y_axis_not_mirrored(tmp_path):
 def test_every_stroke_has_pen_down_dwell(tmp_path):
     lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
     downs = [i for i, l in enumerate(lines) if l.startswith("M280 P0 S40")]
-    assert len(downs) == 2
-    assert all(lines[i + 1].startswith("G4 P150") for i in downs)
+    assert len(downs) == 3  # two strokes and the extra first pen-down
+    assert all(lines[i + 1].startswith("G4 ") for i in downs)
     pen_cmds = [l for l in lines if l.startswith("M280")]
     assert pen_cmds[-1].startswith("M280 P0 S90")  # ends pen up
+
+
+def test_pen_goes_down_and_up_once_where_the_first_stroke_starts(tmp_path):
+    # The first pen-down after a pen change is unreliable.
+    lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
+    first = next(i for i, l in enumerate(lines) if l.startswith("G0 "))
+    g1 = next(i for i, l in enumerate(lines) if l.startswith("G1 "))
+    assert [l for l in lines[first + 1 : g1] if l.startswith("M280")] == ["M280 P0 S40", "M280 P0 S90", "M280 P0 S40"]
+    assert not any(l.startswith("G0 ") for l in lines[first + 1 : g1])
+    assert check_gcode("\n".join(lines), pen_down=40) == []
 
 
 def test_check_gcode_flags_out_of_sheet():

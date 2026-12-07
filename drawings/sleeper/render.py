@@ -1,6 +1,7 @@
 """Blanket -> black fabric lines + marker highlights, as G-code and preview."""
-import numpy as np, os, math
-H = os.path.dirname(os.path.abspath(__file__)); P = np.load(f"{H}/cloth.npy")
+import numpy as np, os, math, sys
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f"{H}/../../pipeline"); import plot
+P = np.load(f"{H}/cloth.npy")
 AREA = (2, 214, -9, 300)                  # machine mm, inside the corrected area
 EL = math.radians(58); LIGHT = np.array([-.58, .05, .82]); LIGHT /= np.linalg.norm(LIGHT)
 K = 6; HALF = 2.0                          # upsampling; marker pitch helper
@@ -75,7 +76,7 @@ def gcode(name, S, speed, dwell):
         assert s[:, 0].min() >= 0 and s[:, 0].max() <= 216 and s[:, 1].min() >= -29 and s[:, 1].max() <= 302, name
         g += [f"G0 X{s[0][0]:.2f} Y{s[0][1]:.2f} F6000", "M400", "M280 P0 S95", f"G4 P{dwell}"] + [f"G1 X{x:.2f} Y{y:.2f} F{speed}" for x, y in s[1:]] + ["M400", "M280 P0 S65", f"G4 P{dwell}"]
         L += np.hypot(*np.diff(s, axis=0).T).sum(); tr += math.dist(p, s[0]); p = s[-1]
-    g.append("G0 X0 Y297.0 F6000"); open(f"{H}/sleeper-{name}.gcode", "w").write("\n".join(g)+"\n")
+    g.append("G0 X0 Y297.0 F6000"); open(f"{H}/sleeper-{name}.gcode", "w").write(plot.prime_pen("\n".join(g)+"\n", 65, 95))
     print(name, "strokes", len(S), f"{L/1000:.1f} m ~{L/speed + tr/6000 + len(S)*(2*dwell/1000+.15)/60 + .3:.0f} min")
 gcode("1-marker", hi, 1800, 350); gcode("2-black", black, 2400, 150)
 def path(s): return "M" + "L".join(f"{x:.2f} {302-y:.2f}" for x, y in s)

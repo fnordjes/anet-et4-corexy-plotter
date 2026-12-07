@@ -9,4 +9,5 @@ title,y,out=sys.argv[1:4]
 with tempfile.TemporaryDirectory() as t:
     c=Path(t)/'v.toml'; c.write_text(plot._PROFILE.replace('invert_y = true','vertical_flip = true').format(up=65,down=95,dwell=350,speed=1200,park_y=297.0))
     vpype_cli.execute(f'-c "{c.as_posix()}" pagesize 210x297mm text -f scripts -s 7mm -p 15mm {y}mm -a left "{title}" text -f scripts -s 7mm -p 194mm {y}mm -a right "claude" linemerge linesort gwrite -p et4plotter "{out}"')
+o=Path(out); o.write_text(plot.prime_pen(o.read_text(),65,95))
 p=plot.check_gcode(Path(out).read_text(),pen_down=95); print(out,'problems:',p); sys.exit(bool(p))

@@ -7,6 +7,7 @@ for a in sys.argv[1:]:
     with tempfile.TemporaryDirectory() as t:
         c=Path(t)/'v.toml'; c.write_text(plot._PROFILE.replace('invert_y = true','vertical_flip = true').format(up=65,down=95,dwell=350,speed=2400,park_y=297.0))
         vpype_cli.execute(f'-c "{c.as_posix()}" read "{src.as_posix()}" linemerge -t 0.1mm filter --min-length 1mm linesort linesimplify -t 0.02mm gwrite -p et4plotter "{out.as_posix()}"')
+    out.write_text(plot.prime_pen(out.read_text(),65,95))
     g=out.read_text(); x=y=0; d=0; xs=[];ys=[]
     for m in re.finditer(r'^G[01] X(\S+) Y(\S+)',g,re.M):
         nx,ny=map(float,m.groups()); d+=math.hypot(nx-x,ny-y); x,y=nx,ny; xs.append(x);ys.append(y)

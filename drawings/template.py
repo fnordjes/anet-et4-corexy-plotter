@@ -1,5 +1,7 @@
 """Alignment sheet: largest drawing area, A4 and A5 corner marks."""
-import math,vpype as vp
+import math,sys,vpype as vp; from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'pipeline'))
+import plot
 F=0.009146
 # Largest rectangle Marlin corrects for skew everywhere (it silently skips points that would leave the limits)
 X0,X1,Y0,Y1=0,216,-29,302
@@ -22,7 +24,7 @@ while todo:
     if math.dist(cur,l[-1])<math.dist(cur,l[0]): l=l[::-1]
     for x,y in l: bad+= not(-2<=x<=217 and -30<=y<=303 and -3<=x-y*F<=217)
     g+=['G0 X%.2f Y%.2f F3000'%l[0],'M400','M280 P0 S95','G4 P350']+['G1 X%.2f Y%.2f F2000'%p for p in l[1:]]+['M400','M280 P0 S65','G4 P250']; cur=l[-1]
-g+=['G0 X0 Y297 F3000']; open('template/template.gcode','w').write('\n'.join(g)+'\n'); print('out of range:',bad,'strokes',len(L))
+g+=['G0 X0 Y297 F3000']; open('template/template.gcode','w').write(plot.prime_pen('\n'.join(g)+'\n',65,95)); print('out of range:',bad,'strokes',len(L))
 s=''.join('<polyline points="'+' '.join(f'{x:.2f},{-y:.2f}' for x,y in l)+'"/>' for l in L)
 open('template/template.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -310 236 350" width="708" height="1050" style="background:#fff"><g fill="none" stroke="#111" stroke-width=".5">{s}</g></svg>')
 assert bad==0
