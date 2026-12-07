@@ -20,4 +20,6 @@ draw bloom Bloom 287 1-light 2-dark '#f0a050' '#4a3a80' 2
 draw aerial Aerial 281 1-orange 2-dark '#ff6b35' '#2a1e3b' 0 aerial/aerial-scene.json
 $PY sleeper/cloth.py   # blanket simulation, about 2 minutes
 $PY sleeper/render.py
+$PY graphomat/graphomat.py
+$PY preview.py graphomat/preview.svg "graphomat/graphomat.gcode=#111=.4"
 $PY template.py

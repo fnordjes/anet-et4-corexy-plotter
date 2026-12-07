@@ -1,15 +1,19 @@
 # Drawings
 
-Two-colour drawings. Dissolve, Summit, Drift, Bloom and Aerial are for felt tips (lines about 1.3 mm wide) on A4; their scenes come from
+Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom and Aerial are for felt tips (lines about 1.3 mm wide) on A4; their scenes come from
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial |
-|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat |
+|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
+
+**Graphomat** is a homage to the drawing on a
+[Zuse Z64 Graphomat](https://de.wikipedia.org/wiki/Graphomat_Z64): a string figure drawn as one closed
+line, plus a circle. One file, black ballpoint on A4.
 
 **Sleeper** is a person asleep under a blanket, from a cloth simulation (`sleeper/cloth.py`). The
 highlights are text marker (plotted twice for a stronger colour), the fabric is black uni-ball. It
