@@ -18,6 +18,7 @@ draw summit Summit 277 1-yellow 2-green '#f4c300' '#1f8a46' 5 2
 draw drift Drift 285 1-light 2-dark '#f0a050' '#4a3a80' 2
 draw bloom Bloom 287 1-light 2-dark '#f0a050' '#4a3a80' 2
 draw aerial Aerial 281 1-orange 2-dark '#ff6b35' '#2a1e3b' 0 aerial/aerial-scene.json
+draw quarry Quarry 281 1-orange 2-blue '#f47a20' '#1f4fa8' 4
 $PY sleeper/cloth.py   # blanket simulation, about 2 minutes
 $PY sleeper/render.py
 $PY graphomat/graphomat.py
