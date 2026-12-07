@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Rebuild every drawing. Once before: npm install, and the pipeline's venv with its requirements.
+set -euo pipefail
+cd "$(dirname "$0")"; mkdir -p build
+PY=../pipeline/.venv/Scripts/python; [ -x "$PY" ] || PY=../pipeline/.venv/bin/python
+draw() { # name, title, baseline, pens (file suffixes), preview colours, scene arguments...
+  local n=$1 t=$2 y=$3 a=$4 b=$5 ca=$6 cb=$7 seed=$8 variant=${9:-}
+  node $n.mjs $seed build/$n.json $variant
+  cp build/$n-scene.json $n/
+  $PY hatch_$n.py build/$n.json build/$n
+  mv build/$n-$a.svg build/$n-$b.svg $n/
+  $PY gcode.py $n/$n-$a.svg $n/$n-$b.svg
+  $PY sign.py "$t" $y $n/$n-3-sign.gcode
+  $PY preview.py $n/preview.svg "$n/$n-$a.gcode=$ca=1.3" "$n/$n-$b.gcode=$cb=1.3" "$n/$n-3-sign.gcode=#111=.5"
+}
+draw dissolve Dissolve 268 1-red 2-blue '#ee6a1f' '#2c5bb0' 7
+draw summit Summit 277 1-yellow 2-green '#f4c300' '#1f8a46' 5 2
+draw drift Drift 285 1-light 2-dark '#f0a050' '#4a3a80' 2
+$PY template.py

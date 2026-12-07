@@ -1,0 +1,20 @@
+# Drawings
+
+Two-colour drawings for felt tips (lines about 1.3 mm wide), plotted on A4. The scenes come from
+the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
+`*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
+
+| Dissolve | Summit | Drift |
+|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) |
+
+**To plot one:** send `*-1-….gcode` (lighter pen), change the pen without moving the sheet, send
+`*-2-….gcode` (darker pen), then `*-3-sign.gcode` (black ballpoint). The files use pen up 65 / down 95.
+
+**Alignment sheet:** `template/template.gcode` draws the largest drawing area (216 × 331 mm) and corner
+marks for A4 and A5 portrait, both with their front-left corner at 0,0. It needs paper larger than A4.
+
+**To rebuild everything:** `npm install`, set up `pipeline/.venv`, then `bash make.sh`.
+
+Two colours only line up if both files keep the same origin, so `gcode.py` doesn't fit them to the
+page and flips them around the sheet (`vertical_flip`). `plot.py` is made for single-colour drawings.
