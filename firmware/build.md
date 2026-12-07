@@ -14,7 +14,8 @@
 |---|---|
 | Kinematics | `COREXY`, two axes only (`Z_DRIVER_TYPE` and `E0_DRIVER_TYPE` off, `EXTRUDERS 0`) |
 | Heaters | `TEMP_SENSOR_0 0`, `TEMP_SENSOR_BED 0`, PID and thermal protection off |
-| Motion | 80 steps/mm (GT2 20T, 1/16), max 200 mm/s, accel 2000 / print 800, homing 40 mm/s |
+| Motion | 80.40 / 80.28 steps/mm (GT2 20T, 1/16; calibrated 2026-12-07), max 200 mm/s, accel 2000 / print 800, homing 40 mm/s |
+| Skew | `SKEW_CORRECTION` from the calibration frame: `XY_DIAG_AC` 351 (front-left → back-right), `XY_DIAG_BD` 348, `XY_SIDE_AD` 200 → factor 0.009146 (0.52°); diagonals then 349 / 349. `SKEW_CORRECTION_GCODE`: adjust with `M852 I<factor>`, save with `M500`. Marlin 2.1.2.5 doesn't compile skew without a Z axis: `apply_plotter_config.py` patches `planner.h` (pass it the `Marlin/Marlin` directory). Points whose corrected X would leave the travel limits are not corrected (only at the far left near the back) |
 | Work area | origin = **front-left corner of the A4 sheet**; X −3…217, Y −31…303 (checked 2026-12-06: corners of a taped A4 sheet spot on; 2.5 mm right at X 217, 19 mm front at Y −16 → −31) |
 | Homing | X to MIN (left; switch on the pen carriage, `X_MIN_POS` −3 estimated, re-measure), **Y to MAX (back)**: Y switch on the back-left motor corner, `Y_HOME_DIR 1`, `USE_YMAX_PLUG`, `Y_MAX_ENDSTOP_INVERTING true`. Home position = `Y_MAX_POS` (303 from CAD; set to the measured value) |
 | Pen lift | `NUM_SERVOS 1`, `SERVO0_PIN PA2` (filament-sensor connector) |
@@ -32,7 +33,7 @@ cd firmware
 python -m venv .venv && .venv/Scripts/pip install platformio
 git clone --depth 1 --branch 2.1.2.5 https://github.com/MarlinFirmware/Marlin.git Marlin
 cp Configuration.h Configuration_adv.h Marlin/Marlin/
-python apply_plotter_config.py Marlin/Marlin   # configs already edited: only swaps the X/Z stepper pins
+python apply_plotter_config.py Marlin/Marlin   # configs already edited: swaps the X/Z stepper pins, patches planner.h for skew
 cd Marlin && ../.venv/Scripts/pio run -e Anet_ET4_OpenBLT
 # -> Marlin/.pio/build/Anet_ET4_OpenBLT/firmware.srec
 ```

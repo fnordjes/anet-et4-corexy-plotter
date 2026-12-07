@@ -93,8 +93,8 @@ pronsole  →  connect COMx 115200  →  load out/cal.gcode  →  print
 
 | Check | Pass | Result |
 |---|---|---|
-| Both 100 mm rulers | 100.0 ± 0.3 mm (else `M92 X<80·100/measured> Y<…>`, `M500`) | |
-| Diagonals of the 200 × 287 frame | equal within 1 mm (else re-square the frame, even out belt tension) | |
-| 50 mm circle | closes | |
-| Corner squares | sharp corners, no late starts, no drag lines between strokes (else raise the `G4` dwell or the up angle) | |
+| Both 100 mm rulers | 100.0 ± 0.3 mm (else `M92 X<80·100/measured> Y<…>`, `M500`) | 2026-12-07: first plot X 99.5, frame 199 × 286 → `M92 X80.40 Y80.28` (from the frame sides, the longer base), now the firmware default; rulers and sides then right |
+| Diagonals of the 200 × 287 frame | equal within 1 mm (else re-square the frame, even out belt tension, or use the firmware skew correction: `XY_DIAG_AC` = front-left → back-right, `XY_DIAG_BD` = back-left → front-right, fine-tune with `M852 I<factor>`, `M500`) | 2026-12-07: 351 / 348 (0.52°) → `SKEW_CORRECTION` (factor 0.009146); then 349 / 349 |
+| 50 mm circle | closes | 2026-12-07: OK |
+| Corner squares | sharp corners, no late starts, no drag lines between strokes (else raise the `G4` dwell or the up angle) | 2026-12-07: OK |
 | First generative drawing of your choice | 🎉 | |

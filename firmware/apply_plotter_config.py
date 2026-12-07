@@ -43,7 +43,14 @@ if not DONE:
         c = disable(c, name, P)
     c = enable(c, "COREXY", P)
     # Motion: GT2 20T, 1/16 microstepping
-    c = sub(c, r"^#define DEFAULT_AXIS_STEPS_PER_UNIT .*$", "#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80 }", path=P)
+    # Steps/mm calibrated 2026-12-07 (200 mm frame drew 199, 287 drew 286).
+    c = sub(c, r"^#define DEFAULT_AXIS_STEPS_PER_UNIT .*$", "#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80.40, 80.28 }", path=P)
+    # XY skew from the calibration plot 2026-12-07 (frame 200 x 287): diagonals A-C (front-left ->
+    # back-right) 351, B-D (back-left -> front-right) 348 -> 0.52 deg. Tune at runtime with M852 S<factor>.
+    c = enable(c, "SKEW_CORRECTION", P)
+    c = sub(c, r"^(\s*)#define XY_DIAG_AC .*$", "  #define XY_DIAG_AC 351", path=P)
+    c = sub(c, r"^(\s*)#define XY_DIAG_BD .*$", "  #define XY_DIAG_BD 348", path=P)
+    c = enable(c, "SKEW_CORRECTION_GCODE", P)
     c = sub(c, r"^#define DEFAULT_MAX_FEEDRATE .*$", "#define DEFAULT_MAX_FEEDRATE          { 200, 200 }", path=P)
     c = sub(c, r"^#define DEFAULT_MAX_ACCELERATION .*$", "#define DEFAULT_MAX_ACCELERATION      { 2000, 2000 }", path=P)
     c = sub(c, r"^#define HOMING_FEEDRATE_MM_M .*$", "#define HOMING_FEEDRATE_MM_M { (40*60), (40*60) }", path=P)
@@ -118,3 +125,13 @@ if pins.exists():
     print("pins_ANET_ET4.h edited")
 else:
     print(f"note: {pins} not found; pass the Marlin/Marlin directory to swap the X/Z stepper pins")
+
+# SKEW_CORRECTION without a Z axis: Marlin 2.1.2.5's planner.h passes raw.z, which xyz_pos_t
+# lacks when there is no Z axis (fixed in later Marlin). Pass 0 instead.
+planner = d / "src" / "module" / "planner.h"
+if planner.exists():
+    t = planner.read_text(encoding="utf-8")
+    for fn in ("skew", "unskew"):
+        t = t.replace(f"{fn}(raw.x, raw.y, raw.z); }}", f"{fn}(raw.x, raw.y, TERN0(HAS_Z_AXIS, raw.z)); }}")
+    planner.write_text(t, encoding="utf-8")
+    print("planner.h: skew without Z" if "TERN0(HAS_Z_AXIS, raw.z)" in t else "note: planner.h skew pattern not found")
