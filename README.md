@@ -47,6 +47,9 @@ export the STLs from the `.sc` files, and build the firmware as described in `fi
    python plot.py drawing.svg ../out/drawing.gcode --up 65 --down 95 --speed 3000
    ```
 
+   Add `--paper a5` for A5 (A4 is the default). Either way the sheet lies in portrait with its
+   front-left corner at the machine's 0,0.
+
    Send the G-code over USB at 115200 baud (e.g. with Pronterface/pronsole), or copy it to the
    SD card and start it from the touchscreen (Print from media). Find your
    servo's `--up` / `--down` angles with `M280 P0 S<angle>` first.

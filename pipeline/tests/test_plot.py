@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from plot import check_gcode, make_gcode
+from plot import SHEETS, check_gcode, main, make_gcode
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -103,3 +103,37 @@ def test_pen_is_lifted_before_homing(tmp_path):
 def test_check_gcode_flags_pen_move_without_m400():
     g = "M400\nM280 P0 S90\nG0 X10 Y10\nM280 P0 S40\nG4 P150\nG1 X20 Y10\nM400\nM280 P0 S90\n"
     assert check_gcode(g, pen_down=40) != []
+
+
+def test_a5_drawing_is_fitted_to_a5_at_the_origin(tmp_path):
+    g = make_gcode(CAL, tmp_path / "o.gcode", 90, 40, sheet=SHEETS["a5"]).read_text()
+    xs, ys = drawn_coords(g)
+    # 200 x 287 scaled to the 138 mm wide margin box, centred on the sheet whose front-left corner is 0,0
+    assert abs(min(xs) - 5) < 0.01 and abs(max(xs) - 143) < 0.01
+    assert min(ys) >= 5 and max(ys) <= 205
+    assert abs((min(ys) + max(ys)) / 2 - 105) < 0.01
+    assert check_gcode(g, sheet=SHEETS["a5"], pen_down=40) == []
+
+
+def test_a5_still_parks_at_the_back_of_the_machine(tmp_path):
+    g = make_gcode(CAL, tmp_path / "o.gcode", 90, 40, sheet=SHEETS["a5"]).read_text()
+    assert g.splitlines()[-1] == "G0 X0 Y297.0"
+
+
+def test_check_gcode_flags_a4_drawing_on_a5(tmp_path):
+    g = make_gcode(CAL, tmp_path / "o.gcode", 90, 40).read_text()
+    assert check_gcode(g, sheet=SHEETS["a5"], pen_down=40) != []
+
+
+def test_check_gcode_only_exempts_the_final_park_move():
+    park = "M400\nM280 P0 S90\nG0 X0 Y297.0\n"
+    assert check_gcode(park, sheet=SHEETS["a5"], pen_down=40) == []
+    assert check_gcode(park + "M400\nM280 P0 S40\nG4 P150\nG1 X5 Y5\nM400\nM280 P0 S90\n", sheet=SHEETS["a5"], pen_down=40) != []
+
+
+def test_paper_option(tmp_path):
+    out = tmp_path / "o.gcode"
+    assert main([str(CAL), str(out), "--up", "90", "--down", "40", "--paper", "a5"]) == 0
+    assert max(drawn_coords(out.read_text())[0]) < 148
+    assert main([str(CAL), str(out), "--up", "90", "--down", "40"]) == 0  # A4 stays the default
+    assert max(drawn_coords(out.read_text())[0]) > 200
