@@ -26,4 +26,13 @@ $PY preview.py graphomat/preview.svg "graphomat/graphomat.gcode=#111=.4"
 $PY knot/knot.py
 $PY sign.py "Good Knot" 281 knot/knot-3-sign.gcode
 $PY preview.py knot/preview.svg "knot/knot-1-lilac.gcode=#c9a2ee=2.5" "knot/knot-2-black.gcode=#111=.4" "knot/knot-3-sign.gcode=#111=.4"
+# Breakout: a cube-scene-editor scene on a centred 25 x 35 cm sheet, one pen
+node aerial.mjs 0 build/breakout.json breakout/breakout-scene.json
+$PY hatch_scene.py build/breakout.json build/breakout breakout/breakout-scene.json 200 108 142
+mv build/breakout-1-1a2142.svg breakout/breakout-1-red.svg
+$PY gcode.py breakout/breakout-1-red.svg
+$PY breakout/sign.py
+sed 's/filter --min-length 1mm //; s/linesimplify -t 0.02mm //; s/parents\[1\]/parents[2]/' gcode.py > build/gcode_fine.py
+$PY build/gcode_fine.py breakout/breakout-2-sign.svg && sed -i 's/F2400/F1200/' breakout/breakout-2-sign.gcode
+$PY preview.py breakout/preview.svg "breakout/breakout-1-red.gcode=#8a1c1c=1.1" "breakout/breakout-2-sign.gcode=#8a1c1c=1.1"
 $PY template.py
