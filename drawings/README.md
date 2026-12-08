@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout |
-|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -24,6 +24,10 @@ landscape but plotted sideways on a portrait A4 sheet. The 3D model isn't in thi
 **Breakout** is a scene from the cube-scene editor, hatched by `hatch_scene.py` (any editor scene: the
 lightest colour is the paper, every other colour a pen). One dark red pen 68 on yellow 25 × 35 cm paper,
 placed centred: left edge 17 mm left of the A4 mark, front edge 20 mm in front of it.
+
+**Disassociate** is a tower of tumbling boxes drawn as a wire scene in the cube-scene editor and
+converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 shadow outlines, then pink
+edges, on cream 25 × 35 cm paper placed like Breakout; signed in grey.
 
 **Sleeper** is a person asleep under a blanket, from a cloth simulation (`sleeper/cloth.py`). The
 highlights are text marker (plotted twice for a stronger colour), the fabric is black uni-ball. It
