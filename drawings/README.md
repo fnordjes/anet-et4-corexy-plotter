@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -28,6 +28,15 @@ placed centred: left edge 17 mm left of the A4 mark, front edge 20 mm in front o
 **Disassociate** is a tower of tumbling boxes drawn as a wire scene in the cube-scene editor and
 converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 shadow outlines, then pink
 edges, on cream 25 × 35 cm paper placed like Breakout; signed in grey.
+
+**Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
+axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
+editor (`shapes-core.mjs`, copied from the editor by `sync_engine.mjs`). The eyes are at most 7 mm apart on
+paper; the middle of the swarm sits on the paper plane. White A4 only (coloured paper breaks the filtering).
+Plot `stereo-1-cyan`, change the pen without moving the sheet, `stereo-2-red`, then `stereo-3-sign` in
+black. **Pens:** plot `stereo/pentest-slot1..8.gcode`, one candidate pen per slot, and look through each
+lens: the right cyan disappears behind the cyan lens and shows dark behind the red one, and the other way
+round for the red pen.
 
 **Sleeper** is a person asleep under a blanket, from a cloth simulation (`sleeper/cloth.py`). The
 highlights are text marker (plotted twice for a stronger colour), the fabric is black uni-ball. It

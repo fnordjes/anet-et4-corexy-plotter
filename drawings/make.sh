@@ -42,4 +42,11 @@ $PY gcode.py disassociate/disassociate-1-grey.svg disassociate/disassociate-2-pi
 $PY disassociate/sign.py
 $PY build/gcode_fine.py disassociate/disassociate-3-sign.svg && sed -i 's/F2400/F1200/' disassociate/disassociate-3-sign.gcode
 $PY preview.py disassociate/preview.svg "disassociate/disassociate-1-grey.gcode=#797283=1" "disassociate/disassociate-2-pink.gcode=#f04c6d=1" "disassociate/disassociate-3-sign.gcode=#797283=1"
+# Stereo Swarm: red/cyan anaglyph from the shape editor's engine (shapes-core.mjs), white A4, cyan first
+node stereo.mjs 5 build/stereo.json
+$PY stereo.py build/stereo.json stereo/stereo
+$PY gcode.py stereo/stereo-1-cyan.svg stereo/stereo-2-red.svg
+$PY sign.py "Stereo Swarm" 285 stereo/stereo-3-sign.gcode
+$PY preview.py stereo/preview.svg "stereo/stereo-1-cyan.gcode=#00a0d0=1.3" "stereo/stereo-2-red.gcode=#e0202a=1.3" "stereo/stereo-3-sign.gcode=#111=.5"
+sed -i 's/<path /<path style="mix-blend-mode:multiply" /g' stereo/preview.svg
 $PY template.py
