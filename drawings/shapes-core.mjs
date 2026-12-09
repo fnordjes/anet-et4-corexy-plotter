@@ -524,6 +524,13 @@ function stereoParallax(THREE, scene) {
   }
   return min <= max ? { min, max } : { min: 0, max: 0 };
 }
+// slider ranges for eye distance and focus depth: scaled to the camera distance, never below the current values
+function stereoRanges(THREE, scene) {
+  const d = new THREE.Vector3().fromArray(scene.camera.position).distanceTo(new THREE.Vector3().fromArray(scene.camera.target));
+  const st = scene.stereo || {}, nice = x => +x.toPrecision(2);
+  const eye = Math.max(nice(0.15 * d), +st.eye || 0, 0.1), focus = Math.max(Math.ceil(3 * d), +st.focus || 0, 1);
+  return { eye, focus };
+}
 const STEREO_INK = { left: '#00a0d0', right: '#e0202a' };   // red lens on the left eye sees the cyan lines
 function buildStereo(THREE, scene, opts = {}) {
   const lines = ink => ({ ...scene, style: { ...scene.style, cube: ink, cubes: 'wire', shadows: 'off', hidden: 'off', transparentBackground: true } });
@@ -550,4 +557,4 @@ function mergeScene(src) {
   return d;
 }
 
-export { DEFAULT_SCENE, mulberry32, randomShapes, randomCubes, shapesOf, cubeSolids, buildSVG, fitCamera, sceneFromSVG, mergeScene, lightVector, clone, stereoCamera, stereoParallax, buildStereo };
+export { DEFAULT_SCENE, mulberry32, randomShapes, randomCubes, shapesOf, cubeSolids, buildSVG, fitCamera, sceneFromSVG, mergeScene, lightVector, clone, stereoCamera, stereoParallax, stereoRanges, buildStereo };

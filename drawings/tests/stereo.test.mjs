@@ -82,3 +82,15 @@ test('mergeScene fills a default stereo block', () => {
   assert.deepEqual(K.mergeScene({}).stereo, { on: false, eye: 0.5, focus: 0 });
   assert.deepEqual(K.mergeScene({ stereo: { on: true } }).stereo, { on: true, eye: 0.5, focus: 0 });
 });
+
+test('slider ranges scale with the camera distance', () => {
+  const sc = stereo(scenes().default), d = camDist(sc), r = K.stereoRanges(THREE, sc);
+  assert.ok(Math.abs(r.eye - 0.15 * d) < 0.01 * d && Math.abs(r.focus - 3 * d) < 1, JSON.stringify(r));
+  const far = { ...sc, camera: { ...sc.camera, position: sc.camera.position.map(x => x * 10) } };
+  assert.ok(K.stereoRanges(THREE, far).eye > 9 * r.eye);
+});
+
+test('slider ranges never cut off the current values', () => {
+  const sc = stereo(scenes().default, { eye: 50, focus: 900 }), r = K.stereoRanges(THREE, sc);
+  assert.ok(r.eye >= 50 && r.focus >= 900, JSON.stringify(r));
+});
