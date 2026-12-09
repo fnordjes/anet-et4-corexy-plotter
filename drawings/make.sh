@@ -49,4 +49,5 @@ $PY gcode.py stereo/stereo-1-cyan.svg stereo/stereo-2-red.svg
 $PY sign.py "Stereo Swarm" 285 stereo/stereo-3-sign.gcode
 $PY preview.py stereo/preview.svg "stereo/stereo-1-cyan.gcode=#00a0d0=1.3" "stereo/stereo-2-red.gcode=#e0202a=1.3" "stereo/stereo-3-sign.gcode=#111=.5"
 sed -i 's/<path /<path style="mix-blend-mode:multiply" /g' stereo/preview.svg
+$PY stereo/pentest.py
 $PY template.py
