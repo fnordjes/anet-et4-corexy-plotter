@@ -14,6 +14,7 @@ const DEFAULT_SCENE = {
   ground: { shadow: true, offset: 0 },
   camera: { fov: 38, position: [10.5, 8, 13], target: [0, 0, 0] },
   output: { width: 1200, height: 900 },
+  stereo: { on: false, eye: 0.5, focus: 0 },
   shapes: []
 };
 
@@ -244,10 +245,7 @@ function buildSVG(THREE, scene, opts = {}) {
     shadows: ['fill', 'outline', 'off'].includes(scene.style.shadows) ? scene.style.shadows : 'fill',
     hidden: scene.style.hidden === 'dashed' ? 'dashed' : 'off'
   };
-  const cam = new THREE.PerspectiveCamera(scene.camera.fov, W / H, 0.05, 1e5);
-  cam.position.fromArray(scene.camera.position);
-  cam.lookAt(new V().fromArray(scene.camera.target));
-  cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  const cam = stereoCamera(THREE, scene, opts.eye || 0);
   const eye = cam.position.clone(), camDir = cam.getWorldDirection(new V());
   const toL = lightVector(THREE, scene.light), L = toL.clone().negate();
   const tmp = new V();
@@ -379,7 +377,7 @@ function buildSVG(THREE, scene, opts = {}) {
   const seam = +st.seam || 0, lw = Math.max(0.1, +scene.style.lineWidth || 2);
   const colOf = k => k === 'c' ? st.cube : st.shadow;
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
-  if (opts.metadata !== false) svg += `<metadata id="cube-scene"><![CDATA[${JSON.stringify(scene)}]]></metadata>`;
+  if (opts.metadata !== false) svg += `<metadata id="cube-scene"><![CDATA[${JSON.stringify(opts.metaScene || scene)}]]></metadata>`;
   if (!st.transparentBackground) svg += `<rect width="${W}" height="${H}" fill="${st.background}"/>`;
   let merged = false;
   const pc = opts.clipper;
@@ -500,6 +498,43 @@ function fitCamera(THREE, scene, margin = 1.12) {
   return { position: pos.toArray().map(r4), target: c.toArray().map(r4) };
 }
 
+// ---------- stereo: two parallel cameras, frustum shifted so the focus depth has zero parallax
+// eye: -1 left, 0 mono (the plain camera), +1 right; stereo.eye = camera distance, stereo.focus = depth (0: to the target)
+function stereoCamera(THREE, scene, eye) {
+  const V = THREE.Vector3, W = Math.max(16, scene.output.width | 0), H = Math.max(16, scene.output.height | 0);
+  const cam = new THREE.PerspectiveCamera(scene.camera.fov, W / H, 0.05, 1e5);
+  const pos = new V().fromArray(scene.camera.position), target = new V().fromArray(scene.camera.target);
+  cam.position.copy(pos); cam.lookAt(target); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
+  if (!eye) return cam;
+  const st = scene.stereo || {}, d = eye * (+st.eye || 0) / 2, focus = +st.focus > 0 ? +st.focus : pos.distanceTo(target);
+  const right = new V().setFromMatrixColumn(cam.matrixWorld, 0);
+  cam.position.addScaledVector(right, d); cam.lookAt(target.addScaledVector(right, d)); cam.updateMatrixWorld(true);
+  cam.projectionMatrix.elements[8] = -cam.projectionMatrix.elements[0] * d / focus;
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  return cam;
+}
+// horizontal parallax (right minus left) over all shape vertices, as a fraction of the picture width; negative = in front
+function stereoParallax(THREE, scene) {
+  const L = stereoCamera(THREE, scene, -1), R = stereoCamera(THREE, scene, 1), fwd = L.getWorldDirection(new THREE.Vector3());
+  let min = Infinity, max = -Infinity;
+  for (const so of cubeSolids(THREE, shapesOf(scene))) for (const v of so.verts) {
+    if (v.clone().sub(L.position).dot(fwd) < 0.05 || v.clone().sub(R.position).dot(fwd) < 0.05) continue;
+    const p = (v.clone().project(R).x - v.clone().project(L).x) / 2;
+    if (p < min) min = p; if (p > max) max = p;
+  }
+  return min <= max ? { min, max } : { min: 0, max: 0 };
+}
+const STEREO_INK = { left: '#00a0d0', right: '#e0202a' };   // red lens on the left eye sees the cyan lines
+function buildStereo(THREE, scene, opts = {}) {
+  const lines = ink => ({ ...scene, style: { ...scene.style, cube: ink, cubes: 'wire', shadows: 'off', hidden: 'off', transparentBackground: true } });
+  const left = buildSVG(THREE, lines(STEREO_INK.left), { ...opts, eye: -1, metaScene: scene }).svg;
+  const right = buildSVG(THREE, lines(STEREO_INK.right), { ...opts, eye: 1, metaScene: scene }).svg;
+  const inner = s => s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/<metadata[\s\S]*?<\/metadata>/, '');
+  const open = /^<svg[^>]*>/.exec(left)[0], vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(open);
+  const preview = `${open}<rect width="${vb[1]}" height="${vb[2]}" fill="#ffffff"/><g style="mix-blend-mode:multiply">${inner(left)}</g><g style="mix-blend-mode:multiply">${inner(right)}</g></svg>`;
+  return { left, right, preview };
+}
+
 function sceneFromSVG(text) {
   const m = /<metadata id="cube-scene"><!\[CDATA\[([\s\S]*?)\]\]><\/metadata>/.exec(text);
   return m ? JSON.parse(m[1]) : null;
@@ -508,11 +543,11 @@ function sceneFromSVG(text) {
 const clone = o => JSON.parse(JSON.stringify(o));
 function mergeScene(src) {
   const d = clone(DEFAULT_SCENE);
-  for (const k of ['gen', 'style', 'light', 'ground', 'camera', 'output']) Object.assign(d[k], src[k] || {});
+  for (const k of ['gen', 'style', 'light', 'ground', 'camera', 'output', 'stereo']) Object.assign(d[k], src[k] || {});
   const list = Array.isArray(src.shapes) ? src.shapes : Array.isArray(src.cubes) ? src.cubes : [];
   d.shapes = list.filter(c => c && c.p && c.r && c.s).map(c => ({ ...c, t: SHAPES[c.t] ? c.t : 'cube' }));
   if (!Array.isArray(d.gen.types) || !d.gen.types.length) d.gen.types = ['cube'];
   return d;
 }
 
-export { DEFAULT_SCENE, mulberry32, randomShapes, randomCubes, shapesOf, cubeSolids, buildSVG, fitCamera, sceneFromSVG, mergeScene, lightVector, clone };
+export { DEFAULT_SCENE, mulberry32, randomShapes, randomCubes, shapesOf, cubeSolids, buildSVG, fitCamera, sceneFromSVG, mergeScene, lightVector, clone, stereoCamera, stereoParallax, buildStereo };
