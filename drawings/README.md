@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Omniscope |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Omniscope](omniscope/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -30,6 +30,15 @@ converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 sha
 edges, on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey fineliner (or ballpoint). The plot layers come from a hand-cleaned preview
 (`disassociate/cleanup.svg`, edited in Inkscape) via `disassociate/from_cleanup.py`, which also drops
 lines drawn twice and closes corner gaps up to 0.5 mm.
+
+**Omniscope** is a construction plate in the style of R. Schmidt, *Lehre der Perspektive* (Abb. 108): four
+boxes seen by the omniscope pinhole camera (pinhole on top, film wrapped as a cylinder below it). Plan, section
+and developed film; the thin pen draws the exact construction (rays through the pinhole O, the film circle copied
+down by parallel lines and rolled onto the strip along cycloids, depths carried across from the section), the
+bold pen the boxes and the image the camera records: vertical edges stay straight, horizontal edges become cosine
+arcs. `omniscope.py` (maths in `omniscope_geom.py`, scene in `omniscope/scene.json`). 25 × 35 cm placed like
+Breakout: `omniscope-1-thin` with a fineliner, `omniscope-2-bold` with a felt tip, `omniscope-3-sign` with the
+fineliner.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene

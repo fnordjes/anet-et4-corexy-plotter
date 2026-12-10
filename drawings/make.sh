@@ -52,4 +52,9 @@ $PY sign.py "Stereo Swarm" 285 stereo/stereo-3-sign.gcode
 $PY preview.py stereo/preview.svg "stereo/stereo-1-cyan.gcode=#00a0d0=1.3" "stereo/stereo-2-red.gcode=#e0202a=1.3" "stereo/stereo-3-sign.gcode=#111=.5"
 sed -i 's/<path /<path style="mix-blend-mode:multiply" /g' stereo/preview.svg
 $PY stereo/pentest.py
+# Omniscope: construction plate of the omniscope pinhole camera; thin fineliner first, bold felt tip, then the signature
+$PY omniscope.py omniscope/scene.json omniscope/omniscope
+$PY gcode.py omniscope/omniscope-1-thin.svg omniscope/omniscope-2-bold.svg
+$PY omniscope/sign.py && $PY build/gcode_fine.py omniscope/omniscope-3-sign.svg && sed -i 's/F2400/F1200/' omniscope/omniscope-3-sign.gcode
+$PY preview.py omniscope/preview.svg "omniscope/omniscope-1-thin.gcode=#555=.4" "omniscope/omniscope-2-bold.gcode=#111=1" "omniscope/omniscope-3-sign.gcode=#111=.4"
 $PY template.py

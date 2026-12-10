@@ -69,3 +69,11 @@ def test_construction_meets_direct_formula():
     x = cycloid(cam, s)[-1][0]; y = section_landing(cam, P)[1]
     assert math.dist((x, y), strip_xy(cam, s, d)) < 0.1
     rho, H = section_point(P); assert abs(rho - math.hypot(35, 50)) < 1e-9 and H == 45.0
+
+
+def test_plate_fits_and_construction_meets_image():
+    from omniscope import layout
+    scene = json.load(open(HERE / 'omniscope' / 'scene.json')); L = layout(scene)
+    xs = [x for l in L['thin'] + L['bold'] for x, _ in l]; ys = [y for l in L['thin'] + L['bold'] for _, y in l]
+    assert 8 <= min(xs) and max(xs) <= 208 and 19.5 <= min(ys) and max(ys) <= 264.5
+    assert L['corners'] >= 8                                  # enough constructed corners to read as a plate
