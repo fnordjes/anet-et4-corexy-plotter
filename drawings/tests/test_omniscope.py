@@ -2,7 +2,7 @@ import json, math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from omniscope_geom import Camera, project, recorded
+from omniscope_geom import Camera, project, recorded, Box, corners, edges, visible, film_image
 
 
 def test_depth_is_r_H_over_rho():
@@ -25,3 +25,25 @@ def test_horizontal_edge_is_cosine():
 def test_band_and_gap_limits():
     cam = Camera(); assert not recorded(cam, 10, 9.4) and recorded(cam, 10, 9.5) and not recorded(cam, 10, 67.1)
     assert not recorded(cam, cam.r * math.radians(311), 30)
+
+
+def test_box_has_8_corners_12_edges():
+    b = Box(50, 0, -20, 10, 20, 60, 30); assert len(corners(b)) == 8 and len(edges(b)) == 12
+
+
+def test_far_box_hidden_behind_near_box():
+    near = Box(40, 0, -30, 10, 40, 100, 0); far = Box(80, 0, -30, 10, 10, 50, 0)
+    assert not visible((75, 0, 20), [near, far]) and visible((75, 0, 20), [far])   # near top edge of far
+
+
+def test_image_stops_at_band_edge():
+    cam = Camera(cut=0.0); b = Box(50, 0, -40, 10, 10, 120, 0)    # mid-film; vertical edges cross both band limits
+    runs = film_image(cam, [b])
+    ds = [d for run in runs for _, d in run]
+    assert min(ds) >= 9.5 - 0.01 and max(ds) <= 67 + 0.01 and abs(min(ds) - 9.5) < 0.01
+
+
+def test_edge_across_the_cut_splits():
+    cam = Camera(cut=0.0); b = Box(-50, 0, 0, 10, 60, 30, 0)      # spans the cut direction
+    for run in film_image(cam, [b]):
+        assert all(abs(a[0] - b2[0]) < 5 for a, b2 in zip(run, run[1:]))

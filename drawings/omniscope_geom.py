@@ -38,3 +38,85 @@ def project(cam, P):
 
 def recorded(cam, s, d):
     return cam.d0 <= d <= cam.d1 and 0 <= s <= cam.length
+
+
+@dataclass
+class Box:
+    cx: float            # footprint centre
+    cy: float
+    z0: float            # bottom, relative to the pinhole (usually negative)
+    w: float             # size along its own x
+    l: float             # size along its own y
+    h: float             # height
+    turn: float = 0.0    # degrees about the vertical
+
+    def to_local(self, P):
+        t = math.radians(self.turn); c, s = math.cos(t), math.sin(t)
+        x, y = P[0] - self.cx, P[1] - self.cy
+        return (c * x + s * y, -s * x + c * y, P[2])
+
+    def to_world(self, p):
+        t = math.radians(self.turn); c, s = math.cos(t), math.sin(t)
+        return (self.cx + c * p[0] - s * p[1], self.cy + s * p[0] + c * p[1], p[2])
+
+
+def corners(b):
+    """Bottom four, then top four (same order), counter-clockwise seen from above."""
+    q = [(-b.w / 2, -b.l / 2), (b.w / 2, -b.l / 2), (b.w / 2, b.l / 2), (-b.w / 2, b.l / 2)]
+    return [b.to_world((x, y, z)) for z in (b.z0, b.z0 + b.h) for x, y in q]
+
+
+def edges(b):
+    c = corners(b)
+    return [(c[i], c[(i + 1) % 4]) for i in range(4)] + [(c[4 + i], c[4 + (i + 1) % 4]) for i in range(4)] \
+        + [(c[i], c[4 + i]) for i in range(4)]
+
+
+def _hits(b, P, eps=1e-6, shrink=1e-7):
+    """Does the segment from P (excluded: the first eps of it) to O pass through the inside of box b?"""
+    p = b.to_local(P); o = b.to_local((0.0, 0.0, 0.0)); d = [o[i] - p[i] for i in range(3)]
+    lo = (-b.w / 2 + shrink, -b.l / 2 + shrink, b.z0 + shrink); hi = (b.w / 2 - shrink, b.l / 2 - shrink, b.z0 + b.h - shrink)
+    t0, t1 = eps, 1.0
+    for i in range(3):
+        if abs(d[i]) < 1e-15:
+            if not lo[i] < p[i] < hi[i]: return False
+            continue
+        a, c = (lo[i] - p[i]) / d[i], (hi[i] - p[i]) / d[i]
+        t0, t1 = max(t0, min(a, c)), min(t1, max(a, c))
+        if t0 >= t1: return False
+    return True
+
+
+def visible(P, boxes):
+    return not any(_hits(b, P) for b in boxes)
+
+
+def film_image(cam, boxes, step=0.25):
+    """The developed film image of all box edges: polylines of (s, d), hidden parts and parts off the film
+    left out, every run ending exactly (by bisection) at the limit that ends it."""
+    def at(P, Q, t): return tuple(P[i] + (Q[i] - P[i]) * t for i in range(3))
+    def keep(X):
+        s, d = project(cam, X); return recorded(cam, s, d) and visible(X, boxes)
+    def limit(P, Q, ta, tb):                     # ta kept, tb not: the boundary, on the kept side
+        for _ in range(40):
+            tm = (ta + tb) / 2
+            if keep(at(P, Q, tm)): ta = tm
+            else: tb = tm
+        return ta
+    runs = []
+    for b in boxes:
+        for P, Q in edges(b):
+            n = max(2, math.ceil(math.dist(P, Q) / step)); ts = [i / n for i in range(n + 1)]
+            ks = [keep(at(P, Q, t)) for t in ts]; cur = []
+            for i, t in enumerate(ts):
+                if ks[i]:
+                    if not cur and i > 0: cur.append(project(cam, at(P, Q, limit(P, Q, t, ts[i - 1]))))
+                    pt = project(cam, at(P, Q, t))
+                    if cur and abs(pt[0] - cur[-1][0]) > cam.length / 2:   # jumped across the cut
+                        runs.append(cur); cur = []
+                    cur.append(pt)
+                    if i + 1 < len(ts) and not ks[i + 1]:
+                        cur.append(project(cam, at(P, Q, limit(P, Q, t, ts[i + 1]))))
+                        runs.append(cur); cur = []
+            if cur: runs.append(cur)
+    return [r for r in runs if len(r) > 1]
