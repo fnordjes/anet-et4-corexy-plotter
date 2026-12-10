@@ -120,3 +120,49 @@ def film_image(cam, boxes, step=0.25):
                         runs.append(cur); cur = []
             if cur: runs.append(cur)
     return [r for r in runs if len(r) > 1]
+
+
+# --- The construction. All in camera-scale mm with y up; the layout scales by k, places and flips for SVG. ---
+#
+# Orientation (checked against pinhole-simulator/src/main.js): there the cylinder's UV u grows clockwise seen
+# from above, and the depth coordinate grows away from the pinhole; the omniscope presets show the flat view with
+# uprightFlatView on (turned 180 deg), so u then reads counter-clockwise from above, and depth grows downward.
+# Our s also grows counter-clockwise from above, so the strip is x = s, y = -d.
+
+def plan_landing(cam, P):
+    """Where the ray from P through O meets the film circle (plan, pinhole at the origin)."""
+    phi = math.atan2(P[1], P[0])
+    return (-cam.r * math.cos(phi), -cam.r * math.sin(phi))
+
+
+def to_rolling_frame(cam, xy):
+    """Plan coordinates -> the frame in which the film circle stands on the strip's top line: centre (0, r),
+    the cut point at (0, 0), s growing counter-clockwise from it."""
+    a = -math.radians(cam.cut) - math.pi / 2; c, s = math.cos(a), math.sin(a)
+    return (c * xy[0] - s * xy[1], s * xy[0] + c * xy[1] + cam.r)
+
+
+def cycloid(cam, s, n=200):
+    """The path of the film point at arc length s while the circle rolls along y = 0 to the right
+    (turning clockwise) until that point touches the line, at (s, 0)."""
+    r, a = cam.r, s / cam.r; out = []
+    for i in range(n + 1):
+        u = s * i / n; th = -math.pi / 2 + a - u / r
+        out.append((u + r * math.cos(th), r + r * math.sin(th)))
+    return out
+
+
+def section_point(P):
+    """P turned about the axis into the section plane: (horizontal distance, height)."""
+    return (math.hypot(P[0], P[1]), P[2])
+
+
+def section_landing(cam, P):
+    """Where the ray from P (in the section) through O meets the film wall on the other side."""
+    rho, H = section_point(P)
+    return (-cam.r, -cam.r * H / rho)
+
+
+def strip_xy(cam, s, d):
+    """Developed film: along the strip's top line (the pinhole level), depth downward."""
+    return (s, -d)

@@ -2,7 +2,8 @@ import json, math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from omniscope_geom import Camera, project, recorded, Box, corners, edges, visible, film_image
+from omniscope_geom import (Camera, project, recorded, Box, corners, edges, visible, film_image,
+                            plan_landing, cycloid, section_point, section_landing, strip_xy, to_rolling_frame)
 
 
 def test_depth_is_r_H_over_rho():
@@ -47,3 +48,24 @@ def test_edge_across_the_cut_splits():
     cam = Camera(cut=0.0); b = Box(-50, 0, 0, 10, 60, 30, 0)      # spans the cut direction
     for run in film_image(cam, [b]):
         assert all(abs(a[0] - b2[0]) < 5 for a, b2 in zip(run, run[1:]))
+
+
+def test_cycloid_lands_at_arc_length():
+    cam = Camera()
+    for s in (0.0, 5.0, 60.0, cam.r * math.radians(309)):
+        end = cycloid(cam, s)[-1]; x, _ = strip_xy(cam, s, 10)
+        assert abs(end[0] - x) < 1e-6 and abs(end[1]) < 1e-6
+
+
+def test_cycloid_starts_on_the_film_circle_at_the_landing_point():
+    cam = Camera(cut=25.0); P = (-30.0, 45.0, 40.0); s, _ = project(cam, P)
+    start = cycloid(cam, s)[0]; lx, ly = plan_landing(cam, P)
+    # plan is placed so the cut point sits at (0, 0) and the centre at (0, r): compare after that placement
+    assert math.dist(start, to_rolling_frame(cam, (lx, ly))) < 0.01
+
+
+def test_construction_meets_direct_formula():
+    cam = Camera(cut=-40.0); P = (35.0, -50.0, 45.0); s, d = project(cam, P)
+    x = cycloid(cam, s)[-1][0]; y = section_landing(cam, P)[1]
+    assert math.dist((x, y), strip_xy(cam, s, d)) < 0.1
+    rho, H = section_point(P); assert abs(rho - math.hypot(35, 50)) < 1e-9 and H == 45.0
