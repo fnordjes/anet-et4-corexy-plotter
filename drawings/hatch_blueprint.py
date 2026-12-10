@@ -8,8 +8,8 @@ import json, sys, math
 from shapely.geometry import Polygon, LineString, box
 from shapely.ops import unary_union
 src, pre = sys.argv[1], sys.argv[2]
-INS = .6
-DENSE, MEDIUM, SPARSE, FLOOR = 1.6, 2.6, 3.8, 3.4           # hatch spacing, mm
+INS = 1.1                                                   # keep the 2 mm line inside the face
+DENSE, MEDIUM, SPARSE, FLOOR = 3.0, 4.4, 6.4, 5.6           # hatch spacing, mm (2 mm white pen)
 G = json.load(open(src))
 pts = G["floor"]["q"] + [p for f in G["faces"] for p in f["q"]]
 x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)

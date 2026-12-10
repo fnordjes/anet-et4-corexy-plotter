@@ -56,7 +56,7 @@ $PY stereo/pentest.py
 node blueprint.mjs 3 build/blueprint.json; cp build/blueprint-scene.json blueprint/
 $PY hatch_blueprint.py build/blueprint.json blueprint/blueprint
 $PY gcode.py blueprint/blueprint-1-white.svg
-$PY sign.py "Blueprint" 285 blueprint/blueprint-2-sign.gcode
-$PY preview.py blueprint/preview.svg "blueprint/blueprint-1-white.gcode=#fff=1" "blueprint/blueprint-2-sign.gcode=#fff=.5"
+$PY sign.py "Blueprint" 285 blueprint/blueprint-2-sign.gcode 9
+$PY preview.py blueprint/preview.svg "blueprint/blueprint-1-white.gcode=#fff=2" "blueprint/blueprint-2-sign.gcode=#fff=1"
 sed -i 's/fill="#fff"\/>/fill="#1d4f91"\/>/' blueprint/preview.svg
 $PY template.py

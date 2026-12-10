@@ -5,7 +5,7 @@ import * as THREE from 'three'; import fs from 'fs';
 import * as K from './core.mjs';
 const V = THREE.Vector3, seed = +(process.argv[2] || 3), out = process.argv[3] || 'geo.json';
 const rnd = K.mulberry32(seed), S = JSON.parse(JSON.stringify(K.DEFAULT_SCENE));
-const sizes = [2.7, 2.0, 1.5, 1.05];
+const sizes = [2.8, 2.2, 1.7];
 for (let t = 0; t < 20000 && S.cubes.length < sizes.length; t++) {
   const s = sizes[S.cubes.length], p = [(rnd() * 2 - 1) * 2.3, s / 2, (rnd() * 2 - 1) * 2.3];
   if (S.cubes.some(c => Math.hypot(p[0] - c.p[0], p[2] - c.p[2]) < (s + c.s[0]) * .78)) continue;
