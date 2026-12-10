@@ -76,7 +76,7 @@ def layout(scene):
     for d in (cam.d0, cam.d1): thin.append([(wall_x, -d), (0, -d)])                 # band limits into the strip
 
     # --- the constructed corners: visible top corners that the film records ---
-    n = 0
+    n = 0; images = []
     for b in boxes:
         for P in corners(b)[4:]:
             s, d = project(cam, P)
@@ -91,7 +91,7 @@ def layout(scene):
             # section: corner turned into the plane, ray through O to the wall, depth across to the strip
             rho, H = section_point(P); sc = sec(rho, H); wl = (wall_x, section_landing(cam, P)[1])
             thin += [[sc, O_s, wl], circle(sc, .8), dot(wl)] + label(num, (sc[0] - 2.2, sc[1] + 1.5))
-            img = strip_xy(cam, s, d)
+            img = strip_xy(cam, s, d); images.append((cyc[-1][0], wl[1]))   # where the construction meets
             thin += [[wl, img], [cyc[-1], img], dot(cyc[-1]), circle(img, .8)] + label(num, (img[0] + 2.2, img[1] - 2.5))
 
     thin = trim(thin, bold, tol=.3, min_overlap=1.0)
@@ -101,7 +101,8 @@ def layout(scene):
     x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
     ox, oy = CX - (x0 + x1) / 2, CY + (y0 + y1) / 2
     page = lambda ls: [[(ox + x, oy - y) for x, y in l] for l in ls if len(l) > 1]
-    return dict(thin=page(thin), bold=page(bold), corners=n, size=(x1 - x0, y1 - y0))
+    return dict(thin=page(thin), bold=page(bold), corners=n, size=(x1 - x0, y1 - y0),
+                images=[(ox + x, oy - y) for x, y in images])
 
 
 def svg(path, col, lines, width):

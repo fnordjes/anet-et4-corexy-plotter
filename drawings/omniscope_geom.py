@@ -91,8 +91,8 @@ def visible(P, boxes):
     return not any(_hits(b, P) for b in boxes)
 
 
-def film_image(cam, boxes, step=0.25):
-    """The developed film image of all box edges: polylines of (s, d), hidden parts and parts off the film
+def film_image(cam, boxes, step=0.25, draw=None):
+    """The developed film image of the edges of `draw` (default: all boxes), hidden by all `boxes`: polylines of (s, d), hidden parts and parts off the film
     left out, every run ending exactly (by bisection) at the limit that ends it."""
     def at(P, Q, t): return tuple(P[i] + (Q[i] - P[i]) * t for i in range(3))
     def keep(X):
@@ -104,7 +104,7 @@ def film_image(cam, boxes, step=0.25):
             else: tb = tm
         return ta
     runs = []
-    for b in boxes:
+    for b in (boxes if draw is None else draw):
         for P, Q in edges(b):
             n = max(2, math.ceil(math.dist(P, Q) / step)); ts = [i / n for i in range(n + 1)]
             ks = [keep(at(P, Q, t)) for t in ts]; cur = []

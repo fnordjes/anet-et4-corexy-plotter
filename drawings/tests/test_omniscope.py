@@ -77,3 +77,25 @@ def test_plate_fits_and_construction_meets_image():
     xs = [x for l in L['thin'] + L['bold'] for x, _ in l]; ys = [y for l in L['thin'] + L['bold'] for _, y in l]
     assert 8 <= min(xs) and max(xs) <= 208 and 19.5 <= min(ys) and max(ys) <= 264.5
     assert L['corners'] >= 8                                  # enough constructed corners to read as a plate
+
+
+def test_constructed_corners_lie_on_the_bold_image():
+    from omniscope import layout
+    L = layout(json.load(open(HERE / 'omniscope' / 'scene.json')))
+    ends = [l[k] for l in L['bold'] for k in (0, -1)]           # image corners are where bold edges end
+    assert len(L['images']) == L['corners']
+    assert max(min(math.dist(p, e) for e in ends) for p in L['images']) < 0.01
+
+
+def test_partly_hidden_edge_splits_where_the_near_box_ends():
+    cam = Camera(cut=90.0)
+    near = Box(40, 0, -30, 10, 10, 80); far = Box(80, 0, -30, 10, 40, 100)
+    ends = [run[k][0] for run in film_image(cam, [near, far], draw=[far]) for k in (0, -1)]
+    for s in (40.0092, 47.9554):                               # analytic: the near box's silhouette
+        assert min(abs(e - s) for e in ends) < 0.01
+
+
+def test_run_ends_exactly_at_the_cut():
+    cam = Camera(cut=0.0); b = Box(-50, 0.13, 0, 10, 60, 30, 0)     # off-centre: no sample falls on the cut
+    ends = [run[k][0] for run in film_image(cam, [b]) for k in (0, -1)]
+    assert min(ends) < 1e-3
