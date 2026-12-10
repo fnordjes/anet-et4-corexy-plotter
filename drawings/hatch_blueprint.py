@@ -1,0 +1,87 @@
+"""Blueprint: hatch blueprint.mjs geometry for one white pen on blue paper. Light is the density of the white:
+bright faces dense, mid faces medium, dark faces and shadows on faces sparse; the floor is lightly hatched with
+its cast shadows left bare (blue). Each face region is one folded line where possible.
+
+Usage: python hatch_blueprint.py geometry.json out-prefix
+"""
+import json, sys, math
+from shapely.geometry import Polygon, LineString, box
+from shapely.ops import unary_union
+src, pre = sys.argv[1], sys.argv[2]
+INS = .6
+DENSE, MEDIUM, SPARSE, FLOOR = 1.6, 2.6, 3.8, 3.4           # hatch spacing, mm
+G = json.load(open(src))
+pts = G["floor"]["q"] + [p for f in G["faces"] for p in f["q"]]
+x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
+k = min(180 / (x1 - x0), 236 / (y1 - y0)); T = lambda p: [105 + (p[0] - (x0 + x1) / 2) * k, 140 + (p[1] - (y0 + y1) / 2) * k]
+G['ground'] = [[T(p) for p in q] for q in G['ground']]; G['floor']['q'] = [T(p) for p in G['floor']['q']]
+for f in G['faces']: f['q'] = [T(p) for p in f['q']]; f['shadows'] = [[T(p) for p in q] for q in f['shadows']]
+for o in G['order']: o['p'] = [T(p) for p in o['p']]
+FRAME = box(15, 22, 195, 258)                               # the picture's edge on the A4 sheet
+
+
+def poly(p):
+    q = Polygon(p); return q if q.is_valid else q.buffer(0)
+def polys(g):
+    return [x for x in getattr(g, 'geoms', [g]) if x.geom_type == 'Polygon' and x.area > 3]
+def lines(g):
+    return [x for x in getattr(g, 'geoms', [g]) if x.geom_type == 'LineString' and x.length > 1.0]
+
+
+def fold(segs_by_line, reg, maxgap):
+    """Serpentine: join each hatch line to the next one along the region's edge."""
+    cover = reg.buffer(.08); out = []; cur = None; last = -9
+    pool = [[i, list(s.coords)] for i, ss in enumerate(segs_by_line) for s in ss]
+    while pool:
+        pick = None
+        if cur:
+            e = cur[-1]
+            for j, (i, c) in enumerate(pool):
+                if i != last + 1: continue
+                for r in (0, 1):
+                    s = c[-1] if r else c[0]; d = math.dist(e, s)
+                    if d < maxgap and (pick is None or d < pick[0]) and cover.covers(LineString([e, s])): pick = (d, j, r)
+        if pick:
+            i, c = pool.pop(pick[1]); cur += c[::-1] if pick[2] else c; last = i
+        else:
+            if cur: out.append(cur)
+            i, c = pool.pop(0); cur = list(c); last = i
+    if cur: out.append(cur)
+    return out
+
+
+def facehatch(f, reg, sp, along):
+    """Hatch lines run parallel to one pair of the face's edges, in perspective."""
+    a, b, c, d = f['q']
+    up = lambda i, j: abs(f['v'][i][1] - f['v'][j][1])
+    vert = up(0, 3) > up(0, 1)
+    if (along != vert) if abs(f['ny']) < .5 else along: a, b, c, d = b, c, d, a
+    w = poly(f['q']).area / max(.1, (math.dist(a, d) + math.dist(b, c)) / 2); n = max(2, round(w / sp))
+    res = []
+    for pg in polys(reg):
+        in_ = pg.buffer(-INS); sl = []
+        for i in range(n):
+            t = (i + .5) / n
+            l = LineString([(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), (d[0] + (c[0] - d[0]) * t, d[1] + (c[1] - d[1]) * t)])
+            sl.append(lines(l.intersection(in_)))
+        res += fold(sl, in_, sp * 2.8)
+    return res
+
+
+front = Polygon(); vis = {}
+for o in reversed(G['order']):
+    p = poly(o['p']); vis.setdefault(o['f'], []).append(p.difference(front)); front = unary_union([front, p.buffer(.002)])
+out = []
+for i, vs in vis.items():
+    f = G['faces'][i]; v = unary_union([x.buffer(.004) for x in vs])
+    sp = DENSE if f['lum'] > .6 else MEDIUM if f['lum'] > 0 else SPARSE
+    sh = unary_union([poly(s) for s in f['shadows']]).intersection(v) if f['shadows'] and f['lum'] > 1e-6 else Polygon()
+    out += facehatch(f, v.difference(sh), sp, f['ny'] > .5)
+    if not sh.is_empty: out += facehatch(f, sh, SPARSE, True)
+floor = poly(G['floor']['q']).intersection(FRAME).difference(front.buffer(INS))
+floor = floor.difference(unary_union([poly(p) for p in G['ground']]).buffer(INS))
+out += facehatch({'q': G['floor']['q'], 'v': G['floor']['v'], 'ny': 1}, floor, FLOOR, False)
+out = [l for l in out if LineString(l).length > 2]
+open(pre + '-1-white.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">'
+    '<g fill="none" stroke="#ffffff" stroke-width="1">' + ''.join('<polyline points="' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in l) + '"/>' for l in out) + '</g></svg>')
+print('white', len(out), 'strokes', round(sum(LineString(l).length for l in out) / 1000, 1), 'm')

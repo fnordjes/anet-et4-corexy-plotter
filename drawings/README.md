@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -30,6 +30,11 @@ converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 sha
 edges, on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey fineliner (or ballpoint). The plot layers come from a hand-cleaned preview
 (`disassociate/cleanup.svg`, edited in Inkscape) via `disassociate/from_cleanup.py`, which also drops
 lines drawn twice and closes corner gaps up to 0.5 mm.
+
+**Blueprint** is for one white pen on blue A4: four upright cubes on a floor (`blueprint.mjs`, hatched by
+`hatch_blueprint.py`). The light is the density of the white: lit tops dense (1.6 mm), lit sides medium (2.6 mm),
+shaded sides sparse (3.8 mm), the floor light (3.4 mm), and the cast shadows on the floor left bare blue. Plot
+`blueprint-1-white`, then `blueprint-2-sign` with the same pen.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene

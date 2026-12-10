@@ -52,4 +52,11 @@ $PY sign.py "Stereo Swarm" 285 stereo/stereo-3-sign.gcode
 $PY preview.py stereo/preview.svg "stereo/stereo-1-cyan.gcode=#00a0d0=1.3" "stereo/stereo-2-red.gcode=#e0202a=1.3" "stereo/stereo-3-sign.gcode=#111=.5"
 sed -i 's/<path /<path style="mix-blend-mode:multiply" /g' stereo/preview.svg
 $PY stereo/pentest.py
+# Blueprint: one white pen on blue A4, light as hatch density, cast shadows left blue
+node blueprint.mjs 3 build/blueprint.json; cp build/blueprint-scene.json blueprint/
+$PY hatch_blueprint.py build/blueprint.json blueprint/blueprint
+$PY gcode.py blueprint/blueprint-1-white.svg
+$PY sign.py "Blueprint" 285 blueprint/blueprint-2-sign.gcode
+$PY preview.py blueprint/preview.svg "blueprint/blueprint-1-white.gcode=#fff=1" "blueprint/blueprint-2-sign.gcode=#fff=.5"
+sed -i 's/fill="#fff"\/>/fill="#1d4f91"\/>/' blueprint/preview.svg
 $PY template.py
