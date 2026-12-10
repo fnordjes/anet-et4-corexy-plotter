@@ -31,10 +31,11 @@ edges, on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey 
 (`disassociate/cleanup.svg`, edited in Inkscape) via `disassociate/from_cleanup.py`, which also drops
 lines drawn twice and closes corner gaps up to 0.5 mm.
 
-**Blueprint** is for one white pen on blue A4: four upright cubes on a floor (`blueprint.mjs`, hatched by
-`hatch_blueprint.py`). The light is the density of the white: lit tops dense (1.6 mm), lit sides medium (2.6 mm),
-shaded sides sparse (3.8 mm), the floor light (3.4 mm), and the cast shadows on the floor left bare blue. Plot
-`blueprint-1-white`, then `blueprint-2-sign` with the same pen.
+**Blueprint** is for white pens on blue A4: three upright cubes on a floor (`blueprint.mjs`, hatched by
+`hatch_blueprint.py`). The light is the density of the white: lit tops dense (3.0 mm), lit sides medium (4.4 mm),
+shaded sides sparse (6.4 mm), the floor light (5.6 mm), and the cast shadows on the floor left bare blue. Spacings
+are for a 2 mm white pen: plot `blueprint-1-white` with it, then `blueprint-2-sign` (9 mm script) with a 1 mm white
+pen.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
