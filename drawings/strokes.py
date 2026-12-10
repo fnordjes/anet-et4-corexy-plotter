@@ -8,37 +8,66 @@ from shapely.geometry import LineString
 from shapely.ops import substring
 
 
+def _free(g, near, tol, min_overlap):
+    """The stretches of g (as LineStrings) that do not run within tol of any line in near for longer than min_overlap."""
+    cut = []                                               # covered intervals along g, as distances
+    for k in near:
+        cov = g.intersection(k.buffer(tol, cap_style=2))
+        for piece in getattr(cov, 'geoms', [cov]):
+            if piece.geom_type == 'LineString' and piece.length >= min_overlap:
+                a, b = sorted((g.project(piece.interpolate(0)), g.project(piece.interpolate(piece.length))))
+                if b - a >= min_overlap: cut.append((a, b))
+    cut.sort(); free = []; pos = 0.0
+    for a, b in cut:
+        if a > pos: free.append((pos, a))
+        pos = max(pos, b)
+    if pos < g.length: free.append((pos, g.length))
+    out = []
+    for a, b in free:
+        if b - a > 1e-9:
+            s = substring(g, a, b)
+            if s.length > 1e-9: out.append(s)
+    return out
+
+
+class _Grid:
+    def __init__(self, tol):
+        self.tol, self.cell, self.g = tol, max(5.0, 4 * tol), defaultdict(list)
+    def cells(self, g):
+        x0, y0, x1, y1 = g.bounds; t, c = self.tol, self.cell
+        return [(i, j) for i in range(int((x0 - t) // c), int((x1 + t) // c) + 1)
+                for j in range(int((y0 - t) // c), int((y1 + t) // c) + 1)]
+    def add(self, g):
+        for c in self.cells(g): self.g[c].append(g)
+    def near(self, g):
+        return {id(k): k for c in self.cells(g) for k in self.g[c]}.values()
+
+
 def dedup(lines, tol=0.3, min_overlap=1.0):
     """Drop every stretch of a line that runs within tol of a line already kept (longest lines are kept first).
     Only stretches longer than min_overlap are dropped, so lines still meet at corners and junctions."""
     geoms = sorted((LineString(l) for l in lines if len(l) > 1), key=lambda g: -g.length)
-    cell = max(5.0, 4 * tol); grid = defaultdict(list); kept = []
-    def cells(g):
-        x0, y0, x1, y1 = g.bounds
-        return [(i, j) for i in range(int((x0 - tol) // cell), int((x1 + tol) // cell) + 1)
-                for j in range(int((y0 - tol) // cell), int((y1 + tol) // cell) + 1)]
+    grid = _Grid(tol); kept = []
     for g in geoms:
         if g.length == 0: continue
-        near = {id(k): k for c in cells(g) for k in grid[c]}.values()
-        cut = []                                           # covered intervals along g, as distances
-        for k in near:
-            cov = g.intersection(k.buffer(tol, cap_style=2))
-            for piece in getattr(cov, 'geoms', [cov]):
-                if piece.geom_type == 'LineString' and piece.length >= min_overlap:
-                    a, b = sorted((g.project(piece.interpolate(0)), g.project(piece.interpolate(piece.length))))
-                    if b - a >= min_overlap: cut.append((a, b))
-        cut.sort(); free = []; pos = 0.0
-        for a, b in cut:
-            if a > pos: free.append((pos, a))
-            pos = max(pos, b)
-        if pos < g.length: free.append((pos, g.length))
-        for a, b in free:
-            if b - a > 1e-9:
-                s = substring(g, a, b)
-                if s.length > 1e-9:
-                    kept.append(s)
-                    for c in cells(s): grid[c].append(s)
+        for s in _free(g, grid.near(g), tol, min_overlap):
+            kept.append(s); grid.add(s)
     return [list(k.coords) for k in kept]
+
+
+def trim(lines, cover, tol=0.3, min_overlap=1.0):
+    """Cut every stretch of lines that runs within tol of a cover line for longer than min_overlap,
+    so the cover line (plotted in another pen) shows there. Crossings stay whole."""
+    grid = _Grid(tol)
+    for l in cover:
+        if len(l) > 1: grid.add(LineString(l))
+    out = []
+    for l in lines:
+        if len(l) < 2: continue
+        g = LineString(l)
+        if g.length == 0: continue
+        out += [list(s.coords) for s in _free(g, grid.near(g), tol, min_overlap)]
+    return out
 
 
 def chain(lines, tol=0.05):

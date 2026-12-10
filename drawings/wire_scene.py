@@ -1,6 +1,7 @@
 """A wire SVG from the cube-scene editor (cubes: wire, shadows: outline) as plotter layers:
 PREFIX-1-wire.svg (cube edges), PREFIX-2-outline.svg (shadow outlines) and PREFIX-2-hatch.svg
-(shadow outlines with folded-line hatching). Fits the picture into 200 x 245 mm around the centre
+(shadow outlines with folded-line hatching). Where a cube edge runs along a shadow outline the
+edge is cut, so the shadow line shows there (crossings stay whole). Fits the picture into 200 x 245 mm around the centre
 of a 25 x 35 cm sheet placed as for Breakout.
 
 Usage: python wire_scene.py editor.svg out-prefix
@@ -8,6 +9,7 @@ Usage: python wire_scene.py editor.svg out-prefix
 import re, sys, math
 from shapely.geometry import Polygon, LineString, MultiLineString, box
 from shapely.ops import unary_union, linemerge
+from strokes import trim
 src, pre = sys.argv[1:3]; WMM, HMM, CX, CY = 200, 245, 108, 142
 t = open(src, encoding='utf-8').read(); vw, vh = map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', t).groups())
 allp = [tuple(map(float, p.split())) for p in re.findall(r'[-\d.]+ [-\d.]+', ' '.join(re.findall(r' d="([^"]*)"', t)).replace('L', ' ').replace('M', ' '))]
@@ -58,4 +60,5 @@ def svg(name, col, ls):
     open(f'{pre}-{name}.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">' + f'<g fill="none" stroke="{col}" stroke-width=".5">' + ''.join('<polyline points="' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in l) + '"/>' for l in ls) + '</g></svg>')
     print(name, len(ls), 'strokes', round(sum(LineString(l).length for l in ls)/1000, 2), 'm')
 wires = [w for w in wires if w.length > 1.2]
-svg('1-wire', wire_col, [list(w.coords) for w in wires]); svg('2-outline', shadow_col, outline); svg('2-hatch', shadow_col, outline + hl); print('colours', wire_col, shadow_col)
+wl = [l for l in trim([list(w.coords) for w in wires], outline, tol=.3, min_overlap=2.0) if LineString(l).length > 1.2]
+svg('1-wire', wire_col, wl); svg('2-outline', shadow_col, outline); svg('2-hatch', shadow_col, outline + hl); print('colours', wire_col, shadow_col)
