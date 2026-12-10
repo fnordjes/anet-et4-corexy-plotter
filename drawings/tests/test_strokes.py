@@ -1,7 +1,7 @@
 import math, random, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from strokes import dedup, chain, trim
+from strokes import dedup, chain, trim, snap
 
 
 def length(lines):
@@ -63,3 +63,27 @@ def test_trim_keeps_line_crossing_cover():
 def test_trim_keeps_cover_untouched_lines():
     out = trim([[(0, 0), (20, 0)]], [[(0, 2), (20, 2)]], tol=0.3)
     assert abs(length(out) - 20) < 1e-6
+
+
+def test_snap_closes_corner_gap():
+    out = chain(snap([[(0, 0), (10, 0)], [(10.3, 0.2), (10.3, 10)]], tol=0.5))
+    assert len(out) == 1
+
+
+def test_snap_joins_end_to_middle_of_line():
+    # an L whose corner end stops 0.3 mm short of a long line: the long line is split there
+    out = snap([[(0, 0), (20, 0)], [(10, 10), (10, 0.3)]], tol=0.5)
+    assert len(out) == 3
+    assert any(math.dist(l[-1], (10, 0)) < 1e-6 or math.dist(l[0], (10, 0)) < 1e-6 for l in out[:1] + out[1:])
+    assert abs(length(out) - 29.7 - 0.3) < 0.05
+
+
+def test_snap_leaves_far_ends_alone():
+    lines = [[(0, 0), (10, 0)], [(12, 0), (20, 0)]]
+    assert snap(lines, tol=0.5) == lines
+
+
+def test_snap_keeps_closed_rings_closed():
+    ring = [(0, 0), (10, 0), (10, 10), (0, 0)]
+    out = snap([ring, [(10.2, 10.2), (20, 20)]], tol=0.5)
+    assert any(math.dist(l[0], l[-1]) < 1e-9 and len(l) >= 4 for l in out)

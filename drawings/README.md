@@ -27,7 +27,9 @@ placed centred: left edge 17 mm left of the A4 mark, front edge 20 mm in front o
 
 **Disassociate** is a tower of tumbling boxes drawn as a wire scene in the cube-scene editor and
 converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 shadow outlines, then pink
-edges, on cream 25 × 35 cm paper placed like Breakout; signed in grey.
+edges, on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey fineliner (or ballpoint). The plot layers come from a hand-cleaned preview
+(`disassociate/cleanup.svg`, edited in Inkscape) via `disassociate/from_cleanup.py`, which also drops
+lines drawn twice and closes corner gaps up to 0.5 mm.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene

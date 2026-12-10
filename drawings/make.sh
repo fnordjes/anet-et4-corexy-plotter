@@ -38,10 +38,12 @@ $PY preview.py breakout/preview.svg "breakout/breakout-1-red.gcode=#8a1c1c=1.1" 
 # Disassociate: a wire scene from the editor, grey shadow outlines first, then pink edges
 $PY wire_scene.py disassociate/disassociate-scene.svg build/disassociate
 mv build/disassociate-2-outline.svg disassociate/disassociate-1-grey.svg; mv build/disassociate-1-wire.svg disassociate/disassociate-2-pink.svg
+# ...then hand-cleaned in Inkscape (disassociate/cleanup.svg): the plot layers come from that
+$PY disassociate/from_cleanup.py
 $PY gcode.py disassociate/disassociate-1-grey.svg disassociate/disassociate-2-pink.svg
 $PY disassociate/sign.py
 $PY build/gcode_fine.py disassociate/disassociate-3-sign.svg && sed -i 's/F2400/F1200/' disassociate/disassociate-3-sign.gcode
-$PY preview.py disassociate/preview.svg "disassociate/disassociate-1-grey.gcode=#797283=1" "disassociate/disassociate-2-pink.gcode=#f04c6d=1" "disassociate/disassociate-3-sign.gcode=#797283=1"
+$PY preview.py disassociate/preview.svg "disassociate/disassociate-1-grey.gcode=#797283=1" "disassociate/disassociate-2-pink.gcode=#f04c6d=1" "disassociate/disassociate-3-sign.gcode=#797283=.4"
 # Stereo Swarm: red/cyan anaglyph from the shape editor's engine (shapes-core.mjs), white A4, cyan first
 node stereo.mjs 5 build/stereo.json
 $PY stereo.py build/stereo.json stereo/stereo

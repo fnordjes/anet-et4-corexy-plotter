@@ -124,3 +124,53 @@ def chain(lines, tol=0.05):
             cur = cur + (seg[1:] if cur else seg)
         if cur: strokes.append(cur)
     return strokes
+
+
+def snap(lines, tol=0.5):
+    """Close small gaps at corners, so chain() can draw them in one stroke: line ends within tol of each other
+    move to their common mean, and an end that stops within tol of the middle of another line moves onto it,
+    that line being split there. Closed lines stay closed (a single split only moves their start)."""
+    lines = [[tuple(p) for p in l] for l in lines if len(l) > 1]
+    closed = [math.dist(l[0], l[-1]) < 1e-9 for l in lines]
+    ends = [(i, k) for i, l in enumerate(lines) if not closed[i] for k in (0, -1)]
+    parent = list(range(len(ends)))
+    def root(a):
+        while parent[a] != a: parent[a] = parent[parent[a]]; a = parent[a]
+        return a
+    for a in range(len(ends)):
+        for b in range(a + 1, len(ends)):
+            pa, pb = lines[ends[a][0]][ends[a][1]], lines[ends[b][0]][ends[b][1]]
+            if ends[a][0] == ends[b][0] and len(lines[ends[a][0]]) == 2: continue   # never collapse a short line
+            if math.dist(pa, pb) <= tol: parent[root(a)] = root(b)
+    groups = defaultdict(list)
+    for a in range(len(ends)): groups[root(a)].append(a)
+    for g in groups.values():
+        if len(g) < 2: continue
+        pts = [lines[ends[a][0]][ends[a][1]] for a in g]
+        m = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        for a in g: lines[ends[a][0]][ends[a][1]] = m
+    geoms = [LineString(l) for l in lines]; splits = defaultdict(list)
+    for g in groups.values():
+        if len(g) > 1: continue
+        i, k = ends[g[0]]; p = lines[i][k]; pt = LineString([p, p]).centroid; best = None
+        for j, gj in enumerate(geoms):
+            if j == i: continue
+            d = gj.distance(pt)
+            if d <= tol and (best is None or d < best[0]): best = (d, j)
+        if best:
+            j = best[1]; s = geoms[j].project(pt); q = geoms[j].interpolate(s)
+            lines[i][k] = (q.x, q.y); splits[j].append(s)
+    out = []
+    for j, l in enumerate(lines):
+        g = LineString(l); L = g.length
+        ds = sorted(d for d in splits.get(j, []) if 1e-9 < d < L - 1e-9) if not closed[j] else sorted(splits.get(j, []))
+        if not ds: out.append(l); continue
+        if not closed[j]:
+            cuts = [0.0] + ds + [L]
+            out += [list(substring(g, a, b).coords) for a, b in zip(cuts, cuts[1:]) if b - a > 1e-9]
+        elif len(ds) == 1:
+            out.append(list(substring(g, ds[0], L).coords) + list(substring(g, 0, ds[0]).coords)[1:])
+        else:
+            out += [list(substring(g, a, b).coords) for a, b in zip(ds, ds[1:]) if b - a > 1e-9]
+            out.append(list(substring(g, ds[-1], L).coords) + list(substring(g, 0, ds[0]).coords)[1:])
+    return out
