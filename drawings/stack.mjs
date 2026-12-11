@@ -43,10 +43,17 @@ for (const f of faces) { if (f.lum <= 1e-6) continue; const { u, v } = basis(f.n
     h = K.clipConvex(h, fuv); if (h.length < 3 || Math.abs(K.area(h)) < 1e-4) return;
     f.shadows.push(h.map(([a, b]) => P(u.clone().multiplyScalar(a).addScaledVector(v, b).addScaledVector(f.n, f.w)))) }) }
 const g = 0, ground = [];
-for (const so of sol) { const pts = K.clipSolid(so, new V(0, 1, 0), g); const h = K.hull(pts.map(p => { const q = p.clone().addScaledVector(L, -(p.y - g) / L.y); return [q.x, q.z] })); if (h.length > 2) ground.push(h.map(([x, z]) => P(new V(x, g, z)))) }
+const fwd = new V(); cam.getWorldDirection(fwd);                 // a wide lens puts the camera close: cut the shadows
+const ahead = ([x, z]) => fwd.x * (x - eye.x) + fwd.y * (g - eye.y) + fwd.z * (z - eye.z) - .3;   // off before they reach it
+const front = h => { const o = []; h.forEach((a, i) => { const b = h[(i + 1) % h.length], da = ahead(a), db = ahead(b);
+  if (da >= 0) o.push(a); if (da * db < 0) { const t = da / (da - db); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) } }); return o };
+for (const so of sol) { const pts = K.clipSolid(so, new V(0, 1, 0), g); const h = front(K.hull(pts.map(p => { const q = p.clone().addScaledVector(L, -(p.y - g) / L.y); return [q.x, q.z] }))); if (h.length > 2) ground.push(h.map(([x, z]) => P(new V(x, g, z)))) }
 const F = 12, floorV = [[-F, -F], [F, -F], [F, F], [-F, F]].map(([x, z]) => new V(x, g, z));
 const ord = []; K.backToFront(K.buildBSP(faces.map(f => ({ verts: f.verts, face: f }))), eye, ord);
-fs.writeFileSync(out, JSON.stringify({ ground, floor: { q: floorV.map(P), v: floorV.map(v => v.toArray()) },
+const gc = sol.reduce((a, so) => a.add(so.center), new V()).multiplyScalar(1 / sol.length); gc.y = g;
+gc.addScaledVector(new V(L.x, 0, L.z).normalize(), 1.5);           // a point in the shadow: the floor's directions there
+const axes = [new V(1, 0, 0), new V(0, 0, 1)].map(a => { const p = P(gc), q = P(gc.clone().addScaledVector(a, .3)); return Math.atan2(q[1] - p[1], q[0] - p[0]) });
+fs.writeFileSync(out, JSON.stringify({ ground, axes, floor: { q: floorV.map(P), v: floorV.map(v => v.toArray()) },
   faces: faces.map(f => ({ lum: f.lum, ny: f.n.y, q: f.verts.map(P), v: f.verts.map(v => v.toArray()), shadows: f.shadows })),
   order: ord.map(o => ({ f: o.face.id, p: o.verts.map(P) })) }));
 console.log('seed', seed, 'cubes', S.cubes.length, 'faces', faces.length, 'frags', ord.length, 'lums', faces.map(f => f.lum.toFixed(2)).join(' '));

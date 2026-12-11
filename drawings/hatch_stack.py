@@ -2,18 +2,18 @@
 bare paper (tops), the half-dark side sparse, the dark side and shadows on faces dense; the floor is not drawn, only the cast
 shadows on it, crosshatched. Each face region is one folded line where possible.
 
-Usage: python hatch_stack.py geometry.json out-prefix
+Usage: python hatch_stack.py geometry.json out-prefix [width height centre-x centre-y]   (the picture's box, mm)
 """
 import json, sys, math
 from shapely.geometry import Polygon, LineString, box
 from shapely.ops import unary_union
-src, pre = sys.argv[1], sys.argv[2]
+src, pre = sys.argv[1], sys.argv[2]; BW, BH, CX, CY = map(float, sys.argv[3:7]) if len(sys.argv) > 6 else (150, 175, 100, 120)
 INS = .8                                                    # keep the 1.3 mm line inside the face
 SPARSE, DENSE = 3.2, 1.7                                    # hatch spacing, mm (pen 68, bold)
 G = json.load(open(src))
-pts = [p for q in G["ground"] for p in q] + [p for f in G["faces"] for p in f["q"]]
+pts = [p for f in G["faces"] for p in f["q"]]                 # fit the stack; its shadow may run to the frame
 x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
-k = min(180 / (x1 - x0), 240 / (y1 - y0)); T = lambda p: [105 + (p[0] - (x0 + x1) / 2) * k, 146 + (p[1] - (y0 + y1) / 2) * k]
+k = min(BW / (x1 - x0), BH / (y1 - y0)); T = lambda p: [CX + (p[0] - (x0 + x1) / 2) * k, CY + (p[1] - (y0 + y1) / 2) * k]
 G['ground'] = [[T(p) for p in q] for q in G['ground']]; G['floor']['q'] = [T(p) for p in G['floor']['q']]
 for f in G['faces']: f['q'] = [T(p) for p in f['q']]; f['shadows'] = [[T(p) for p in q] for q in f['shadows']]
 for o in G['order']: o['p'] = [T(p) for p in o['p']]
@@ -79,9 +79,17 @@ for i, vs in vis.items():
     if f['lum'] <= -.5: out += facehatch(f, lit, DENSE, f['ny'] > .5)
     elif f['lum'] <= 0: out += facehatch(f, lit, SPARSE, f['ny'] > .5)
     if not sh.is_empty: out += facehatch(f, sh, DENSE, True)
-shadow = unary_union([poly(p) for p in G['ground']]).difference(front.buffer(INS))
-floor = {'q': G['floor']['q'], 'v': G['floor']['v'], 'ny': 1}
-out += facehatch(floor, shadow, DENSE, False) + facehatch(floor, shadow, DENSE, True)   # crosshatched
+shadow = unary_union([poly(p) for p in G['ground']]).intersection(FRAME).difference(front.buffer(INS))
+def linehatch(reg, sp, ang):
+    """Parallel lines at angle ang (radians, on the paper), folded into one line per region where possible."""
+    from shapely import affinity
+    res = []
+    for pg in polys(reg):
+        r = affinity.rotate(pg, -ang, origin=(0, 0), use_radians=True).buffer(-INS); x0, y0, x1, y1 = r.bounds if not r.is_empty else (0, 0, 0, 0)
+        sl = [lines(LineString([(x0 - 1, y), (x1 + 1, y)]).intersection(r)) for y in [y0 + sp / 2 + i * sp for i in range(int((y1 - y0) / sp) + 1)]]
+        res += [list(affinity.rotate(LineString(l), ang, origin=(0, 0), use_radians=True).coords) for l in fold(sl, r, sp * 2.8)]
+    return res
+for a in G['axes']: out += linehatch(shadow, DENSE, a)                # crosshatched along the floor's two directions
 out = [l for l in out if LineString(l).length > 2]
 open(pre + '-1-black.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">'
     '<g fill="none" stroke="#111111" stroke-width="1.3">' + ''.join('<polyline points="' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in l) + '"/>' for l in out) + '</g></svg>')

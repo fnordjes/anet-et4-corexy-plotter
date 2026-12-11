@@ -66,4 +66,12 @@ $PY gcode.py stack/stack-1-black.svg
 $PY sign.py "Stack" 285 stack/stack-2-sign.gcode 9
 $PY preview.py stack/preview.svg "stack/stack-1-black.gcode=#111=1.3" "stack/stack-2-sign.gcode=#111=1.3"
 sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' stack/preview.svg
+# Topple: a block tower in the moment it collapses; one black felt tip (pen 68) on light A4, hatched like Stack
+node topple.mjs 1 topple/topple-scene.json      # regenerates the scene: skip this line to keep an edited one
+node stack.mjs 0 build/topple.json topple/topple-scene.json
+$PY hatch_stack.py build/topple.json topple/topple 160 215 100 135
+$PY gcode.py topple/topple-1-black.svg
+$PY sign.py "Topple" 285 topple/topple-2-sign.gcode 9
+$PY preview.py topple/preview.svg "topple/topple-1-black.gcode=#111=1.3" "topple/topple-2-sign.gcode=#111=1.3"
+sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' topple/preview.svg
 $PY template.py
