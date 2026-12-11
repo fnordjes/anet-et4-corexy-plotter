@@ -59,4 +59,11 @@ $PY gcode.py blueprint/blueprint-1-white.svg
 $PY sign.py "Blueprint" 285 blueprint/blueprint-2-sign.gcode 9
 $PY preview.py blueprint/preview.svg "blueprint/blueprint-1-white.gcode=#fff=2" "blueprint/blueprint-2-sign.gcode=#fff=1"
 sed -i 's/fill="#fff"\/>/fill="#1d4f91"\/>/' blueprint/preview.svg
+# Stack: one black felt tip (pen 68) on light A4, ink as shade, a long crosshatched shadow
+node stack.mjs 4 build/stack.json; cp build/stack-scene.json stack/
+$PY hatch_stack.py build/stack.json stack/stack
+$PY gcode.py stack/stack-1-black.svg
+$PY sign.py "Stack" 285 stack/stack-2-sign.gcode 9
+$PY preview.py stack/preview.svg "stack/stack-1-black.gcode=#111=1.3" "stack/stack-2-sign.gcode=#111=1.3"
+sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' stack/preview.svg
 $PY template.py
