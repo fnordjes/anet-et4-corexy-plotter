@@ -10,7 +10,7 @@ let S;
 if (process.argv[4]) S = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));     // an edited scene: used as it is
 else {
   const rnd = K.mulberry32(seed); S = JSON.parse(JSON.stringify(K.DEFAULT_SCENE));
-  const sizes = [2.6, 2.1, 1.7, 1.35, 1.05]; let top = 0, prev = null;
+  const sizes = [3.2, 2.3, 1.6]; let top = 0, prev = null;
   for (const s of sizes) {                       // each cube sits on the one below, shifted and turned
     const off = prev ? (prev - s) / 2 * .9 : 0, p = [(rnd() * 2 - 1) * off, top + s / 2, (rnd() * 2 - 1) * off];
 
@@ -19,8 +19,8 @@ else {
   Object.assign(S.gen, { seed, count: S.cubes.length });
   S.style = { ...S.style, cube: '#f4ecd8', shadow: '#111111', background: '#f4ecd8' };
   S.light = { azimuth: 250, elevation: 32 }; S.output = { width: 1800, height: 2670 };
-  S.camera = { fov: 26, position: [10, 13, 13], target: [0, 3, 0] };
-  Object.assign(S.camera, K.fitCamera(THREE, S, 1.35));
+  S.camera = { fov: 26, position: [9, 6, 12], target: [0, 2.8, 0] };
+  Object.assign(S.camera, K.fitCamera(THREE, S, 1.12));
   fs.writeFileSync(out.replace('.json', '-scene.json'), JSON.stringify(S, null, 1));
 }
 const W = S.output.width, H = S.output.height, cam = new THREE.PerspectiveCamera(S.camera.fov, W / H, .05, 1e5);

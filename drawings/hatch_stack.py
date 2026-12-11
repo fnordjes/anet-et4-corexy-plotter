@@ -9,11 +9,11 @@ from shapely.geometry import Polygon, LineString, box
 from shapely.ops import unary_union
 src, pre = sys.argv[1], sys.argv[2]
 INS = .8                                                    # keep the 1.3 mm line inside the face
-SPARSE, DENSE = 4.2, 2.2                                    # hatch spacing, mm (pen 68)
+SPARSE, DENSE = 3.2, 1.7                                    # hatch spacing, mm (pen 68, bold)
 G = json.load(open(src))
 pts = [p for q in G["ground"] for p in q] + [p for f in G["faces"] for p in f["q"]]
 x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
-k = min(180 / (x1 - x0), 240 / (y1 - y0)); T = lambda p: [105 + (p[0] - (x0 + x1) / 2) * k, 140 + (p[1] - (y0 + y1) / 2) * k]
+k = min(180 / (x1 - x0), 240 / (y1 - y0)); T = lambda p: [105 + (p[0] - (x0 + x1) / 2) * k, 146 + (p[1] - (y0 + y1) / 2) * k]
 G['ground'] = [[T(p) for p in q] for q in G['ground']]; G['floor']['q'] = [T(p) for p in G['floor']['q']]
 for f in G['faces']: f['q'] = [T(p) for p in f['q']]; f['shadows'] = [[T(p) for p in q] for q in f['shadows']]
 for o in G['order']: o['p'] = [T(p) for p in o['p']]
