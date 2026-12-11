@@ -70,10 +70,10 @@ sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' stack/preview.svg
 # All three are framed alike (fitted to the falling tower). topple.mjs regenerates the scenes: skip it to keep edited ones
 node topple.mjs 1 topple
 for s in falling standing played; do node stack.mjs 0 build/topple-$s.json topple/$s-scene.json; done
-n=0; for s in standing played falling; do n=$((n+1)); t=$(echo I II III | cut -d' ' -f$n)
+n=0; for s in standing played falling; do n=$((n+1))
   $PY hatch_stack.py build/topple-$s.json topple/$s 165 240 105 145 build/topple-falling.json
   $PY gcode.py topple/$s-1-black.svg
-  $PY sign.py "Topple $t" 285 topple/$s-2-sign.gcode 9
+  $PY sign.py "Topple $n" 285 topple/$s-2-sign.gcode 9
   $PY preview.py topple/$s-preview.svg "topple/$s-1-black.gcode=#111=1.3" "topple/$s-2-sign.gcode=#111=1.3"
   sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' topple/$s-preview.svg
 done

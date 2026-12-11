@@ -45,8 +45,8 @@ the cube-scene editor, and an edited one is drawn as it is. Plot `stack-1-black`
 same pen.
 
 **Topple** is a series of three: a tower of wooden blocks (three per layer, layers crossed) seen from low and close,
-looking up. *Topple I* (`standing`) is the complete tower; *Topple II* (`played`) has eleven blocks pulled out of the
-middle and stacked on top, as in the game; *Topple III* (`falling`) is that tower in the moment it collapses: the weak
+looking up. *Topple 1* (`standing`) is the complete tower; *Topple 2* (`played`) has eleven blocks pulled out of the
+middle and stacked on top, as in the game; *Topple 3* (`falling`) is that tower in the moment it collapses: the weak
 layer has only one block left, the whole upper tower tilts as one body around that block's inner edge (17°, as far as
 it can before its far corner meets the layer below), and it comes apart towards the top. `topple.mjs` writes the
 three scenes, `stack.mjs` and `hatch_stack.py` draw them like Stack, all framed alike. One black pen 68 on light A4
