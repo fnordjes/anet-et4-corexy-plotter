@@ -82,7 +82,7 @@ for (k, i), (re, ae), x in zip(path, doors, doors[1:] + [None]):
 route = [p for j, p in enumerate(route) if j == 0 or math.dist(p, route[j - 1]) > 1e-6]
 # round the corners: every turn sharper than 20 degrees becomes an arc of radius FILLET (smaller where the legs are
 # short), tangent to both legs; it stays inside the corridor (half a corridor is about 2.9 mm)
-FILLET = 2.0
+FILLET = 2.8
 def fillet(pts, rad):
     out = [pts[0]]
     for p, q, r in zip(pts, pts[1:], pts[2:]):
