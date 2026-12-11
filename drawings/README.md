@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope | Pipes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) | ![Pipes](pipes/a3/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -24,6 +24,13 @@ landscape but plotted sideways on a portrait A4 sheet. The 3D model isn't in thi
 **Quarry on A3** (`quarry/a3/`): the same plot 13 % larger, for a portrait A3 sheet, made by `rescale.py` from the
 A4 files. Lay the sheet with its left edge 41.5 mm left of the A4 corner mark and its front edge 65 mm in front of it;
 the drawing then sits centred with about 42 mm margins at the sides and 57 mm top and bottom. (The first A3 plot, at 15 %, came within 1.7 mm of the X homing position and the pen hit the limit at the left edge; rescale.py now keeps 3 mm clear of every limit.)
+
+**Pipes** (`pipes.py`, seed 5) is for white A3: three pipes grow through an invisible 5 x 7 x 5 grid, turning at
+right angles with a ball at every bend, each in its own felt tip (light green, orange, blue). Hidden lines come from
+a ray cast; lines run along the pipes, tight on the shadow side and at the outline, none in the highlight, and in rings
+around the balls centred on the highlight. Every line stops 1.8 mm short of anything in front of it, so no colour runs
+over another. Drawn on A4 and scaled 1.12 onto A3 by `rescale.py`: lay the sheet like Quarry on A3 and plot
+`pipes/a3/pipes-a3-1-green`, `-2-orange`, `-3-blue`, then `-4-sign` with a fine pen.
 
 **Breakout** is a scene from the cube-scene editor, hatched by `hatch_scene.py` (any editor scene: the
 lightest colour is the paper, every other colour a pen). One dark red pen 68 on yellow 25 × 35 cm paper,
