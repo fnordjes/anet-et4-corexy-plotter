@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -60,6 +60,11 @@ Plot `eismeer-1-black` with a pen 68, then `eismeer-2-sign` with a fine pen.
 Two variants for a 1 mm white pen on grey paper are saved but not tried: `eismeer-outline-1-white` (the outlines
 only) and `eismeer-light-1-white` (outlines, with snow and lit ice hatched white and the shaded faces left grey; the
 sky could be sparser so the horizon reads).
+
+**Maze** is a circular maze (`maze.py`): 15 rings around a centre, each ring split into more cells as it grows, so
+the corridors stay about 6 mm wide; a random walk carves it so there is exactly one route from the entrance at the top
+to the centre. Walls that meet are joined into long strokes. Plot `maze-1-walls` with a pen 68, then `maze-2-sign`
+with a fine pen. `maze-3-solution` draws the route, for a second sheet or a second pen if you want it solved.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene

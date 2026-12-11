@@ -86,4 +86,11 @@ $PY gcode.py eismeer/eismeer-1-black.svg
 $PY eismeer/sign.py "Eismeer, nach C. D. Friedrich" 200 eismeer/eismeer-2-sign.gcode
 $PY preview.py eismeer/preview.svg "eismeer/eismeer-1-black.gcode=#111=1.3" "eismeer/eismeer-2-sign.gcode=#111=.4"
 sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' eismeer/preview.svg
+# Maze: a circular maze, pen 68 walls, fine-pen signature, the solution as an optional second pen
+$PY maze.py 1 maze/maze
+$PY gcode.py maze/maze-1-walls.svg
+$PY sign.py "Maze" 285 maze/maze-2-sign.gcode
+$PY gcode.py maze/maze-3-solution.svg
+$PY preview.py maze/preview.svg "maze/maze-1-walls.gcode=#111=1.3" "maze/maze-2-sign.gcode=#111=.4"
+sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' maze/preview.svg
 $PY template.py
