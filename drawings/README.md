@@ -37,8 +37,8 @@ shaded sides sparse (6.4 mm), the floor light (5.6 mm), and the cast shadows on 
 are for a 2 mm white pen: plot `blueprint-1-white` with it, then `blueprint-2-sign` (9 mm script) with a 1 mm white
 pen.
 
-**Stack** is for one black felt tip (Stabilo pen 68) on light A4: a bold stepped tower of three big cubes in low
-light from behind (`stack.mjs`, hatched by `hatch_stack.py`). Ink is shade: the lit tops stay bare paper, the half-dark
+**Stack** is for one black felt tip (Stabilo pen 68) on light A4: a stack of six slabs of mixed sizes, in no size
+order, in low light from behind (`stack.mjs`, hatched by `hatch_stack.py`). Ink is shade: the lit tops stay bare paper, the half-dark
 side is hatched medium (3.2 mm), the dark side tight (1.7 mm), and the long cast shadow on the floor is crosshatched
 tight, so both read nearly black. The floor itself is not drawn. The scene is `stack/stack-scene.json`: it opens in
 the cube-scene editor, and an edited one is drawn as it is. Plot `stack-1-black`, then `stack-2-sign` (9 mm) with the

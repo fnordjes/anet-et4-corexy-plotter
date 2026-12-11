@@ -1,4 +1,4 @@
-// "Stack": a stepped tower of cubes in low light, for one black felt tip on light paper. Writes the geometry for
+// "Stack": a stack of slabs of mixed sizes in low light, for one black felt tip on light paper. Writes the geometry for
 // hatch_stack.py: visible face fragments with their brightness, the cast shadows on faces and on the floor,
 // and the floor itself (a square in perspective).
 // Usage: node stack.mjs seed out.json [scene.json]   (with a scene, e.g. one edited in the cube-scene editor,
@@ -10,16 +10,17 @@ let S;
 if (process.argv[4]) S = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));     // an edited scene: used as it is
 else {
   const rnd = K.mulberry32(seed); S = JSON.parse(JSON.stringify(K.DEFAULT_SCENE));
-  const sizes = [3.2, 2.3, 1.6]; let top = 0, prev = null;
-  for (const s of sizes) {                       // each cube sits on the one below, shifted and turned
-    const off = prev ? (prev - s) / 2 * .9 : 0, p = [(rnd() * 2 - 1) * off, top + s / 2, (rnd() * 2 - 1) * off];
-
-    S.cubes.push({ p, r: [0, (rnd() * 2 - 1) * .35, 0], s: [s, s, s] }); top += s; prev = s;
+  // slabs of mixed sizes, in no size order: a wider slab over a narrower one overhangs and shades it
+  const slabs = [[3.0, .7, 2.4], [2.1, .9, 2.0], [3.6, .55, 2.7], [2.5, .75, 1.9], [3.1, .6, 2.3], [2.3, .85, 2.4]];
+  let top = 0;
+  for (const [w, h, d] of slabs) {
+    const p = [(rnd() * 2 - 1) * .35, top + h / 2, (rnd() * 2 - 1) * .35];
+    S.cubes.push({ p, r: [0, (rnd() * 2 - 1) * .28, 0], s: [w, h, d] }); top += h;
   }
   Object.assign(S.gen, { seed, count: S.cubes.length });
   S.style = { ...S.style, cube: '#f4ecd8', shadow: '#111111', background: '#f4ecd8' };
-  S.light = { azimuth: 250, elevation: 32 }; S.output = { width: 1800, height: 2670 };
-  S.camera = { fov: 26, position: [9, 6, 12], target: [0, 2.8, 0] };
+  S.light = { azimuth: 250, elevation: 40 }; S.output = { width: 1800, height: 2670 };
+  S.camera = { fov: 26, position: [9, 5.5, 12], target: [0, 2, 0] };
   Object.assign(S.camera, K.fitCamera(THREE, S, 1.12));
   fs.writeFileSync(out.replace('.json', '-scene.json'), JSON.stringify(S, null, 1));
 }
