@@ -55,3 +55,4 @@ SHAPES = [
     (2, 0, [(665, 652), (1000, 650), (1000, 700), (668, 705)]),
     (3, 0, [(668, 705), (1000, 700), (1000, 748), (670, 748)]),
 ]
+SOFT = {1}                                  # shapes with a soft edge (the cloud): hatched, but not outlined

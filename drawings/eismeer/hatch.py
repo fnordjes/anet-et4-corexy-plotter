@@ -3,7 +3,10 @@ a portrait A4 sheet (turn the sheet so its right edge is at the bottom): each vi
 running along the shape's chosen edge, closer for darker tones; the darkest is crosshatched. A frame line holds the
 bare snow at the picture's edges.
 
-Usage: python eismeer/hatch.py out.svg [width-mm left-mm top-mm]   (on the landscape page, 297 x 210)
+Usage: python eismeer/hatch.py out.svg [mode [width-mm left-mm top-mm]]   (on the landscape page, 297 x 210)
+mode: hatch   dark ink on light paper, darker tones hatched closer (default)
+      outline the visible edge of every shape, for a 1 mm pen
+      light   outlines plus light ink on dark paper: bare (snow, light ice) hatched closest, dark faces left bare
 """
 import sys, math
 from pathlib import Path
@@ -11,12 +14,13 @@ import numpy as np
 from shapely.geometry import Polygon, LineString, box
 from shapely.ops import unary_union
 from shapely import affinity
-sys.path.insert(0, str(Path(__file__).parent)); from shapes import SHAPES
+sys.path.insert(0, str(Path(__file__).parent)); from shapes import SHAPES, SOFT
 
-dst = sys.argv[1]
-WIDTH, LEFT, TOP = map(float, sys.argv[2:5]) if len(sys.argv) > 4 else (240, 28.5, 10)
+dst = sys.argv[1]; MODE = sys.argv[2] if len(sys.argv) > 2 else 'hatch'
+WIDTH, LEFT, TOP = map(float, sys.argv[3:6]) if len(sys.argv) > 5 else (240, 28.5, 10)
 SPACING = [None, 3.6, 2.5, 1.75, 1.75]       # mm per tone (0 = bare); tone 4 is crosshatched
-INS = .75                                   # keep the line inside its shape
+LIGHT = [1.9, 2.9, 4.4, None, None]         # light ink: mm per tone; the snow around the shapes counts as tone 0
+INS = .75 if MODE == 'hatch' else .9        # keep the line inside its shape (and off the outlines)
 k = WIDTH / 1000; T = lambda p: (LEFT + p[0] * k, TOP + p[1] * k)
 
 
@@ -57,17 +61,23 @@ def linehatch(reg, sp, a):
     return res
 
 frame = box(LEFT, TOP, LEFT + 1000 * k, TOP + 748 * k)
-shapes = [(t, e, [T(p) for p in pts]) for t, e, pts in SHAPES]
-out = []; front = Polygon()
-for t, e, pts in reversed(shapes):                                       # front to back: each sees what is not covered
-    pg = Polygon(pts).buffer(0); vis = pg.difference(front).intersection(frame.buffer(-1.2)); front = unary_union([front, pg])
-    if t == 0 or vis.is_empty: continue
+shapes = [(i, t, e, [T(p) for p in pts]) for i, (t, e, pts) in enumerate(SHAPES)]
+out = []; front = Polygon(); edges = []
+for i, t, e, pts in reversed(shapes):                                       # front to back: each sees what is not covered
+    pg = Polygon(pts).buffer(0); vis = pg.difference(front).intersection(frame.buffer(-1.2))
+    if i not in SOFT: edges += lines(pg.exterior.difference(front.buffer(.3)).intersection(frame.buffer(-.5)))
+    front = unary_union([front, pg])
+    if vis.is_empty: continue
     if e is None: a = 0
     else: q, r = pts[e % len(pts)], pts[(e + 1) % len(pts)]; a = math.atan2(r[1] - q[1], r[0] - q[0])
-    out += linehatch(vis, SPACING[t], a)
-    if t == 4: out += linehatch(vis, SPACING[t], a + math.pi / 2)
+    sp = SPACING[t] if MODE == 'hatch' else LIGHT[t] if MODE == 'light' else None
+    if sp is None: continue
+    out += linehatch(vis, sp, a)
+    if t == 4 and MODE == 'hatch': out += linehatch(vis, sp, a + math.pi / 2)
+if MODE == 'light': out += linehatch(frame.buffer(-1.2).difference(front), LIGHT[0], 0)   # the open snow
+if MODE != 'hatch': out += [list(l.coords) for l in edges]
 out = [l for l in out if LineString(l).length > 1.5] + [list(frame.exterior.coords)]
 out = [[(210 - y, x) for x, y in l] for l in out]                       # landscape page -> portrait sheet
 open(dst, 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">'
-    '<g fill="none" stroke="#111111" stroke-width="1.3">' + ''.join('<polyline points="' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in l) + '"/>' for l in out) + '</g></svg>')
+    '<g fill="none" stroke="' + ('#111111" stroke-width="1.3">' if MODE == 'hatch' else '#ffffff" stroke-width="1">') + ''.join('<polyline points="' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in l) + '"/>' for l in out) + '</g></svg>')
 print('strokes', len(out), round(sum(LineString(l).length for l in out) / 1000, 1), 'm, picture', WIDTH, 'x', round(748 * k, 1), 'mm')

@@ -80,6 +80,8 @@ done
 # Eismeer: after Caspar David Friedrich's "Das Eismeer", traced as flat shapes (eismeer/shapes.py); landscape on
 # portrait A4, pen 68 for the hatching, a fine pen for the signature
 $PY eismeer/hatch.py eismeer/eismeer-1-black.svg
+# untried variants for a 1 mm white pen on grey paper: outlines only, and outlines + white hatching (snow white)
+for v in outline light; do $PY eismeer/hatch.py eismeer/eismeer-$v-1-white.svg $v; $PY gcode.py eismeer/eismeer-$v-1-white.svg; done
 $PY gcode.py eismeer/eismeer-1-black.svg
 $PY eismeer/sign.py "Eismeer, nach C. D. Friedrich" 200 eismeer/eismeer-2-sign.gcode
 $PY preview.py eismeer/preview.svg "eismeer/eismeer-1-black.gcode=#111=1.3" "eismeer/eismeer-2-sign.gcode=#111=.4"

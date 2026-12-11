@@ -57,6 +57,9 @@ by hand as 36 flat shapes (`eismeer/shapes.py`, each with a tone and the edge it
 `eismeer/hatch.py` with one folded line per visible shape. Snow and light ice stay bare paper; a frame line holds the
 picture. It is landscape (240 x 180 mm) across a portrait A4 sheet: the sheet's right edge is the picture's bottom.
 Plot `eismeer-1-black` with a pen 68, then `eismeer-2-sign` with a fine pen.
+Two variants for a 1 mm white pen on grey paper are saved but not tried: `eismeer-outline-1-white` (the outlines
+only) and `eismeer-light-1-white` (outlines, with snow and lit ice hatched white and the shaded faces left grey; the
+sky could be sparser so the horizon reads).
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
