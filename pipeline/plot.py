@@ -36,10 +36,9 @@ document_end = "M400\\nM280 P0 S{up}\\nG0 X0 Y{park_y}\\n"
 
 
 def prime_pen(text: str, pen_up: int, pen_down: int) -> str:
-    """Add one extra pen down and up where the first stroke starts: the first one is unreliable."""
-    cycle = f"M400\nM280 P0 S{pen_down}\nG4 P500\nM400\nM280 P0 S{pen_up}\nG4 P500\n"
-    first = f"M400\nM280 P0 S{pen_down}\n"
-    return text.replace(first, cycle + first, 1)
+    """Formerly added an extra pen down and up before the first stroke; dropped on 2026-12-11, since the first
+    pen-down proved reliable. Kept, returning the text unchanged, because many drawing scripts still call it."""
+    return text
 
 
 def make_gcode(

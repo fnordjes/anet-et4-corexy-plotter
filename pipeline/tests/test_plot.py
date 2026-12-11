@@ -44,19 +44,19 @@ def test_y_axis_not_mirrored(tmp_path):
 def test_every_stroke_has_pen_down_dwell(tmp_path):
     lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
     downs = [i for i, l in enumerate(lines) if l.startswith("M280 P0 S40")]
-    assert len(downs) == 3  # two strokes and the extra first pen-down
+    assert len(downs) == 2  # one per stroke
     assert all(lines[i + 1].startswith("G4 ") for i in downs)
     pen_cmds = [l for l in lines if l.startswith("M280")]
     assert pen_cmds[-1].startswith("M280 P0 S90")  # ends pen up
 
 
-def test_pen_goes_down_and_up_once_where_the_first_stroke_starts(tmp_path):
-    # The first pen-down after a pen change is unreliable.
+def test_first_stroke_starts_with_a_single_pen_down(tmp_path):
+    # no extra down-up at the start any more: the shorter pauses proved reliable (2026-12-11)
     lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
     first = next(i for i, l in enumerate(lines) if l.startswith("G0 "))
     g1 = next(i for i, l in enumerate(lines) if l.startswith("G1 "))
-    assert [l for l in lines[first + 1 : g1] if l.startswith("M280")] == ["M280 P0 S40", "M280 P0 S90", "M280 P0 S40"]
-    assert not any(l.startswith("G0 ") for l in lines[first + 1 : g1])
+    assert [l for l in lines[first + 1 : g1] if l.startswith("M280")] == ["M280 P0 S40"]
+    assert "G4 P500" not in lines
     assert check_gcode("\n".join(lines), pen_down=40) == []
 
 
@@ -155,6 +155,5 @@ def test_pen_down_pause_is_shorter_than_pen_up(tmp_path):
     lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
     after = lambda s: [lines[i + 1] for i, l in enumerate(lines) if l == f"M280 P0 S{s}" and i + 1 < len(lines) and lines[i + 1].startswith("G4 ")]
     assert DWELL_DOWN_MS == 80 and DWELL_MS == 150
-    # the first stroke after a pen change primes the pen (down, up, down) with 500 ms pauses: left as it is
-    assert after(40) == ["G4 P500", "G4 P80", "G4 P80"]
-    assert set(after(90)) == {"G4 P500", "G4 P150"} and after(90).count("G4 P150") == 3
+    assert after(40) == ["G4 P80", "G4 P80"]
+    assert after(90) == ["G4 P150"] * 3
