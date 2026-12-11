@@ -77,4 +77,11 @@ n=0; for s in standing played falling; do n=$((n+1))
   $PY preview.py topple/$s-preview.svg "topple/$s-1-black.gcode=#111=1.3" "topple/$s-2-sign.gcode=#111=1.3"
   sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' topple/$s-preview.svg
 done
+# Eismeer: after Caspar David Friedrich's "Das Eismeer", traced as flat shapes (eismeer/shapes.py); landscape on
+# portrait A4, pen 68 for the hatching, a fine pen for the signature
+$PY eismeer/hatch.py eismeer/eismeer-1-black.svg
+$PY gcode.py eismeer/eismeer-1-black.svg
+$PY eismeer/sign.py "Eismeer, nach C. D. Friedrich" 200 eismeer/eismeer-2-sign.gcode
+$PY preview.py eismeer/preview.svg "eismeer/eismeer-1-black.gcode=#111=1.3" "eismeer/eismeer-2-sign.gcode=#111=.4"
+sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' eismeer/preview.svg
 $PY template.py
