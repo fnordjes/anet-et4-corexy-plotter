@@ -60,7 +60,7 @@ $PY sign.py "Blueprint" 285 blueprint/blueprint-2-sign.gcode 9
 $PY preview.py blueprint/preview.svg "blueprint/blueprint-1-white.gcode=#fff=2" "blueprint/blueprint-2-sign.gcode=#fff=1"
 sed -i 's/fill="#fff"\/>/fill="#1d4f91"\/>/' blueprint/preview.svg
 # Stack: one black felt tip (pen 68) on light A4, ink as shade, a long crosshatched shadow
-node stack.mjs 4 build/stack.json; cp build/stack-scene.json stack/
+node stack.mjs 0 build/stack.json stack/stack-scene.json      # the scene: edit it in the cube-scene editor
 $PY hatch_stack.py build/stack.json stack/stack
 $PY gcode.py stack/stack-1-black.svg
 $PY sign.py "Stack" 285 stack/stack-2-sign.gcode 9

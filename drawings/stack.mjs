@@ -1,23 +1,29 @@
 // "Stack": a stepped tower of cubes in low light, for one black felt tip on light paper. Writes the geometry for
 // hatch_stack.py: visible face fragments with their brightness, the cast shadows on faces and on the floor,
 // and the floor itself (a square in perspective).
+// Usage: node stack.mjs seed out.json [scene.json]   (with a scene, e.g. one edited in the cube-scene editor,
+// the seed is ignored and the scene is drawn as it is)
 import * as THREE from 'three'; import fs from 'fs';
 import * as K from './core.mjs';
 const V = THREE.Vector3, seed = +(process.argv[2] || 3), out = process.argv[3] || 'geo.json';
-const rnd = K.mulberry32(seed), S = JSON.parse(JSON.stringify(K.DEFAULT_SCENE));
-const sizes = [2.6, 2.1, 1.7, 1.35, 1.05]; let top = 0, prev = null;
-for (const s of sizes) {                       // each cube sits on the one below, shifted and turned
-  const off = prev ? (prev - s) / 2 * .9 : 0, p = [(rnd() * 2 - 1) * off, top + s / 2, (rnd() * 2 - 1) * off];
+let S;
+if (process.argv[4]) S = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));     // an edited scene: used as it is
+else {
+  const rnd = K.mulberry32(seed); S = JSON.parse(JSON.stringify(K.DEFAULT_SCENE));
+  const sizes = [2.6, 2.1, 1.7, 1.35, 1.05]; let top = 0, prev = null;
+  for (const s of sizes) {                       // each cube sits on the one below, shifted and turned
+    const off = prev ? (prev - s) / 2 * .9 : 0, p = [(rnd() * 2 - 1) * off, top + s / 2, (rnd() * 2 - 1) * off];
 
-  S.cubes.push({ p, r: [0, (rnd() * 2 - 1) * .35, 0], s: [s, s, s] }); top += s; prev = s;
+    S.cubes.push({ p, r: [0, (rnd() * 2 - 1) * .35, 0], s: [s, s, s] }); top += s; prev = s;
+  }
+  Object.assign(S.gen, { seed, count: S.cubes.length });
+  S.style = { ...S.style, cube: '#f4ecd8', shadow: '#111111', background: '#f4ecd8' };
+  S.light = { azimuth: 250, elevation: 32 }; S.output = { width: 1800, height: 2670 };
+  S.camera = { fov: 26, position: [10, 13, 13], target: [0, 3, 0] };
+  Object.assign(S.camera, K.fitCamera(THREE, S, 1.35));
+  fs.writeFileSync(out.replace('.json', '-scene.json'), JSON.stringify(S, null, 1));
 }
-Object.assign(S.gen, { seed, count: S.cubes.length });
-S.style = { ...S.style, cube: '#f4ecd8', shadow: '#111111', background: '#f4ecd8' };
-S.light = { azimuth: 250, elevation: 32 }; S.output = { width: 1800, height: 2670 };
-S.camera = { fov: 26, position: [10, 13, 13], target: [0, 3, 0] };
-Object.assign(S.camera, K.fitCamera(THREE, S, 1.35));
-fs.writeFileSync(out.replace('.json', '-scene.json'), JSON.stringify(S, null, 1));
-const W = 1800, H = 2670, cam = new THREE.PerspectiveCamera(S.camera.fov, W / H, .05, 1e5);
+const W = S.output.width, H = S.output.height, cam = new THREE.PerspectiveCamera(S.camera.fov, W / H, .05, 1e5);
 cam.position.fromArray(S.camera.position); cam.lookAt(new V().fromArray(S.camera.target)); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
 const P = p => { const t = p.clone().project(cam); return [(t.x + 1) * W / 20, (1 - t.y) * H / 20] }; // mm
 const eye = cam.position.clone(), toL = K.lightVector(THREE, S.light), L = toL.clone().negate(), sol = K.cubeSolids(THREE, S.cubes);
