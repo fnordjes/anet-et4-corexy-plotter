@@ -61,17 +61,30 @@ for c in q:
 path = []; c = (0, 0)
 while c: path.append(c); c = prev[c]
 path.reverse()
-mid = lambda k, i: (0 if k == 0 else (k + .5) * W, (ang(k, i) + ang(k, i + 1)) / 2 if k else None)
-route = [P((RINGS + 1.6) * W, mid(RINGS, 0)[1])]
+# the route: doorway to doorway, so it never doubles back. A doorway between ring neighbours sits on their shared
+# radial wall at mid depth; one between rings sits on the boundary arc at the outer cell's middle angle. Inside a cell
+# the line goes from its entry doorway to mid depth, along the arc to the exit's angle, and out to the exit doorway.
 wrap = lambda d: (d + math.pi) % (2 * math.pi) - math.pi
-for (k, i), nxt in zip(path, path[1:]):
-    r, a = mid(k, i)
-    if nxt == (0, 0): route += [P(r, a), (CX, CY)]; break
-    rb, b = mid(*nxt)
-    if nxt[0] == k: route += arc(r, a, a + wrap(b - a))                     # along the ring
-    elif nxt[0] < k: route += [P(r, a), P(rb, a)]                          # inwards at this angle (inside the parent)
-    else: route += arc(r, a, a + wrap(b - a)) + [P(rb, b)]                # round to the child's angle, then outwards
-route = [p for j, p in enumerate(route) if j == 0 or p != route[j - 1]]
+cmid = lambda k, i: (ang(k, i) + ang(k, i + 1)) / 2
+def door(c, d):                                           # (radius, angle) of the opening between cells c and d
+    (k, i), (m, j) = c, d
+    if k == m:                                            # ring neighbours: the radial wall they share
+        edge = ang(k, i + 1) if (i + 1) % n[k] == j else ang(k, i)
+        return (k + .5) * W, edge
+    o = c if k > m else d                                 # between rings: the outer cell's middle angle
+    return max(k, m) * W, cmid(*o)
+doors = [((RINGS + 1) * W, cmid(RINGS, 0))] + [door(c, d) for c, d in zip(path, path[1:])]
+route = [P((RINGS + 1.6) * W, cmid(RINGS, 0))]
+for (k, i), (re, ae), x in zip(path, doors, doors[1:] + [None]):
+    if k == 0: route += [P(re, ae), (CX, CY)]; break      # into the centre
+    rm = (k + .5) * W; ax = x[1]
+    route += [P(re, ae), P(rm, ae)] + arc(rm, ae, ae + wrap(ax - ae)) + [P(*x)]
+route = [p for j, p in enumerate(route) if j == 0 or math.dist(p, route[j - 1]) > 1e-6]
+# check: no segment runs back over the one before it
+back = sum(1 for p, q, r in zip(route, route[1:], route[2:])
+           if math.dist(p, q) > 1e-6 and math.dist(q, r) > 1e-6 and
+           ((q[0] - p[0]) * (r[0] - q[0]) + (q[1] - p[1]) * (r[1] - q[1])) / (math.dist(p, q) * math.dist(q, r)) < -.99)
+print('route points', len(route), 'reversals', back)
 
 def svg(lines, colour, width, path):
     open(path, 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">'
