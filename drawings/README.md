@@ -30,8 +30,8 @@ lightest colour is the paper, every other colour a pen). One dark red pen 68 on 
 placed centred: left edge 17 mm left of the A4 mark, front edge 20 mm in front of it.
 
 **Disassociate** is a tower of tumbling boxes drawn as a wire scene in the cube-scene editor and
-converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 shadow outlines, then pink
-edges, on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey fineliner (or ballpoint). The plot layers come from a hand-cleaned preview
+converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 shadow outlines, then light green
+edges (pink in the first version), on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey fineliner (or ballpoint). The plot layers come from a hand-cleaned preview
 (`disassociate/cleanup.svg`, edited in Inkscape) via `disassociate/from_cleanup.py`, which also drops
 lines drawn twice and closes corner gaps up to 0.5 mm.
 

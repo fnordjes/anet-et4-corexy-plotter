@@ -18,14 +18,15 @@ SHEETS = {"a4": (210.0, 297.0), "a5": (148.0, 210.0)}
 SHEET = SHEETS["a4"]  # default
 PARK_Y = 297.0  # park at the back left, clear of any sheet size
 MARGIN = 5.0  # mm
-DWELL_MS = 150
+DWELL_MS = 150  # after pen up: the pen clears the paper before the next travel
+DWELL_DOWN_MS = 80  # after pen down: the servo needs about 50 ms for its 30 degrees
 
 _PROFILE = """\
 [gwrite.et4plotter]
 unit = "mm"
 invert_y = true
 document_start = "G21\\nG90\\nM400\\nM280 P0 S{up}\\nG4 P{dwell}\\nG28 X Y\\n"
-segment_first = "G0 X{{x:.3f}} Y{{y:.3f}}\\nM400\\nM280 P0 S{down}\\nG4 P{dwell}\\n"
+segment_first = "G0 X{{x:.3f}} Y{{y:.3f}}\\nM400\\nM280 P0 S{down}\\nG4 P""" + str(DWELL_DOWN_MS) + """\\n"
 segment = "G1 X{{x:.3f}} Y{{y:.3f}} F{speed}\\n"
 segment_last = "G1 X{{x:.3f}} Y{{y:.3f}} F{speed}\\nM400\\nM280 P0 S{up}\\nG4 P{dwell}\\n"
 document_end = "M400\\nM280 P0 S{up}\\nG0 X0 Y{park_y}\\n"

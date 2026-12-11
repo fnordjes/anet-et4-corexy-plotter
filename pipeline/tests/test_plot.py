@@ -147,3 +147,14 @@ def test_paper_option(tmp_path):
     assert max(drawn_coords(out.read_text())[0]) < 148
     assert main([str(CAL), str(out), "--up", "90", "--down", "40"]) == 0  # A4 stays the default
     assert max(drawn_coords(out.read_text())[0]) > 200
+
+
+def test_pen_down_pause_is_shorter_than_pen_up(tmp_path):
+    # the pen-down pause only waits for the servo; pen up keeps the longer pause so the pen clears the paper
+    from plot import DWELL_DOWN_MS, DWELL_MS
+    lines = make_gcode(FIX / "two_strokes.svg", tmp_path / "o.gcode", 90, 40).read_text().splitlines()
+    after = lambda s: [lines[i + 1] for i, l in enumerate(lines) if l == f"M280 P0 S{s}" and i + 1 < len(lines) and lines[i + 1].startswith("G4 ")]
+    assert DWELL_DOWN_MS == 80 and DWELL_MS == 150
+    # the first stroke after a pen change primes the pen (down, up, down) with 500 ms pauses: left as it is
+    assert after(40) == ["G4 P500", "G4 P80", "G4 P80"]
+    assert set(after(90)) == {"G4 P500", "G4 P150"} and after(90).count("G4 P150") == 3
