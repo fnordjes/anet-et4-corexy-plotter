@@ -12,7 +12,7 @@ import sys, re
 from pathlib import Path
 
 s, cx, cy, nx, ny, sw, sh, sl, sf = map(float, sys.argv[1:10]); out, prev = Path(sys.argv[10]), sys.argv[11]
-TRAVEL = (-2.0, 216.0, -30.0, 302.0)                     # machine limits (X -3..217, Y -31..303) less 1 mm
+TRAVEL = (0.0, 214.0, -28.0, 300.0)                      # 3 mm inside the homing positions (X -3, Y 303) and limits (X 217, Y -31): closer, the pen hit the limit at the left edge (Quarry A3, 2026-12-11)
 MOVE = re.compile(r'^(G[01]) X([-\d.]+) Y([-\d.]+)(.*)$')
 out.mkdir(parents=True, exist_ok=True); layers = []; bad = []
 for spec in sys.argv[12:]:

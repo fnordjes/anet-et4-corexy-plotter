@@ -21,9 +21,9 @@ line, plus a circle. One file, black ballpoint on A4.
 was plotted with pink, lilac, blue and green instead of the colours in the file names. The picture is
 landscape but plotted sideways on a portrait A4 sheet. The 3D model isn't in this repository.
 
-**Quarry on A3** (`quarry/a3/`): the same plot 15 % larger, for a portrait A3 sheet, made by `rescale.py` from the
+**Quarry on A3** (`quarry/a3/`): the same plot 13 % larger, for a portrait A3 sheet, made by `rescale.py` from the
 A4 files. Lay the sheet with its left edge 41.5 mm left of the A4 corner mark and its front edge 65 mm in front of it;
-the drawing then sits centred with about 40 mm margins at the sides and 55 mm top and bottom.
+the drawing then sits centred with about 42 mm margins at the sides and 57 mm top and bottom. (The first A3 plot, at 15 %, came within 1.7 mm of the X homing position and the pen hit the limit at the left edge; rescale.py now keeps 3 mm clear of every limit.)
 
 **Breakout** is a scene from the cube-scene editor, hatched by `hatch_scene.py` (any editor scene: the
 lightest colour is the paper, every other colour a pen). One dark red pen 68 on yellow 25 × 35 cm paper,
