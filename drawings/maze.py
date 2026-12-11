@@ -80,6 +80,26 @@ for (k, i), (re, ae), x in zip(path, doors, doors[1:] + [None]):
     rm = (k + .5) * W; ax = x[1]
     route += [P(re, ae), P(rm, ae)] + arc(rm, ae, ae + wrap(ax - ae)) + [P(*x)]
 route = [p for j, p in enumerate(route) if j == 0 or math.dist(p, route[j - 1]) > 1e-6]
+# round the corners: every turn sharper than 20 degrees becomes an arc of radius FILLET (smaller where the legs are
+# short), tangent to both legs; it stays inside the corridor (half a corridor is about 2.9 mm)
+FILLET = 2.0
+def fillet(pts, rad):
+    out = [pts[0]]
+    for p, q, r in zip(pts, pts[1:], pts[2:]):
+        u = ((q[0] - p[0]) / math.dist(p, q), (q[1] - p[1]) / math.dist(p, q))
+        v = ((r[0] - q[0]) / math.dist(q, r), (r[1] - q[1]) / math.dist(q, r))
+        turn = math.acos(max(-1, min(1, u[0] * v[0] + u[1] * v[1])))
+        if turn < math.radians(20) or turn > math.radians(170): out.append(q); continue
+        t = min(rad * math.tan(turn / 2), math.dist(p, q) / 2, math.dist(q, r) / 2)   # tangent length
+        rr = t / math.tan(turn / 2)
+        a0 = (q[0] - u[0] * t, q[1] - u[1] * t); a1 = (q[0] + v[0] * t, q[1] + v[1] * t)
+        side = 1 if u[0] * v[1] - u[1] * v[0] > 0 else -1                  # turning left or right
+        c = (a0[0] - side * u[1] * rr, a0[1] + side * u[0] * rr)          # centre of the fillet
+        b0, b1 = math.atan2(a0[1] - c[1], a0[0] - c[0]), math.atan2(a1[1] - c[1], a1[0] - c[0])
+        d = (b1 - b0 + math.pi) % (2 * math.pi) - math.pi; m = max(2, math.ceil(abs(d) * rr / .5))
+        out += [(c[0] + rr * math.cos(b0 + d * j / m), c[1] + rr * math.sin(b0 + d * j / m)) for j in range(m + 1)]
+    return out + [pts[-1]]
+route = fillet(route, FILLET)
 # check: no segment runs back over the one before it
 back = sum(1 for p, q, r in zip(route, route[1:], route[2:])
            if math.dist(p, q) > 1e-6 and math.dist(q, r) > 1e-6 and
