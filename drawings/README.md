@@ -6,7 +6,7 @@ the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor)
 
 | Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/preview.svg) |
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -44,10 +44,13 @@ tight, so both read nearly black. The floor itself is not drawn. The scene is `s
 the cube-scene editor, and an edited one is drawn as it is. Plot `stack-1-black`, then `stack-2-sign` (9 mm) with the
 same pen.
 
-**Topple** is a tower of wooden blocks (three per layer, layers crossed, a few already pulled out) in the moment it
-collapses: one block half pulled out, the upper tower pivoting over it, the top breaking up into tumbling blocks, one
-falling past the base and one on the floor (`topple.mjs` writes the scene, `stack.mjs` and `hatch_stack.py` draw it like
-Stack). One black pen 68 on light A4: plot `topple-1-black`, then `topple-2-sign` with the same pen.
+**Topple** is a series of three: a tower of wooden blocks (three per layer, layers crossed) seen from low and close,
+looking up. *Topple I* (`standing`) is the complete tower; *Topple II* (`played`) has eleven blocks pulled out of the
+middle and stacked on top, as in the game; *Topple III* (`falling`) is that tower in the moment it collapses: the weak
+layer has only one block left, the whole upper tower tilts as one body around that block's inner edge (17°, as far as
+it can before its far corner meets the layer below), and it comes apart towards the top. `topple.mjs` writes the
+three scenes, `stack.mjs` and `hatch_stack.py` draw them like Stack, all framed alike. One black pen 68 on light A4
+each: plot `<name>-1-black`, then `<name>-2-sign` with the same pen.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene

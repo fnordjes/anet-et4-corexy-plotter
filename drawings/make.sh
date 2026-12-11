@@ -66,12 +66,15 @@ $PY gcode.py stack/stack-1-black.svg
 $PY sign.py "Stack" 285 stack/stack-2-sign.gcode 9
 $PY preview.py stack/preview.svg "stack/stack-1-black.gcode=#111=1.3" "stack/stack-2-sign.gcode=#111=1.3"
 sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' stack/preview.svg
-# Topple: a block tower in the moment it collapses; one black felt tip (pen 68) on light A4, hatched like Stack
-node topple.mjs 1 topple/topple-scene.json      # regenerates the scene: skip this line to keep an edited one
-node stack.mjs 0 build/topple.json topple/topple-scene.json
-$PY hatch_stack.py build/topple.json topple/topple 160 215 100 135
-$PY gcode.py topple/topple-1-black.svg
-$PY sign.py "Topple" 285 topple/topple-2-sign.gcode 9
-$PY preview.py topple/preview.svg "topple/topple-1-black.gcode=#111=1.3" "topple/topple-2-sign.gcode=#111=1.3"
-sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' topple/preview.svg
+# Topple: a series of three, a block tower seen from low and close (standing, played, falling); pen 68 on light A4.
+# All three are framed alike (fitted to the falling tower). topple.mjs regenerates the scenes: skip it to keep edited ones
+node topple.mjs 1 topple
+for s in falling standing played; do node stack.mjs 0 build/topple-$s.json topple/$s-scene.json; done
+n=0; for s in standing played falling; do n=$((n+1)); t=$(echo I II III | cut -d' ' -f$n)
+  $PY hatch_stack.py build/topple-$s.json topple/$s 165 240 105 145 build/topple-falling.json
+  $PY gcode.py topple/$s-1-black.svg
+  $PY sign.py "Topple $t" 285 topple/$s-2-sign.gcode 9
+  $PY preview.py topple/$s-preview.svg "topple/$s-1-black.gcode=#111=1.3" "topple/$s-2-sign.gcode=#111=1.3"
+  sed -i 's/fill="#fff"\/>/fill="#f4ecd8"\/>/' topple/$s-preview.svg
+done
 $PY template.py

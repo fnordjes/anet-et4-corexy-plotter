@@ -2,7 +2,8 @@
 bare paper (tops), the half-dark side sparse, the dark side and shadows on faces dense; the floor is not drawn, only the cast
 shadows on it, crosshatched. Each face region is one folded line where possible.
 
-Usage: python hatch_stack.py geometry.json out-prefix [width height centre-x centre-y]   (the picture's box, mm)
+Usage: python hatch_stack.py geometry.json out-prefix [width height centre-x centre-y [fit.json]]
+(the picture's box, mm; fit.json: fit another geometry's faces instead, to frame a series alike)
 """
 import json, sys, math
 from shapely.geometry import Polygon, LineString, box
@@ -11,7 +12,7 @@ src, pre = sys.argv[1], sys.argv[2]; BW, BH, CX, CY = map(float, sys.argv[3:7]) 
 INS = .8                                                    # keep the 1.3 mm line inside the face
 SPARSE, DENSE = 3.2, 1.7                                    # hatch spacing, mm (pen 68, bold)
 G = json.load(open(src))
-pts = [p for f in G["faces"] for p in f["q"]]                 # fit the stack; its shadow may run to the frame
+pts = [p for f in json.load(open(sys.argv[7]) if len(sys.argv) > 7 else G)["faces"] for p in f["q"]]                 # fit the stack; its shadow may run to the frame
 x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
 k = min(BW / (x1 - x0), BH / (y1 - y0)); T = lambda p: [CX + (p[0] - (x0 + x1) / 2) * k, CY + (p[1] - (y0 + y1) / 2) * k]
 G['ground'] = [[T(p) for p in q] for q in G['ground']]; G['floor']['q'] = [T(p) for p in G['floor']['q']]
