@@ -40,7 +40,9 @@ placed centred: left edge 17 mm left of the A4 mark, front edge 20 mm in front o
 converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 shadow outlines, then light green
 edges (pink in the first version), on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey fineliner (or ballpoint). The plot layers come from a hand-cleaned preview
 (`disassociate/cleanup.svg`, edited in Inkscape) via `disassociate/from_cleanup.py`, which also drops
-lines drawn twice and closes corner gaps up to 0.5 mm.
+lines drawn twice and closes corner gaps up to 0.5 mm. **On white A3** (placed like Quarry): `disassociate/a3/` is the line version 5 % larger, and
+`disassociate/hatch/` the same scene in folded hatching (`hatch_scene.py`: lit sides green, shadows grey). Both:
+grey, green, then the signature with a thin grey pen.
 
 **Blueprint** is for white pens on blue A4: three upright cubes on a floor (`blueprint.mjs`, hatched by
 `hatch_blueprint.py`). The light is the density of the white: lit tops dense (3.0 mm), lit sides medium (4.4 mm),
