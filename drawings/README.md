@@ -41,8 +41,9 @@ converted by `wire_scene.py` (which can also hatch the shadows). Grey pen 68 sha
 edges (pink in the first version), on cream 25 × 35 cm paper placed like Breakout; signed with a thin grey fineliner (or ballpoint). The plot layers come from a hand-cleaned preview
 (`disassociate/cleanup.svg`, edited in Inkscape) via `disassociate/from_cleanup.py`, which also drops
 lines drawn twice and closes corner gaps up to 0.5 mm. **On white A3** (placed like Quarry): `disassociate/a3/` is the line version 5 % larger, and
-`disassociate/hatch/` the same scene in folded hatching (`hatch_scene.py`: lit sides green, shadows grey). Both:
-grey, green, then the signature with a thin grey pen.
+`disassociate/hatch/` the same scene in folded hatching (`hatch_scene.py`). The line version: grey, green, then
+the signature with a thin grey pen. The hatched one was planned grey and green, but plotted with a green pen first by
+mistake, and it suited the title: shadows green, lit sides orange, signature black (fine pen).
 
 **Blueprint** is for white pens on blue A4: three upright cubes on a floor (`blueprint.mjs`, hatched by
 `hatch_blueprint.py`). The light is the density of the white: lit tops dense (3.0 mm), lit sides medium (4.4 mm),

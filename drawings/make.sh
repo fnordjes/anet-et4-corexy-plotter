@@ -51,13 +51,14 @@ $PY disassociate/sign.py
 $PY build/gcode_fine.py disassociate/disassociate-3-sign.svg && sed -i 's/F2400/F1200/' disassociate/disassociate-3-sign.gcode
 $PY preview.py disassociate/preview.svg "disassociate/disassociate-1-grey.gcode=#797283=1" "disassociate/disassociate-2-green.gcode=#8ccf5a=1" "disassociate/disassociate-3-sign.gcode=#797283=.4"
 # Disassociate on white A3: the line version 5 % larger (the width is the limit), and a hatched version from the editor scene
+# (hatched, as plotted 2026-12-12: shadows green, lit sides orange, signature black)
 $PY rescale.py 1.05 108 155 107 155 297 420 -41.5 -65 disassociate/a3 disassociate/a3/preview.svg "disassociate/disassociate-1-grey.gcode=#797283=1" "disassociate/disassociate-2-green.gcode=#8ccf5a=1" "disassociate/disassociate-3-sign.gcode=#797283=.4=-1,-10"
 node aerial.mjs 0 build/disassociate-hatch.json disassociate/hatch/scene.json
 $PY hatch_scene.py build/disassociate-hatch.json build/dh disassociate/hatch/scene.json 280 107 154
-sed 's/#f04c6d/#8ccf5a/' build/dh-1-f04c6d.svg > disassociate/hatch/disassociate-hatched-2-green.svg; cp build/dh-2-797283.svg disassociate/hatch/disassociate-hatched-1-grey.svg
-cp disassociate/hatch/disassociate-hatched-[12]-*.svg build/; $PY gcode.py build/disassociate-hatched-1-grey.svg build/disassociate-hatched-2-green.svg
+sed 's/#f04c6d/#f47a20/' build/dh-1-f04c6d.svg > disassociate/hatch/disassociate-hatched-2-orange.svg; sed 's/#797283/#8ccf5a/' build/dh-2-797283.svg > disassociate/hatch/disassociate-hatched-1-green.svg
+cp disassociate/hatch/disassociate-hatched-[12]-*.svg build/; $PY gcode.py build/disassociate-hatched-1-green.svg build/disassociate-hatched-2-orange.svg
 cp disassociate/disassociate-3-sign.gcode build/disassociate-hatched-3-sign.gcode
-$PY rescale.py 1 0 0 0 0 297 420 -41.5 -65 disassociate/hatch disassociate/hatch/preview.svg "build/disassociate-hatched-1-grey.gcode=#797283=1.2" "build/disassociate-hatched-2-green.gcode=#8ccf5a=1.2" "build/disassociate-hatched-3-sign.gcode=#797283=.4=-1,-5"
+$PY rescale.py 1 0 0 0 0 297 420 -41.5 -65 disassociate/hatch disassociate/hatch/preview.svg "build/disassociate-hatched-1-green.gcode=#8ccf5a=1.2" "build/disassociate-hatched-2-orange.gcode=#f47a20=1.2" "build/disassociate-hatched-3-sign.gcode=#111=.4=-1,-5"
 # Stereo Swarm: red/cyan anaglyph from the shape editor's engine (shapes-core.mjs), white A4, cyan first
 node stereo.mjs 5 build/stereo.json
 $PY stereo.py build/stereo.json stereo/stereo
