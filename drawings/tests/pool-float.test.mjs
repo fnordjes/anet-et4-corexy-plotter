@@ -48,7 +48,25 @@ test('density', () => {
   near(darkness(L.map(v => -v), L), 1);
   assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7].map(rankOf), [2, 0, 1, 0, 2, 0, 1, 0]);
   const surv = d => [0, 1, 2, 3, 4, 5, 6, 7].filter(k => d >= THRESHOLD[rankOf(k)]);
+  assert.deepEqual(surv(0.7), [0, 1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual(surv(0.5), [0, 2, 4, 6]);
   assert.deepEqual(surv(0.25), [0, 4]);
-  assert.deepEqual(surv(0.1), []);
+  assert.deepEqual(surv(0.1), [0, 4]);
+  assert.deepEqual(surv(0.01), []);
+});
+
+test('hatch survival by light: lit tops get the widest spacing, only the highlight none', () => {
+  const L = lightVector(135, 45);
+  // a unit normal at angle t from the light direction (rotated in the plane of L and y)
+  const perp = [-L[0] * L[1], 1 - L[1] * L[1], -L[2] * L[1]], pl = Math.hypot(...perp);
+  const normalAt = (dot) => { const s = Math.sqrt(1 - dot * dot); return L.map((v, i) => dot * v + s * perp[i] / pl); };
+  const kept = (dot) => [0, 1, 2, 3].filter((k) => darkness(normalAt(dot), L) >= THRESHOLD[rankOf(k)]).length;
+  assert.equal(kept(0.95), 0, 'highlight');
+  assert.equal(kept(0.75), 1, 'lit: every 4th line (4 x spacing)');
+  assert.equal(kept(0.45), 2, 'half light: every 2nd line');
+  assert.equal(kept(0.2), 4, 'shadow: all lines');
+  assert.equal(kept(-0.5), 4);
+  // the up-facing top of a letter under the default light is lit, not in the highlight
+  const top = darkness([0, 1, 0], L);
+  assert.ok(top >= THRESHOLD[2] && top < THRESHOLD[1], `top darkness ${top}`);
 });

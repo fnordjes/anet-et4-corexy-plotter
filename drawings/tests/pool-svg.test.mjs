@@ -47,6 +47,8 @@ test('the example scene renders end to end, as the committed files', () => {
     ['example-scene-1-blue.svg', 'example-scene-2-orange.svg', 'example-scene-preview.svg']);
   for (const f of files.slice(0, -1)) assert.ok((f.text.match(/<polyline /g) || []).length > 50, f.filename);
   for (const f of files) {
-    assert.equal(f.text, fs.readFileSync(`pool/example-scene/${f.filename}`, 'utf8'), `${f.filename} is up to date`);
+    // (a checkout may turn the final newline into CRLF)
+    const committed = fs.readFileSync(`pool/example-scene/${f.filename}`, 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(f.text, committed, `${f.filename} is up to date`);
   }
 });
