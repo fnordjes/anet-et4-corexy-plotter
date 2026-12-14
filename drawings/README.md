@@ -89,6 +89,16 @@ arcs. `omniscope.py` (maths in `omniscope_geom.py`, scene in `omniscope/scene.js
 Breakout: `omniscope-1-thin` with a fineliner, `omniscope-2-bold` with a felt tip, `omniscope-3-sign` with the
 fineliner.
 
+**Pool editor** (`pool/`) is a browser editor for inflatable letters and shapes floating on water, drawn as hatched
+lines: hatching follows each body's shading, with a waterline and ripples around it. Serve the folder with
+`python -m http.server 8000` in `drawings/` and open http://localhost:8000/pool/ (three.js and opentype.js load from a CDN,
+so it needs internet). Pick a font file (for example `C:/Windows/Fonts/ariblk.ttf`), place the objects in the
+shaded view, and the line preview follows. Scenes autosave in the browser and save and load as JSON. **Export SVGs**
+downloads `<name>-<n>-<pen>.svg` for each pen that has lines, plus `<name>-preview.svg` with every pen in its colour.
+`node pool/cli.mjs <scene.json> <font.ttf> [outdir]` writes the same files byte for byte; the example is
+`pool/example-scene.json`, with its output in `pool/example-scene/`. Each pen's SVG goes through `gcode.py` (use
+`../pipeline/.venv/Scripts/python.exe`), and for an A3 sheet the G-code then goes through `rescale.py`, as for Quarry.
+
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
 editor (`shapes-core.mjs`, copied from the editor by `sync_engine.mjs`). The eyes are at most 7 mm apart on
