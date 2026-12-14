@@ -22,6 +22,56 @@ const pointsOf = (pl) => { const out = []; for (let i = 0; i < pl.length; i += 2
 const strokeLength = (pl) => { let L = 0; for (let i = 2; i < pl.length; i += 2) L += Math.hypot(pl[i] - pl[i - 2], pl[i + 1] - pl[i - 1]); return L; };
 const timed = (label, f) => { const t0 = performance.now(); const r = f(); console.log(`${label}: ${(performance.now() - t0).toFixed(0)} ms`); return r; };
 
+// Longest stretch (mm) along any stroke that stays within `dist` of one other stroke -> { len, at, a, b }.
+// Strokes that run beside each other on paper merge into one thick line.
+function crowding(strokes, dist) {
+  const CELL = 1, grid = new Map(), segs = [];
+  const key = (i, j) => i * 100000 + j;
+  strokes.forEach((pl, si) => {
+    for (let i = 2; i < pl.length; i += 2) {
+      const sg = [pl[i - 2], pl[i - 1], pl[i], pl[i + 1], si];
+      const n = segs.push(sg) - 1;
+      const i0 = Math.floor((Math.min(sg[0], sg[2]) - dist) / CELL), i1 = Math.floor((Math.max(sg[0], sg[2]) + dist) / CELL);
+      const j0 = Math.floor((Math.min(sg[1], sg[3]) - dist) / CELL), j1 = Math.floor((Math.max(sg[1], sg[3]) + dist) / CELL);
+      for (let a = i0; a <= i1; a++) for (let b = j0; b <= j1; b++) {
+        const k = key(a, b);
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push(n);
+      }
+    }
+  });
+  const segDist = (x, y, [ax, ay, bx, by]) => {
+    const ex = bx - ax, ey = by - ay, ll = ex * ex + ey * ey;
+    const t = ll > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / ll)) : 0;
+    return Math.hypot(x - ax - t * ex, y - ay - t * ey);
+  };
+  let worst = { len: 0 };
+  strokes.forEach((pl, si) => {
+    const run = new Map(); // other stroke -> current run length
+    let px = pl[0], py = pl[1];
+    for (let i = 2; i < pl.length; i += 2) {
+      const n = Math.max(1, Math.ceil(Math.hypot(pl[i] - px, pl[i + 1] - py) / 0.1));
+      for (let m = 1; m <= n; m++) {
+        const x = px + ((pl[i] - px) * m) / n, y = py + ((pl[i + 1] - py) * m) / n;
+        const step = Math.hypot(pl[i] - px, pl[i + 1] - py) / n;
+        const near = new Set();
+        for (const sn of grid.get(key(Math.floor(x / CELL), Math.floor(y / CELL))) || []) {
+          const sg = segs[sn];
+          if (sg[4] !== si && segDist(x, y, sg) < dist) near.add(sg[4]);
+        }
+        for (const o of [...run.keys()]) if (!near.has(o)) run.delete(o);
+        for (const o of near) {
+          const len = (run.get(o) || 0) + step;
+          run.set(o, len);
+          if (len > worst.len) worst = { len, at: [x.toFixed(1), y.toFixed(1)], a: si, b: o };
+        }
+      }
+      px = pl[i]; py = pl[i + 1];
+    }
+  });
+  return worst;
+}
+
 // ---- buffer ----------------------------------------------------------------------------------------
 
 function square(b, x0, y0, x1, y1, z, id) {
@@ -100,7 +150,7 @@ test('single sphere', () => {
 
 test('hatch follows the light: no lines in the highlight, dense ones in shadow', () => {
   // hatch only (no outline stroke): every drawn point is a surviving hatch sample of the sphere
-  const scene = mergeScene({ water: FLAT, objects: [shape({ outline: false, hatch: 'surface' })] });
+  const scene = mergeScene({ water: FLAT, objects: [shape({ outline: false, hatch: 'outline' })] });
   const frame = buildFrame(scene, { font });
   const item = frame.items[0], cam = scene.camera.position;
   const r = renderScene(scene, { font });
@@ -112,7 +162,7 @@ test('hatch follows the light: no lines in the highlight, dense ones in shadow',
     return false;
   };
   const bands = { highlight: [0, 0], lit: [0, 0], shadow: [0, 0] };
-  for (const line of item.body.families.surface) {
+  for (const line of item.body.families.outline) {
     for (let i = 0; i < line.pts.length; i += 3) {
       const p = item.toWorld([line.pts[i], line.pts[i + 1], line.pts[i + 2]]);
       const n = item.normalToWorld([line.nrm[i], line.nrm[i + 1], line.nrm[i + 2]]);
@@ -175,6 +225,24 @@ function hullOfA(scene) {
   for (let i = 0; i < P.length; i += 3) pts.push(frame.proj.project([P[i], P[i + 1], P[i + 2]]));
   return hull(pts.map(([x, y]) => [x, y]));
 }
+
+test('hatch lines do not converge into solid fill (apex, pole, ring hole, beside silhouettes)', () => {
+  const light = { azimuth: 135, elevation: 45 };
+  const cases = [
+    shape({ kind: 'cone', puffed: false, hatch: 'surface' }),
+    shape({ kind: 'cone', puffed: false, hatch: 'outline' }),
+    shape({ kind: 'sphere', puffed: false, hatch: 'surface' }),
+    shape({ kind: 'sphere', puffed: false, hatch: 'outline' }),
+    shape({ kind: 'ring', size: [6.5, 2, 6.5], puffed: true, hatch: 'surface', draft: 0.7, turn: 20 }),
+    shape({ kind: 'ring', size: [6.5, 2, 6.5], puffed: true, hatch: 'outline', draft: 0.7, turn: 20 }),
+  ];
+  for (const o of cases) {
+    const r = renderScene(mergeScene({ water: FLAT, light, objects: [o] }), { font });
+    assert.ok(r.pens.p1.length > 10, `${o.kind} ${o.hatch}: ${r.pens.p1.length} strokes`);
+    const w = crowding(r.pens.p1, 0.4);
+    assert.ok(w.len <= 1, `${o.kind} ${o.hatch}: strokes ${w.a} and ${w.b} run within 0.4 mm for ${w.len.toFixed(2)} mm at ${w.at}`);
+  }
+});
 
 test('overlap', () => {
   const scene = boxes('p2');

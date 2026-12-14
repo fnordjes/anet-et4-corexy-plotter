@@ -365,56 +365,112 @@ export function sampleVisible(frame, item, p) {
 
 // ---- lines --------------------------------------------------------------------------------------------
 
+// Screen-space occupancy at 0.1 mm: which line drew each cell. A sample is crowded when a different line was
+// drawn within `radius` of it; lines drawn later give way, so dense hatch never merges into a solid fill where
+// lines converge (poles, apexes, the inside of a ring) or run along an outline.
+const OCC_CELL = 0.1;
+function makeOccupancy() {
+  const cells = new Map(), discs = new Map();
+  const discOf = (radius) => {
+    const R = Math.ceil(radius / OCC_CELL);
+    if (!discs.has(R)) {
+      const d = [];
+      for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) if (a * a + b * b <= R * R) d.push([a, b]);
+      discs.set(R, d);
+    }
+    return discs.get(R);
+  };
+  const key = (i, j) => i * 100000 + j;
+  return {
+    crowded(s, line, radius) {
+      const i = Math.floor(s[0] / OCC_CELL), j = Math.floor(s[1] / OCC_CELL);
+      for (const [a, b] of discOf(radius)) {
+        const o = cells.get(key(i + a, j + b));
+        if (o !== undefined && o !== line) return true;
+      }
+      return false;
+    },
+    // marks the segment a -> b (a = null: the point b) as drawn by `line`
+    stamp(a, b, line) {
+      const q = a && Math.hypot(b[0] - a[0], b[1] - a[1]) <= JUMP_MM ? a : b;
+      const n = Math.max(1, Math.ceil(Math.hypot(b[0] - q[0], b[1] - q[1]) / OCC_CELL));
+      for (let t = 0; t <= n; t++) {
+        cells.set(key(Math.floor((q[0] + ((b[0] - q[0]) * t) / n) / OCC_CELL),
+          Math.floor((q[1] + ((b[1] - q[1]) * t) / n) / OCC_CELL)), line);
+      }
+    },
+  };
+}
+
 function objectLines(frame, item, sk) {
   const { water, L, scene } = frame, cam = scene.camera.position, { body, obj } = item;
   const above = (p, eps = 1e-6) => p[1] >= water.height(p[0], p[2]) - eps;
+  const occ = makeOccupancy(), hatchRadius = 0.75 * scene.hatch.spacing;
+  // creases and silhouettes count as one line; the waterline gives way to them where it runs along them (it
+  // meets a round silhouette at a tangent), close enough to still look joined where it crosses one
+  const OUTLINE = -1, WATERLINE = -2, WATERLINE_RADIUS = 0.2;
+  let prev = null;
+  const draw = (s, line = OUTLINE) => { // an outline sample
+    if (s && line === WATERLINE && occ.crowded(s, line, WATERLINE_RADIUS)) s = null;
+    if (s) occ.stamp(prev, s, line);
+    prev = s;
+    sk.add(s);
+  };
+  const end = () => { prev = null; sk.end(); };
 
+  if (obj.outline) {
+    // creases; their visible points shield coinciding silhouette edges from being drawn twice
+    const CELL = 0.25, drawn = new Set(), cellKey = (x, y) => Math.floor(x / CELL) * 1e5 + Math.floor(y / CELL);
+    for (const line of body.creases) {
+      for (let i = 0; i < line.pts.length; i += 3) {
+        const p = item.toWorld([line.pts[i], line.pts[i + 1], line.pts[i + 2]]);
+        const s = above(p) ? visibleAt(frame, item, p) : null;
+        if (s) drawn.add(cellKey(s[0], s[1]));
+        draw(s);
+      }
+      end();
+    }
+    const nearCrease = (s) => {
+      const i = Math.floor(s[0] / CELL), j = Math.floor(s[1] / CELL);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (drawn.has((i + a) * 1e5 + j + b)) return true;
+      return false;
+    };
+    for (const pl of silhouettes(item.world.positions, body.indices, cam)) {
+      for (const p of resamplePolyline(pl, item.sample)) {
+        const s = above(p) ? visibleAt(frame, item, p) : null;
+        draw(s && !nearCrease(s) ? s : null);
+      }
+      end();
+    }
+    // the waterline counts as visible where the surface just above it is (the water mesh is coarser than the
+    // height field the line lies on)
+    for (const wl of waterline(item.world.positions, body.indices, water, item.sample)) {
+      for (let i = 0; i < wl.length; i += 3) {
+        const p = [wl[i], wl[i + 1], wl[i + 2]], s = frame.proj.project(p);
+        const lift = s ? 0.05 + 3 / (frame.proj.mmPerWorld(s[2]) * PX_PER_MM) : 0;
+        draw(s && visibleAt(frame, item, [p[0], p[1] + lift, p[2]]) ? s : null, WATERLINE);
+      }
+      end();
+    }
+  }
+
+  // hatch, the widest-spaced lines (rank 2) first: they stay where lines converge
   const family = body.families[obj.hatch === 'surface' ? 'surface' : 'outline'] || [];
-  for (const line of family) {
-    const thr = THRESHOLD[rankOf(line.k)];
+  const order = family.map((line, i) => i).sort((a, b) => rankOf(family[b].k) - rankOf(family[a].k) || a - b);
+  for (const li of order) {
+    const line = family[li], thr = THRESHOLD[rankOf(line.k)];
     for (let i = 0; i < line.pts.length; i += 3) {
       const p = item.toWorld([line.pts[i], line.pts[i + 1], line.pts[i + 2]]);
       const n = item.normalToWorld([line.nrm[i], line.nrm[i + 1], line.nrm[i + 2]]);
       const v = [cam[0] - p[0], cam[1] - p[1], cam[2] - p[2]];
       const facing = n[0] * v[0] + n[1] * v[1] + n[2] * v[2] >= -0.05 * Math.hypot(v[0], v[1], v[2]);
-      sk.add(above(p) && facing && darkness(n, L) >= thr ? visibleAt(frame, item, p) : null);
-    }
-    sk.end();
-  }
-  if (!obj.outline) return;
-
-  // creases; their visible points shield coinciding silhouette edges from being drawn twice
-  const CELL = 0.25, drawn = new Set(), cellKey = (x, y) => Math.floor(x / CELL) * 1e5 + Math.floor(y / CELL);
-  for (const line of body.creases) {
-    for (let i = 0; i < line.pts.length; i += 3) {
-      const p = item.toWorld([line.pts[i], line.pts[i + 1], line.pts[i + 2]]);
-      const s = above(p) ? visibleAt(frame, item, p) : null;
-      if (s) drawn.add(cellKey(s[0], s[1]));
+      let s = above(p) && facing && darkness(n, L) >= thr ? visibleAt(frame, item, p) : null;
+      if (s && occ.crowded(s, li, hatchRadius)) s = null;
+      if (s) occ.stamp(prev, s, li);
+      prev = s;
       sk.add(s);
     }
-    sk.end();
-  }
-  const nearCrease = (s) => {
-    const i = Math.floor(s[0] / CELL), j = Math.floor(s[1] / CELL);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (drawn.has((i + a) * 1e5 + j + b)) return true;
-    return false;
-  };
-  for (const pl of silhouettes(item.world.positions, body.indices, cam)) {
-    for (const p of resamplePolyline(pl, item.sample)) {
-      const s = above(p) ? visibleAt(frame, item, p) : null;
-      sk.add(s && !nearCrease(s) ? s : null);
-    }
-    sk.end();
-  }
-  // the waterline counts as visible where the surface just above it is (the water mesh is coarser than the
-  // height field the line lies on)
-  for (const wl of waterline(item.world.positions, body.indices, water, item.sample)) {
-    for (let i = 0; i < wl.length; i += 3) {
-      const p = [wl[i], wl[i + 1], wl[i + 2]], s = frame.proj.project(p);
-      const lift = s ? 0.05 + 3 / (frame.proj.mmPerWorld(s[2]) * PX_PER_MM) : 0;
-      sk.add(s && visibleAt(frame, item, [p[0], p[1] + lift, p[2]]) ? s : null);
-    }
-    sk.end();
+    end();
   }
 }
 
