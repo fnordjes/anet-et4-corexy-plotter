@@ -1,0 +1,188 @@
+{
+ "version": 1,
+ "sheet": {
+  "size": "A4",
+  "orientation": "portrait",
+  "margin": 15
+ },
+ "camera": {
+  "fov": 35,
+  "position": [
+   0,
+   34,
+   66
+  ],
+  "target": [
+   0,
+   0,
+   0
+  ]
+ },
+ "light": {
+  "azimuth": 135,
+  "elevation": 45
+ },
+ "water": {
+  "seed": 3,
+  "waves": 3,
+  "amp": 0.4,
+  "length": 14,
+  "dir": 20,
+  "follow": 1,
+  "ripples": true,
+  "rippleStep": 1.5,
+  "rings": 0,
+  "ringStep": 1.2,
+  "pen": "p1"
+ },
+ "pens": [
+  {
+   "id": "p1",
+   "name": "blue",
+   "color": "#1f4fa0"
+  },
+  {
+   "id": "p2",
+   "name": "orange",
+   "color": "#f47a20"
+  }
+ ],
+ "objects": [
+  {
+   "id": "g1",
+   "type": "glyph",
+   "char": "P",
+   "size": 6.5,
+   "x": -7.7,
+   "z": -3,
+   "turn": 0,
+   "tilt": [
+    0,
+    0
+   ],
+   "float": 0.8,
+   "puff": {
+    "height": 1.1,
+    "radius": 0.8
+   },
+   "hatch": "outline",
+   "angle": 45,
+   "outline": true,
+   "pen": "p1"
+  },
+  {
+   "id": "g2",
+   "type": "glyph",
+   "char": "O",
+   "size": 6.5,
+   "x": -2.4,
+   "z": -3,
+   "turn": 0,
+   "tilt": [
+    0,
+    0
+   ],
+   "float": 0.8,
+   "puff": {
+    "height": 1.1,
+    "radius": 0.8
+   },
+   "hatch": "outline",
+   "angle": 45,
+   "outline": true,
+   "pen": "p1"
+  },
+  {
+   "id": "g3",
+   "type": "glyph",
+   "char": "O",
+   "size": 6.5,
+   "x": 2.9,
+   "z": -3,
+   "turn": 0,
+   "tilt": [
+    0,
+    0
+   ],
+   "float": 0.8,
+   "puff": {
+    "height": 1.1,
+    "radius": 0.8
+   },
+   "hatch": "outline",
+   "angle": 45,
+   "outline": true,
+   "pen": "p1"
+  },
+  {
+   "id": "g4",
+   "type": "glyph",
+   "char": "L",
+   "size": 6.5,
+   "x": 7.6,
+   "z": -3,
+   "turn": 0,
+   "tilt": [
+    0,
+    0
+   ],
+   "float": 0.8,
+   "puff": {
+    "height": 1.1,
+    "radius": 0.8
+   },
+   "hatch": "outline",
+   "angle": 45,
+   "outline": true,
+   "pen": "p1"
+  },
+  {
+   "id": "ring",
+   "type": "shape",
+   "kind": "ring",
+   "size": [
+    6.5,
+    2,
+    6.5
+   ],
+   "puffed": true,
+   "puff": 0.35,
+   "x": -6,
+   "z": 5,
+   "turn": 20,
+   "tilt": [
+    0,
+    0
+   ],
+   "float": 0.8,
+   "hatch": "surface",
+   "angle": 45,
+   "outline": true,
+   "pen": "p2"
+  },
+  {
+   "id": "box",
+   "type": "shape",
+   "kind": "box",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "puffed": false,
+   "puff": 0.35,
+   "x": 6,
+   "z": 5,
+   "turn": 20,
+   "tilt": [
+    0,
+    0
+   ],
+   "float": 1.5,
+   "hatch": "surface",
+   "angle": 45,
+   "outline": true,
+   "pen": "p2"
+  }
+ ]
+}
