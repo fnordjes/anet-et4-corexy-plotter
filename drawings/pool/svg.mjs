@@ -1,4 +1,5 @@
 // Polylines -> SVG text, in the format of the other drawings. Plain ES module: runs in Node and the browser.
+import { safeName } from './scene.mjs';
 
 const num = (v) => v.toFixed(2);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -22,10 +23,10 @@ export function exportFiles(result, scene, name) {
   const files = [];
   scene.pens.forEach((pen, i) => {
     const lines = result.pens[pen.id] || [];
-    if (lines.length) files.push({ filename: `${name}-${i + 1}-${pen.name}.svg`, text: penSVG(lines, pen, result.sheet) });
+    if (lines.length) files.push({ filename: `${safeName(name)}-${i + 1}-${safeName(pen.name) || `pen${i + 1}`}.svg`, text: penSVG(lines, pen, result.sheet) });
   });
   const groups = scene.pens.map((pen) => group(result.pens[pen.id] || [], pen.color)).join('');
   const meta = `<metadata>${esc(JSON.stringify(scene))}</metadata>`;
-  files.push({ filename: `${name}-preview.svg`, text: `${header(result.sheet)}${meta}${groups}</svg>\n` });
+  files.push({ filename: `${safeName(name)}-preview.svg`, text: `${header(result.sheet)}${meta}${groups}</svg>\n` });
   return files;
 }

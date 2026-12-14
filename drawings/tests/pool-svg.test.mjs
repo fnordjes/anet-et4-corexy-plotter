@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { penSVG, exportFiles } from '../pool/svg.mjs';
-import { mergeScene } from '../pool/scene.mjs';
+import fs from 'node:fs';
+import opentype from 'opentype.js';
+import { mergeScene, sanitizeScene } from '../pool/scene.mjs';
+import { renderScene } from '../pool/render.mjs';
 
 const pl = (...v) => Float64Array.from(v);
 
@@ -20,6 +23,9 @@ test('files per pen', () => {
   const result = { sheet: { w: 210, h: 297 }, pens: { p1: [], p2: [pl(1, 1, 5, 5)] } };
   const files = exportFiles(result, scene, 'x');
   assert.deepEqual(files.map((f) => f.filename), ['x-2-red.svg', 'x-preview.svg']);
+  const odd = mergeScene({ pens: [{ id: 'p1', name: '../a/b', color: '#222222' }] });
+  const r2 = { sheet: { w: 210, h: 297 }, pens: { p1: [pl(1, 1, 5, 5)] } };
+  assert.deepEqual(exportFiles(r2, odd, 'x/y').map((f) => f.filename), ['xy-1-ab.svg', 'xy-preview.svg']);
 });
 
 test('preview round-trips the scene', () => {
@@ -30,4 +36,17 @@ test('preview round-trips the scene', () => {
   const m = preview.match(/<metadata>([\s\S]*?)<\/metadata>/);
   const json = m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   assert.deepEqual(JSON.parse(json), scene);
+});
+
+test('the example scene renders end to end, as the committed files', () => {
+  const buf = fs.readFileSync('C:/Windows/Fonts/ariblk.ttf');
+  const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+  const scene = sanitizeScene(mergeScene(JSON.parse(fs.readFileSync('pool/example-scene.json', 'utf8'))));
+  const files = exportFiles(renderScene(scene, { font }), scene, 'example-scene');
+  assert.deepEqual(files.map((f) => f.filename),
+    ['example-scene-1-blue.svg', 'example-scene-2-orange.svg', 'example-scene-preview.svg']);
+  for (const f of files.slice(0, -1)) assert.ok((f.text.match(/<polyline /g) || []).length > 50, f.filename);
+  for (const f of files) {
+    assert.equal(f.text, fs.readFileSync(`pool/example-scene/${f.filename}`, 'utf8'), `${f.filename} is up to date`);
+  }
 });

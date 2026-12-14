@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import opentype from 'opentype.js';
-import { mergeScene } from './scene.mjs';
+import { mergeScene, sanitizeScene } from './scene.mjs';
 import { renderScene } from './render.mjs';
 import { exportFiles } from './svg.mjs';
 
@@ -13,7 +13,8 @@ if (!scenePath || !fontPath) {
 }
 const name = path.basename(scenePath, path.extname(scenePath));
 const outDir = outArg || path.join(path.dirname(scenePath), name);
-const scene = mergeScene(JSON.parse(fs.readFileSync(scenePath, 'utf8')));
+// the same limits as the editor applies to loaded scenes
+const scene = sanitizeScene(mergeScene(JSON.parse(fs.readFileSync(scenePath, 'utf8'))));
 const buf = fs.readFileSync(fontPath);
 const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 

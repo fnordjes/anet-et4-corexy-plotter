@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SCENE, mergeScene, sheetSize, penOf } from '../pool/scene.mjs';
+import { DEFAULT_SCENE, mergeScene, sanitizeScene, LIMITS, sheetSize, penOf } from '../pool/scene.mjs';
 import { makeWater } from '../pool/water.mjs';
 
 test('mergeScene keeps defaults', () => {
@@ -53,4 +53,55 @@ test('water normal matches the slope', () => {
     assert.ok(n[1] > 0);
   }
   assert.deepEqual(makeWater({ ...DEFAULT_SCENE.water, amp: 0 }).normal(1, 2), [0, 1, 0]);
+});
+
+test('mergeScene takes anything', () => {
+  for (const v of [null, undefined, 3, 'x', [1, 2]]) assert.deepEqual(mergeScene(v), mergeScene({}));
+});
+
+test('sanitizeScene clamps to the input limits', () => {
+  const raw = mergeScene({
+    water: { rippleStep: 0, ringStep: -1, waves: 2.6, seed: 'x', amp: 99 },
+    hatch: { spacing: 0, gap: NaN, minStroke: 50 },
+    camera: { fov: 500, position: [0, 'a', 3] },
+    sheet: { size: 'B5', orientation: 'sideways', margin: -3 },
+    pens: [{ id: 'p1', name: 'a/b', color: 'red' }, { id: 'p2', name: '../..', color: '#00ff00' }],
+    objects: [
+      { id: 'g', type: 'glyph', char: 'A', size: 0, puff: { height: 0, radius: 99 }, x: 1, z: 'z', pen: 'nope' },
+      { id: 's', type: 'shape', kind: 'box', size: [0, 300, 2], puff: 7, tilt: [90, -90], turn: 999, angle: -999, pen: 'p2' },
+      { id: 'r', type: 'shape', kind: 'ring', size: [4, 9, 6] },
+      { type: 'shape', kind: 'teapot', size: [1, 1, 1] },
+      null,
+    ],
+  });
+  const s = sanitizeScene(raw);
+  assert.equal(raw.water.rippleStep, 0, 'the input is not changed');
+  assert.equal(s.water.rippleStep, LIMITS['water.rippleStep'][0]);
+  assert.equal(s.water.rippleStep, 0.2);
+  assert.equal(s.water.ringStep, 0.2);
+  assert.equal(s.water.waves, 3);
+  assert.equal(s.water.seed, DEFAULT_SCENE.water.seed);
+  assert.equal(s.water.amp, 2);
+  assert.equal(s.hatch.spacing, 0.3);
+  assert.equal(s.hatch.gap, DEFAULT_SCENE.hatch.gap);
+  assert.equal(s.hatch.minStroke, 10);
+  assert.equal(s.camera.fov, 80);
+  assert.deepEqual(s.camera.position, [0, DEFAULT_SCENE.camera.position[1], 3]);
+  assert.deepEqual([s.sheet.size, s.sheet.orientation, s.sheet.margin], ['A4', 'portrait', 0]);
+  assert.deepEqual(s.pens.map((p) => [p.name, p.color]), [['ab', '#222222'], ['pen2', '#00ff00']]);
+  assert.equal(s.objects.length, 3);
+  const [g, b, r] = s.objects;
+  assert.equal(g.size, 0.2);
+  assert.deepEqual(g.puff, { height: 0.05, radius: 50 });
+  assert.equal(g.z, 0);
+  assert.equal(g.pen, 'p1');
+  assert.deepEqual(b.size, [0.2, 200, 2]);
+  assert.equal(b.puff, 1);
+  assert.deepEqual(b.tilt, [45, -45]);
+  assert.equal(b.turn, 360);
+  assert.equal(b.angle, -180);
+  assert.equal(b.pen, 'p2');
+  assert.equal(r.size[1], 3.6, 'ring tube kept below the smaller of x and z');
+  assert.deepEqual(sanitizeScene(s), s, 'idempotent');
+  assert.deepEqual(sanitizeScene(mergeScene({})), mergeScene({}), 'the defaults are within the limits');
 });

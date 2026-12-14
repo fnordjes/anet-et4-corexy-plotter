@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import opentype from 'opentype.js';
-import { DEFAULT_SCENE as DEFAULTS, mergeScene, sheetSize, penOf } from './scene.mjs';
+import { mergeScene, sanitizeScene, OBJECT_LIMITS, safeName, ringTubeLimit, sheetSize, penOf } from './scene.mjs';
 import { textGlyphs } from './glyphs.mjs';
 import { inflateGlyph } from './inflate.mjs';
 import { makeShape, KINDS } from './shapes.mjs';
@@ -16,11 +16,9 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const DEG = Math.PI / 180;
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// pen and scene names end up in file names
-const safeName = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, '');
 const STORE = 'pool-editor-v1';
 const RENDER_DELAY = 400; // ms after the last edit before the line preview is recomputed
-const MIN_SIZE = 0.2;
+const LIM = OBJECT_LIMITS, lim = (k) => ({ min: LIM[k][0], max: LIM[k][1] });
 
 // ---- state -----------------------------------------------------------------------------------------
 
@@ -431,20 +429,20 @@ function renderProps() {
   if (!o) { el.innerHTML = '<p class="hint">Select an object in the list or in the view.</p>'; return; }
   let h = row('Pen', `<select data-op="pen">${penOptions()}</select>`);
   if (o.type === 'glyph') {
-    h += row('Size', numIn('size', { min: MIN_SIZE, max: 200 }));
-    h += row('Puff h / r', `<div class="duo">${numIn('puff.height', { min: 0.05, max: 50, step: 0.05 })}${numIn('puff.radius', { min: 0.05, max: 50, step: 0.05 })}</div>`);
+    h += row('Size', numIn('size', lim('size')));
+    h += row('Puff h / r', `<div class="duo">${numIn('puff.height', { ...lim('puffHeight'), step: 0.05 })}${numIn('puff.radius', { ...lim('puffRadius'), step: 0.05 })}</div>`);
   } else {
-    h += row('Size x y z', `<div class="trio">${[0, 1, 2].map((i) => numIn(`size.${i}`, { min: MIN_SIZE, max: 200 })).join('')}</div>`);
+    h += row('Size x y z', `<div class="trio">${[0, 1, 2].map((i) => numIn(`size.${i}`, lim('size'))).join('')}</div>`);
     h += row('Form', `<div class="seg" data-oseg="puffed"><button data-v="true">Puffed</button><button data-v="false">Plain</button></div>`);
     h += `<div class="row${o.puffed ? '' : ' off'}"><label>Puff</label><input type="range" data-op="puff" min="0" max="1" step="0.05"><output></output></div>`;
   }
   h += row('Hatch', `<div class="seg" data-oseg="hatch"><button data-v="outline">Outline</button><button data-v="surface">Surface</button></div>`);
-  h += row('Hatch angle °', numIn('angle', { step: 5, min: -180, max: 180 }));
+  h += row('Hatch angle °', numIn('angle', { step: 5, ...lim('angle') }));
   h += `<label class="chk"><input type="checkbox" data-op="outline"> Outline stroke</label>`;
   h += row('Position x z', `<div class="duo">${numIn('x')}${numIn('z')}</div>`);
-  h += row('Float', numIn('float', { min: -50, max: 50 }));
-  h += row('Turn °', numIn('turn', { step: 5, min: -360, max: 360 }));
-  h += row('Tilt x z °', `<div class="duo">${numIn('tilt.0', { step: 1, min: -45, max: 45 })}${numIn('tilt.1', { step: 1, min: -45, max: 45 })}</div>`);
+  h += row('Float', numIn('float', lim('float')));
+  h += row('Turn °', numIn('turn', { step: 5, ...lim('turn') }));
+  h += row('Tilt x z °', `<div class="duo">${numIn('tilt.0', { step: 1, ...lim('tilt') })}${numIn('tilt.1', { step: 1, ...lim('tilt') })}</div>`);
   if (o.type === 'shape' && o.kind === 'ring') h += '<p class="hint">Ring: y is the tube thickness, kept below the smaller of x and z.</p>';
   if (o.type === 'glyph' && !activeFont()) h += '<p class="hint warn">Choose the font to see this letter.</p>';
   el.innerHTML = h;
@@ -483,8 +481,8 @@ function editObj(path, v) {
   if (!o) return;
   setPath(o, path, v);
   if (o.type === 'shape' && o.kind === 'ring') {
-    const lim = r3(0.9 * Math.min(o.size[0], o.size[2])); // thicker rings are degenerate
-    if (o.size[1] > lim) o.size[1] = lim;
+    const tube = ringTubeLimit(o.size); // thicker rings are degenerate
+    if (o.size[1] > tube) o.size[1] = tube;
   }
   syncObjects();
   if (path === 'pen' || path === 'puffed') renderList();
@@ -606,7 +604,7 @@ const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeou
 // the scene exactly as it is saved and as the CLI reads it back
 function snapshot() {
   const text = JSON.stringify(S);
-  return { key: `${fontFile}|${text}`, scene: mergeScene(JSON.parse(text)) };
+  return { key: `${fontFile}|${text}`, scene: sanitizeScene(mergeScene(JSON.parse(text))) };
 }
 function scheduleRender(ms = RENDER_DELAY) { clearTimeout(timer); timer = setTimeout(kick, ms); }
 function kick() {
@@ -715,57 +713,9 @@ $('#export').onclick = async () => {
 
 // ---- start -------------------------------------------------------------------------------------------------
 
-// Loaded and autosaved scenes get the same limits as the inputs (a zero step would hang the render).
-const OBJ_DEFAULTS = { x: 0, z: 0, turn: 0, float: 0.8, angle: 45 };
-const finite = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-const clamp = (v, lo, hi, d) => Math.min(hi, Math.max(lo, finite(v, d)));
-function sanitizeScene() {
-  for (const el of $$('[data-bind]')) {
-    if (el.type !== 'number' && el.type !== 'range') continue;
-    const p = el.dataset.bind, d = getPath(DEFAULTS, p);
-    let v = clamp(getPath(S, p), el.min === '' ? -Infinity : +el.min, el.max === '' ? Infinity : +el.max, d);
-    if ('int' in el.dataset) v = Math.round(v);
-    setPath(S, p, v);
-  }
-  S.water.ripples = !!S.water.ripples;
-  if (!['A4', 'A3'].includes(S.sheet.size)) S.sheet.size = 'A4';
-  if (S.sheet.orientation !== 'landscape') S.sheet.orientation = 'portrait';
-  S.hatch.minStroke = clamp(S.hatch.minStroke, 0, 10, DEFAULTS.hatch.minStroke);
-  S.camera.fov = clamp(S.camera.fov, +$('#fov').min, +$('#fov').max, DEFAULTS.camera.fov);
-  for (const k of ['position', 'target']) {
-    const v = S.camera[k];
-    S.camera[k] = [0, 1, 2].map((i) => finite(Array.isArray(v) ? v[i] : NaN, DEFAULTS.camera[k][i]));
-  }
-  if (!Array.isArray(S.pens) || !S.pens.length) S.pens = JSON.parse(JSON.stringify(DEFAULTS.pens));
-  S.pens.forEach((pen, i) => {
-    pen.id = String(pen.id || `p${i + 1}`);
-    pen.name = safeName(pen.name || '') || `pen${i + 1}`;
-    if (!/^#[0-9a-f]{6}$/i.test(pen.color)) pen.color = '#222222';
-  });
-  if (!Array.isArray(S.objects)) S.objects = [];
-  S.objects = S.objects.filter((o) => o && (o.type === 'glyph' ? typeof o.char === 'string' : o.type === 'shape' && KINDS.includes(o.kind)));
-  S.objects.forEach((o, i) => {
-    o.id = String(o.id || `o${i + 1}`);
-    for (const [k, d] of Object.entries(OBJ_DEFAULTS)) o[k] = finite(o[k], d);
-    o.tilt = [0, 1].map((i) => clamp(Array.isArray(o.tilt) ? o.tilt[i] : 0, -45, 45, 0));
-    if (o.hatch !== 'surface') o.hatch = 'outline';
-    o.outline = o.outline !== false;
-    if (!S.pens.some((p) => p.id === o.pen)) o.pen = S.pens[0].id;
-    if (o.type === 'glyph') {
-      o.size = clamp(o.size, MIN_SIZE, 200, 6.5);
-      const pf = o.puff && typeof o.puff === 'object' ? o.puff : {};
-      o.puff = { height: clamp(pf.height, 0.05, 50, 1.1), radius: clamp(pf.radius, 0.05, 50, 0.8) };
-    } else {
-      o.size = [0, 1, 2].map((i) => clamp(Array.isArray(o.size) ? o.size[i] : NaN, MIN_SIZE, 200, 4));
-      if (o.kind === 'ring') o.size[1] = Math.min(o.size[1], r3(0.9 * Math.min(o.size[0], o.size[2])));
-      o.puffed = !!o.puffed;
-      o.puff = clamp(o.puff, 0, 1, 0.35);
-    }
-  });
-}
-
+// loaded and autosaved scenes get the same limits as the inputs (a zero step would hang the render)
 function loadAll() {
-  sanitizeScene();
+  S = sanitizeScene(S);
   syncUI();
   renderPens();
   applyCamera();
