@@ -251,6 +251,18 @@ test('rim of an inflated letter stays visible (lifted hatch samples)', () => {
   assert.ok(ok / rim > 0.9, `${ok}/${rim} visible`);
 });
 
+test('big objects close to the camera keep the finest hatch spacing on paper', () => {
+  for (const size of [20, 30]) {
+    const scene = mergeScene({ water: FLAT, objects: [shape({ puffed: false, size: [size, size, size], float: 0 })] });
+    const frame = buildFrame(scene, { font });
+    const item = frame.items[0];
+    const depth = frame.proj.project([0, 0, 0])[2];
+    const mm = item.step * frame.proj.mmPerWorld(depth);
+    assert.ok(mm <= scene.hatch.spacing + 1e-9, `size ${size}: ${mm.toFixed(3)} mm`);
+    assert.ok(mm > scene.hatch.spacing * 0.95, `size ${size}: only rounded down a little (${mm.toFixed(3)})`);
+  }
+});
+
 test('empty families, flat shapes and degenerate objects do not break the renderer', () => {
   const scene = mergeScene({
     water: { ripples: true, rings: 2 },

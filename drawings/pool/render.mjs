@@ -254,8 +254,10 @@ function buildItem(obj, id, frame, font, glyphCache) {
   if (!(ext > 0)) return null;
   const mpw = proj.mmPerWorld(c[2]);
   const want = (mm) => (mm > 0 && Number.isFinite(mm / mpw) ? quantize(mm / mpw) : 0);
-  const step = Math.max(want(scene.hatch.spacing), ext / 200);
-  const sample = Math.max(want(SAMPLE_MM), ext / 4000);
+  // floors only guard against zero / non-finite values and absurd close-ups (an object over ~600 mm wide on
+  // paper); below that the finest spacing on paper is exactly hatch.spacing (quantize only rounds down)
+  const step = Math.max(want(scene.hatch.spacing), ext / 1000);
+  const sample = Math.max(want(SAMPLE_MM), ext / 10000);
   const body = buildBody(obj, step, sample, font, glyphCache);
   if (!body || !body.positions.length || !body.indices.length) return null;
 
