@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import opentype from 'opentype.js';
-import { mergeScene, sheetSize, penOf } from './scene.mjs';
+import { DEFAULT_SCENE as DEFAULTS, mergeScene, sheetSize, penOf } from './scene.mjs';
 import { textGlyphs } from './glyphs.mjs';
 import { inflateGlyph } from './inflate.mjs';
 import { makeShape, KINDS } from './shapes.mjs';
@@ -450,11 +450,13 @@ function renderProps() {
   el.innerHTML = h;
   updatePropFields();
 }
-function updatePropFields() {
+// skipFocused: leave the field being typed in alone (while dragging); after a change every field shows the
+// stored value, clamped or restored
+function updatePropFields(skipFocused = true) {
   const o = selObj();
   if (!o) return;
   for (const el of $$('#props [data-op]')) {
-    if (el === document.activeElement) continue;
+    if (skipFocused && el === document.activeElement) continue;
     const v = getPath(o, el.dataset.op);
     if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
     const out = el.parentElement.querySelector('output');
@@ -486,14 +488,14 @@ function editObj(path, v) {
   }
   syncObjects();
   if (path === 'pen' || path === 'puffed') renderList();
-  if (path === 'puffed') renderProps(); else updatePropFields();
+  if (path === 'puffed') renderProps(); else updatePropFields(false);
   changed();
 }
 $('#props').addEventListener('change', (e) => {
   const el = e.target.closest('[data-op]');
   if (!el || el.type === 'range') return;
   const v = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : numberOf(el);
-  if (v === null) { updatePropFields(); return; }
+  if (v === null) { updatePropFields(false); return; }
   editObj(el.dataset.op, v);
 });
 $('#props').addEventListener('input', (e) => {
@@ -713,7 +715,57 @@ $('#export').onclick = async () => {
 
 // ---- start -------------------------------------------------------------------------------------------------
 
+// Loaded and autosaved scenes get the same limits as the inputs (a zero step would hang the render).
+const OBJ_DEFAULTS = { x: 0, z: 0, turn: 0, float: 0.8, angle: 45 };
+const finite = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+const clamp = (v, lo, hi, d) => Math.min(hi, Math.max(lo, finite(v, d)));
+function sanitizeScene() {
+  for (const el of $$('[data-bind]')) {
+    if (el.type !== 'number' && el.type !== 'range') continue;
+    const p = el.dataset.bind, d = getPath(DEFAULTS, p);
+    let v = clamp(getPath(S, p), el.min === '' ? -Infinity : +el.min, el.max === '' ? Infinity : +el.max, d);
+    if ('int' in el.dataset) v = Math.round(v);
+    setPath(S, p, v);
+  }
+  S.water.ripples = !!S.water.ripples;
+  if (!['A4', 'A3'].includes(S.sheet.size)) S.sheet.size = 'A4';
+  if (S.sheet.orientation !== 'landscape') S.sheet.orientation = 'portrait';
+  S.hatch.minStroke = clamp(S.hatch.minStroke, 0, 10, DEFAULTS.hatch.minStroke);
+  S.camera.fov = clamp(S.camera.fov, +$('#fov').min, +$('#fov').max, DEFAULTS.camera.fov);
+  for (const k of ['position', 'target']) {
+    const v = S.camera[k];
+    S.camera[k] = [0, 1, 2].map((i) => finite(Array.isArray(v) ? v[i] : NaN, DEFAULTS.camera[k][i]));
+  }
+  if (!Array.isArray(S.pens) || !S.pens.length) S.pens = JSON.parse(JSON.stringify(DEFAULTS.pens));
+  S.pens.forEach((pen, i) => {
+    pen.id = String(pen.id || `p${i + 1}`);
+    pen.name = safeName(pen.name || '') || `pen${i + 1}`;
+    if (!/^#[0-9a-f]{6}$/i.test(pen.color)) pen.color = '#222222';
+  });
+  if (!Array.isArray(S.objects)) S.objects = [];
+  S.objects = S.objects.filter((o) => o && (o.type === 'glyph' ? typeof o.char === 'string' : o.type === 'shape' && KINDS.includes(o.kind)));
+  S.objects.forEach((o, i) => {
+    o.id = String(o.id || `o${i + 1}`);
+    for (const [k, d] of Object.entries(OBJ_DEFAULTS)) o[k] = finite(o[k], d);
+    o.tilt = [0, 1].map((i) => clamp(Array.isArray(o.tilt) ? o.tilt[i] : 0, -45, 45, 0));
+    if (o.hatch !== 'surface') o.hatch = 'outline';
+    o.outline = o.outline !== false;
+    if (!S.pens.some((p) => p.id === o.pen)) o.pen = S.pens[0].id;
+    if (o.type === 'glyph') {
+      o.size = clamp(o.size, MIN_SIZE, 200, 6.5);
+      const pf = o.puff && typeof o.puff === 'object' ? o.puff : {};
+      o.puff = { height: clamp(pf.height, 0.05, 50, 1.1), radius: clamp(pf.radius, 0.05, 50, 0.8) };
+    } else {
+      o.size = [0, 1, 2].map((i) => clamp(Array.isArray(o.size) ? o.size[i] : NaN, MIN_SIZE, 200, 4));
+      if (o.kind === 'ring') o.size[1] = Math.min(o.size[1], r3(0.9 * Math.min(o.size[0], o.size[2])));
+      o.puffed = !!o.puffed;
+      o.puff = clamp(o.puff, 0, 1, 0.35);
+    }
+  });
+}
+
 function loadAll() {
+  sanitizeScene();
   syncUI();
   renderPens();
   applyCamera();
