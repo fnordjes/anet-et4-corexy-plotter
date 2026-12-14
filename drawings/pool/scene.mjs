@@ -52,9 +52,16 @@ export const LIMITS = {
 };
 export const OBJECT_LIMITS = {
   size: [0.2, 200], puffHeight: [0.05, 50], puffRadius: [0.05, 50], shapePuff: [0, 1],
-  angle: [-180, 180], turn: [-360, 360], tilt: [-45, 45], float: [-50, 50],
+  angle: [-180, 180], turn: [-360, 360], tilt: [-45, 45], draft: [-50, 50],
 };
-const OBJECT_DEFAULTS = { x: 0, z: 0, turn: 0, float: 0.8, angle: 45 };
+const OBJECT_DEFAULTS = { x: 0, z: 0, turn: 0, angle: 45 };
+
+// Draft of a new object: a letter sinks 0.4 of its underside depth (0.6 of the puff height), a shape 0.35 of
+// its height.
+export function defaultDraft(o) {
+  const d = o.type === 'glyph' ? 0.4 * 0.6 * ((o.puff && o.puff.height) || 0) : 0.35 * ((Array.isArray(o.size) && o.size[1]) || 0);
+  return r3(d);
+}
 
 const finite = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const clampTo = (v, [lo, hi, int], d) => {
@@ -111,6 +118,8 @@ export function sanitizeScene(scene) {
         o.puffed = !!o.puffed;
         o.puff = clampTo(o.puff, L.shapePuff, 0.35);
       }
+      o.draft = clampTo(o.draft, L.draft, defaultDraft(o)); // scenes from before `draft` get the default
+      delete o.float;
       return o;
     });
   return S;

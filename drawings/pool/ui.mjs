@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import opentype from 'opentype.js';
-import { mergeScene, sanitizeScene, OBJECT_LIMITS, safeName, ringTubeLimit, sheetSize, penOf } from './scene.mjs';
+import { mergeScene, sanitizeScene, defaultDraft, OBJECT_LIMITS, safeName, ringTubeLimit, sheetSize, penOf } from './scene.mjs';
 import { textGlyphs } from './glyphs.mjs';
 import { inflateGlyph } from './inflate.mjs';
 import { makeShape, KINDS } from './shapes.mjs';
@@ -362,9 +362,10 @@ function addLetters() {
     // glyph plane (gx, gy) lies as world (x, -z): the row reads left to right from the default camera
     last = {
       id: newId('g'), type: 'glyph', char: g.char, size,
-      x: r3(tx + g.origin[0] - cx), z: r3(tz - (g.origin[1] - cy)), turn: 0, tilt: [0, 0], float: 0.8,
+      x: r3(tx + g.origin[0] - cx), z: r3(tz - (g.origin[1] - cy)), turn: 0, tilt: [0, 0],
       puff: { height: 1.1, radius: 0.8 }, hatch: 'outline', angle: 45, outline: true, pen,
     };
+    last.draft = defaultDraft(last);
     S.objects.push(last);
   }
   syncObjects();
@@ -379,9 +380,10 @@ function addShape(kind) {
   const [tx, , tz] = S.camera.target;
   const o = {
     id: newId(kind), type: 'shape', kind, size, puffed: true, puff: 0.35,
-    x: r3(tx), z: r3(tz), turn: 0, tilt: [0, 0], float: r3(0.4 * size[1]),
+    x: r3(tx), z: r3(tz), turn: 0, tilt: [0, 0],
     hatch: 'surface', angle: 45, outline: true, pen: S.pens[0].id,
   };
+  o.draft = defaultDraft(o);
   S.objects.push(o);
   syncObjects();
   select(o.id);
@@ -440,10 +442,11 @@ function renderProps() {
   h += row('Hatch angle °', numIn('angle', { step: 5, ...lim('angle') }));
   h += `<label class="chk"><input type="checkbox" data-op="outline"> Outline stroke</label>`;
   h += row('Position x z', `<div class="duo">${numIn('x')}${numIn('z')}</div>`);
-  h += row('Float', numIn('float', lim('float')));
+  h += row('Draft', numIn('draft', lim('draft')));
   h += row('Turn °', numIn('turn', { step: 5, ...lim('turn') }));
   h += row('Tilt x z °', `<div class="duo">${numIn('tilt.0', { step: 1, ...lim('tilt') })}${numIn('tilt.1', { step: 1, ...lim('tilt') })}</div>`);
-  if (o.type === 'shape' && o.kind === 'ring') h += '<p class="hint">Ring: y is the tube thickness, kept below the smaller of x and z.</p>';
+  h += '<p class="hint">Draft: how deep the lowest point sinks below the water (negative lifts it out).</p>';
+  if (o.type === 'shape' && o.kind === 'ring') h +='<p class="hint">Ring: y is the tube thickness, kept below the smaller of x and z.</p>';
   if (o.type === 'glyph' && !activeFont()) h += '<p class="hint warn">Choose the font to see this letter.</p>';
   el.innerHTML = h;
   updatePropFields();

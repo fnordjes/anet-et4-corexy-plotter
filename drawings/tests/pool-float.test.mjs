@@ -10,17 +10,25 @@ const BB = { min: [-1, 0, -1], max: [1, 1, 1] };
 
 test('flat water', () => {
   const water = { seed: 1, waves: 3, amp: 0, length: 16, dir: 0 };
-  const m = poseObject({ x: 3, z: -2, turn: 90, tilt: [0, 0], float: 1 }, BB, makeWater(water), 1);
+  // draft: how deep the lowest point (bbox.min y) sits below the water; negative lifts it out
+  const m = poseObject({ x: 3, z: -2, turn: 90, tilt: [0, 0], draft: -1 }, BB, makeWater(water), 1);
   const o = new THREE.Vector3(0, 0, 0).applyMatrix4(m);
   const p = new THREE.Vector3(1, 0, 0).applyMatrix4(m);
   [o.x, o.y, o.z].forEach((v, i) => near(v, [3, 1, -2][i]));
   [p.x, p.y, p.z].forEach((v, i) => near(v, [3, 1, -3][i]));
+  const BOX = { min: [-2, -2, -2], max: [2, 2, 2] };
+  const m2 = poseObject({ x: 0, z: 0, turn: 0, tilt: [0, 0], draft: 1.5 }, BOX, makeWater(water), 1);
+  near(new THREE.Vector3(0, -2, 0).applyMatrix4(m2).y, -1.5);
+  near(new THREE.Vector3(0, 0, 0).applyMatrix4(m2).y, 0.5);
+  // the old field is ignored
+  const m3 = poseObject({ x: 0, z: 0, turn: 0, tilt: [0, 0], float: 9 }, BOX, makeWater(water), 1);
+  near(new THREE.Vector3(0, -2, 0).applyMatrix4(m3).y, 0);
 });
 
 test('follows the slope', () => {
   const water = { seed: 3, waves: 1, amp: 1, length: 8, dir: 20 };
   const w = makeWater(water);
-  const obj = { x: 1, z: 2, turn: 0, tilt: [0, 0], float: 0 };
+  const obj = { x: 1, z: 2, turn: 0, tilt: [0, 0], draft: 0 };
   const up = (f) => new THREE.Vector3(0, 1, 0).transformDirection(poseObject(obj, BB, w, f));
   const u0 = up(0);
   [u0.x, u0.y, u0.z].forEach((v, i) => near(v, [0, 1, 0][i]));

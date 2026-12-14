@@ -3,8 +3,10 @@ import * as THREE from 'three';
 
 const RAD = Math.PI / 180;
 
+// The object sits at its draft: its lowest point (bbox.min y, before turn, tilt and following the water) lies
+// `draft` below the water level at its centre; negative values lift it out of the water.
 export function poseObject(obj, bbox, water, follow) {
-  const { x, z, turn = 0, tilt = [0, 0], float: lift = 0 } = obj;
+  const { x, z, turn = 0, tilt = [0, 0], draft = 0 } = obj;
   const rTurn = new THREE.Matrix4().makeRotationY(turn * RAD);
 
   // Average the water normal over a 3x3 grid of the turned footprint.
@@ -23,7 +25,7 @@ export function poseObject(obj, bbox, water, follow) {
     .multiply(new THREE.Matrix4().makeRotationX(tilt[0] * RAD));
 
   return new THREE.Matrix4()
-    .makeTranslation(x, water.height(x, z) + lift, z)
+    .makeTranslation(x, water.height(x, z) - bbox.min[1] - draft, z)
     .multiply(new THREE.Matrix4().makeRotationFromQuaternion(qFollow))
     .multiply(rTilt)
     .multiply(rTurn);

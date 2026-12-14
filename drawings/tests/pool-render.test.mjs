@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import opentype from 'opentype.js';
 import { DepthIdBuffer } from '../pool/raster.mjs';
 import { makeProjector, renderScene, buildFrame, sampleVisible, waterline } from '../pool/render.mjs';
-import { mergeScene } from '../pool/scene.mjs';
+import { mergeScene, defaultDraft } from '../pool/scene.mjs';
 import { makeWater } from '../pool/water.mjs';
 
 const buf = fs.readFileSync('C:/Windows/Fonts/ariblk.ttf');
@@ -12,8 +12,8 @@ const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + bu
 
 const FLAT = { amp: 0, ripples: false };
 const shape = (o) => ({ id: 's', type: 'shape', kind: 'sphere', size: [4, 4, 4], puffed: true, puff: 0.35,
-  x: 0, z: 0, turn: 0, tilt: [0, 0], float: 0.8, hatch: 'outline', angle: 45, outline: true, pen: 'p1', ...o });
-const glyph = (o) => ({ id: 'g', type: 'glyph', char: 'O', size: 10, x: 0, z: 0, turn: 0, tilt: [0, 0], float: 1,
+  x: 0, z: 0, turn: 0, tilt: [0, 0], draft: 1.2, hatch: 'outline', angle: 45, outline: true, pen: 'p1', ...o });
+const glyph = (o) => ({ id: 'g', type: 'glyph', char: 'O', size: 10, x: 0, z: 0, turn: 0, tilt: [0, 0], draft: 0.4,
   puff: { height: 1.6, radius: 1.2 }, hatch: 'outline', angle: 45, outline: true, pen: 'p1', ...o });
 const TWO_PENS = [{ id: 'p1', name: 'black', color: '#222222' }, { id: 'p2', name: 'red', color: '#cc2222' }];
 
@@ -127,8 +127,8 @@ function hullDistance(h, [x, y]) {
 const boxes = (penB) => mergeScene({
   water: FLAT, pens: TWO_PENS,
   objects: [
-    shape({ id: 'a', kind: 'box', puffed: false, x: 0, z: 2, float: 2.5, hatch: 'surface', pen: 'p1' }),
-    shape({ id: 'b', kind: 'box', puffed: false, x: 2, z: -1, float: 2.5, hatch: 'surface', pen: penB }),
+    shape({ id: 'a', kind: 'box', puffed: false, x: 0, z: 2, draft: -0.5, hatch: 'surface', pen: 'p1' }),
+    shape({ id: 'b', kind: 'box', puffed: false, x: 2, z: -1, draft: -0.5, hatch: 'surface', pen: penB }),
   ],
 });
 function hullOfA(scene) {
@@ -171,10 +171,10 @@ test('same pen still gets the gap', () => {
 });
 
 test('submerged', () => {
-  const under = renderScene(mergeScene({ water: FLAT, objects: [shape({ float: -10 })] }), { font });
+  const under = renderScene(mergeScene({ water: FLAT, objects: [shape({ draft: 12 })] }), { font });
   assert.equal(under.pens.p1.length, 0);
 
-  const scene = mergeScene({ water: FLAT, objects: [shape({ float: 10 })] });
+  const scene = mergeScene({ water: FLAT, objects: [shape({ draft: -8 })] });
   const r = renderScene(scene, { font });
   assert.ok(r.pens.p1.length > 0);
   const frame = buildFrame(scene, { font });
@@ -188,6 +188,29 @@ test('submerged', () => {
   assert.ok(wl.length > 0);
   for (const line of wl) for (let i = 0; i < line.length; i += 3) {
     assert.ok(Math.abs(line[i + 1] - w2.height(line[i], line[i + 2])) < 0.05);
+  }
+});
+
+test('a new letter and a new shape on the default water both sit in it (waterline)', () => {
+  const scene = mergeScene({
+    objects: [
+      { id: 'g', type: 'glyph', char: 'P', size: 6.5, x: -4, z: 0, turn: 0, tilt: [0, 0], puff: { height: 1.1, radius: 0.8 },
+        hatch: 'outline', angle: 45, outline: true, pen: 'p1' },
+      { id: 's', type: 'shape', kind: 'box', size: [4, 4, 4], puffed: true, puff: 0.35, x: 5, z: 0, turn: 0, tilt: [0, 0],
+        hatch: 'surface', angle: 45, outline: true, pen: 'p1' },
+    ].map((o) => ({ ...o, draft: defaultDraft(o) })),
+  });
+  assert.ok(scene.objects[0].draft > 0 && scene.objects[1].draft > 0);
+  // a range of positions on the default (wavy) water
+  for (const dx of [0, 3.7, 9.1, 15.3]) {
+    const s = { ...scene, objects: scene.objects.map((o) => ({ ...o, x: o.x + dx, z: o.z - dx / 2 })) };
+    const frame = buildFrame(s, { font });
+    assert.equal(frame.items.length, 2);
+    for (const it of frame.items) {
+      const wl = waterline(it.world.positions, it.body.indices, frame.water);
+      const n = wl.reduce((a, l) => a + l.length / 3, 0);
+      assert.ok(n > 20, `${it.obj.id} at +${dx}: ${n} waterline points`);
+    }
   }
 });
 
@@ -253,7 +276,7 @@ test('rim of an inflated letter stays visible (lifted hatch samples)', () => {
 
 test('big objects close to the camera keep the finest hatch spacing on paper', () => {
   for (const size of [20, 30]) {
-    const scene = mergeScene({ water: FLAT, objects: [shape({ puffed: false, size: [size, size, size], float: 0 })] });
+    const scene = mergeScene({ water: FLAT, objects: [shape({ puffed: false, size: [size, size, size], draft: size / 2 })] });
     const frame = buildFrame(scene, { font });
     const item = frame.items[0];
     const depth = frame.proj.project([0, 0, 0])[2];
@@ -267,7 +290,7 @@ test('empty families, flat shapes and degenerate objects do not break the render
   const scene = mergeScene({
     water: { ripples: true, rings: 2 },
     objects: [
-      shape({ id: 'thin', kind: 'cylinder', size: [8, 0.05, 8], float: 0.5 }), // ~130k triangles
+      shape({ id: 'thin', kind: 'cylinder', size: [8, 0.05, 8], draft: 0.02 }), // ~130k triangles
       shape({ id: 'flat', kind: 'box', puffed: false, size: [6, 0.05, 6], x: -8 }),
       shape({ id: 'behind', x: 0, z: 80 }), // behind the camera
       glyph({ id: 'space', char: ' ' }),

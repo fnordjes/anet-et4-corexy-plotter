@@ -247,8 +247,7 @@ function buildBody(obj, step, sample, font, glyphCache) {
 
 function buildItem(obj, id, frame, font, glyphCache) {
   const { scene, proj, water } = frame;
-  const fl = obj.float || 0;
-  const c = proj.project([obj.x, water.height(obj.x, obj.z) + fl, obj.z]);
+  const c = proj.project([obj.x, water.height(obj.x, obj.z), obj.z]);
   if (!c) return null; // behind the camera
   const ext = obj.type === 'glyph' ? obj.size : Math.max(...(obj.size || [0]));
   if (!(ext > 0)) return null;

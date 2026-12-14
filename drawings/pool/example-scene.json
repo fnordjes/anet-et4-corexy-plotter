@@ -60,7 +60,7 @@
     0,
     0
    ],
-   "float": 0.8,
+   "draft": 0.264,
    "puff": {
     "height": 1.1,
     "radius": 0.8
@@ -82,7 +82,7 @@
     0,
     0
    ],
-   "float": 0.8,
+   "draft": 0.264,
    "puff": {
     "height": 1.1,
     "radius": 0.8
@@ -104,7 +104,7 @@
     0,
     0
    ],
-   "float": 0.8,
+   "draft": 0.264,
    "puff": {
     "height": 1.1,
     "radius": 0.8
@@ -126,7 +126,7 @@
     0,
     0
    ],
-   "float": 0.8,
+   "draft": 0.264,
    "puff": {
     "height": 1.1,
     "radius": 0.8
@@ -154,7 +154,7 @@
     0,
     0
    ],
-   "float": 0.8,
+   "draft": 0.7,
    "hatch": "surface",
    "angle": 45,
    "outline": true,
@@ -178,7 +178,7 @@
     0,
     0
    ],
-   "float": 1.5,
+   "draft": 1.4,
    "hatch": "surface",
    "angle": 45,
    "outline": true,
