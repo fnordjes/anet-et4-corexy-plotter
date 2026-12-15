@@ -697,6 +697,18 @@ $('#loadFile').addEventListener('change', async (e) => {
   status(`Loaded ${f.name}`);
   changed();
 });
+// a fresh default scene, also the way out of a broken autosave; the loaded font stays
+$('#newScene').onclick = () => {
+  if (S.objects.length && !confirm('Start a new scene? Save this one first if you want to keep it.')) return;
+  try { localStorage.removeItem(STORE); } catch { /* storage off */ }
+  S = mergeScene();
+  name = 'pool-scene';
+  selId = null;
+  loadAll();
+  ensureFont();
+  status('New scene');
+  changed();
+};
 $('#export').onclick = async () => {
   if (!activeFont() && S.objects.some((o) => o.type === 'glyph')) {
     status(`choose ${S.font.name || 'a font'} first: the letters need it`);
