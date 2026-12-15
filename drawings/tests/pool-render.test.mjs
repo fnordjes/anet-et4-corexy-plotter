@@ -244,6 +244,25 @@ test('hatch lines do not converge into solid fill (apex, pole, ring hole, beside
   }
 });
 
+test('ripple sections neither pile up into bands nor break into dashes', () => {
+  const waters = [
+    { camera: { position: [0, 34, 66], target: [0, 0, 0] }, water: { seed: 3, waves: 3, amp: 0.4, length: 14, dir: 20 } },
+    { water: {} }, // the defaults
+    { camera: { position: [0, 8, 60], target: [0, 2, 0] }, water: { seed: 5, waves: 4, amp: 0.6, length: 10, dir: 70 } },
+  ];
+  for (const w of waters) {
+    const r = timed('ripples', () => renderScene(mergeScene(w), { font }));
+    const lines = r.pens.p1, label = JSON.stringify(w.water);
+    assert.ok(lines.length > 30, `${label}: ${lines.length} strokes`);
+    const c = crowding(lines, 0.3);
+    assert.ok(c.len <= 2, `${label}: strokes ${c.a} and ${c.b} within 0.3 mm for ${c.len.toFixed(2)} mm at ${c.at}`);
+    // no dashes: nearly all ink is in strokes longer than 5 mm
+    const total = lines.reduce((a, pl) => a + strokeLength(pl), 0);
+    const short = lines.filter((pl) => strokeLength(pl) < 5).reduce((a, pl) => a + strokeLength(pl), 0);
+    assert.ok(short / total < 0.03, `${label}: ${(100 * short / total).toFixed(1)}% of the ripple ink in dashes`);
+  }
+});
+
 test('overlap', () => {
   const scene = boxes('p2');
   const r = renderScene(scene, { font });

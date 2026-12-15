@@ -347,6 +347,15 @@ export function buildFrame(scene, { font, glyphCache } = {}) {
   return frame;
 }
 
+// How far a point on the height field may lie behind the water mesh: a small base, plus the mesh's chord error
+// (a·(k·cell)²/8 for the shortest wave length 0.6 · length) for the grid cell at its distance from the camera.
+function waterTolerance(scene, p) {
+  const ws = scene.water, A = Math.abs(ws.amp) * ws.waves, [cx, , cz] = scene.camera.position;
+  const cell = Math.hypot(p[0] - cx, p[2] - cz) * ((2 * Math.PI) / WATER_SEGMENTS);
+  const k = (2 * Math.PI) / (0.6 * Math.max(ws.length, 1e-3));
+  return 0.05 + 0.1 * A + Math.min(2 * A, (A * (k * cell) ** 2) / 8);
+}
+
 // Projected sample [sx, sy, depth] when the world point p of `item` (or of the water, item = null) is visible
 // and not in the gap of an object in front; otherwise null.
 function visibleAt(frame, item, p) {
@@ -354,7 +363,7 @@ function visibleAt(frame, item, p) {
   if (!s) return null;
   const x = s[0] * PX_PER_MM, y = s[1] * PX_PER_MM, id = item ? item.id : 0;
   const px = 3 / (frame.proj.mmPerWorld(s[2]) * PX_PER_MM); // three pixels in world units at this depth
-  const tol = (item ? item.tolBase : 0.05 + 0.1 * frame.scene.water.amp * frame.scene.water.waves) + px;
+  const tol = (item ? item.tolBase : waterTolerance(frame.scene, p)) + px;
   if (!frame.buf.visible(x, y, s[2], id, tol) || frame.buf.gapHidden(x, y, id, frame.gapPx)) return null;
   return s;
 }
@@ -475,13 +484,28 @@ function objectLines(frame, item, sk) {
 }
 
 // Water samples along a curve point(t), t in [t0, t1], stepped so that projected samples are <= 0.3 mm apart.
-function waterCurve(frame, sk, point, t0, t1, worldPerT) {
-  const { proj } = frame, MAX = 200000;
+// Samples where the camera looks along the water (behind a crest seen edge-on) are dropped: there the curve's
+// projection would run along the crest's outline, where its neighbours do too, and pile up into a thick band.
+// The curves of one family share an occupancy grid (drawn near to far): a sample within half the hatch
+// spacing of an earlier curve is dropped as well.
+const GRAZING = 0.1; // minimum cosine between the water normal and the direction to the camera
+function waterCurve(frame, sk, point, t0, t1, worldPerT, occ, line) {
+  const radius = 0.5 * frame.scene.hatch.spacing;
+  let prev = null;
+  const { proj, water } = frame, cam = frame.scene.camera.position, MAX = 200000;
+  const grazing = (p) => {
+    const n = water.normal(p[0], p[2]), v = [cam[0] - p[0], cam[1] - p[1], cam[2] - p[2]];
+    return n[0] * v[0] + n[1] * v[1] + n[2] * v[2] < GRAZING * Math.hypot(v[0], v[1], v[2]);
+  };
   let t = t0;
   for (let n = 0; n < MAX; n++) {
     const p = point(Math.min(t, t1));
     const s = proj.project(p);
-    sk.add(s ? visibleAt(frame, null, p) : null);
+    let v = s && !grazing(p) ? visibleAt(frame, null, p) : null;
+    if (v && occ.crowded(v, line, radius)) v = null;
+    if (v) occ.stamp(prev, v, line);
+    prev = v;
+    sk.add(v);
     if (t >= t1) break;
     const depth = s ? s[2] : 0;
     t += Math.max((0.95 * SAMPLE_MM) / proj.mmPerWorld(depth) / worldPerT, 1e-9);
@@ -507,7 +531,7 @@ function rippleLines(frame, sk) {
     const x = cam[0] + d * fx + s * rx, z = cam[2] + d * fz + s * rz;
     return [x, water.height(x, z), z];
   };
-  const nMax = Math.floor(R / step);
+  const nMax = Math.floor(R / step), occ = makeOccupancy();
   for (let i = -nMax; i <= nMax; i++) {
     const d = i * step;
     // the part of the section inside the view frustum (water within +-A of y = 0)
@@ -520,10 +544,12 @@ function rippleLines(frame, sk) {
       if (a > 0) s0 = Math.max(s0, -b / a); else s1 = Math.min(s1, -b / a);
     }
     if (!(s0 < s1)) continue;
-    // too crowded towards the horizon: closer than the finest hatch spacing to the next section
-    const sm = (s0 + s1) / 2, pa = proj.project(point(d, sm)), pb = proj.project(point(d + step, sm));
+    // too crowded towards the horizon: closer than the finest hatch spacing to the next section, measured on the
+    // mean water plane (on the waves it would skip sections at random)
+    const flat = (dd, s) => [cam[0] + dd * fx + s * rx, 0, cam[2] + dd * fz + s * rz];
+    const sm = (s0 + s1) / 2, pa = proj.project(flat(d, sm)), pb = proj.project(flat(d + step, sm));
     if (pa && pb && Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) < scene.hatch.spacing) continue;
-    waterCurve(frame, sk, (s) => point(d, s), s0, s1, 1);
+    waterCurve(frame, sk, (s) => point(d, s), s0, s1, 1, occ, i);
   }
 }
 
@@ -537,10 +563,11 @@ function ringLines(frame, sk) {
       for (let i = 0; i < wl.length; i += 3) foot = Math.max(foot, Math.hypot(wl[i] - x, wl[i + 2] - z));
     }
     if (foot < 0) continue; // not in the water
+    const occ = makeOccupancy(); // the rings of one object
     for (let i = 1; i <= ws.rings; i++) {
       const r = foot + i * ws.ringStep;
       const point = (a) => { const px = x + r * Math.cos(a), pz = z + r * Math.sin(a); return [px, water.height(px, pz), pz]; };
-      waterCurve(frame, sk, point, 0, 2 * Math.PI, r);
+      waterCurve(frame, sk, point, 0, 2 * Math.PI, r, occ, i);
     }
   }
 }
