@@ -97,7 +97,9 @@ cell is hatched in arcs around its own family's centre, so the two colours weave
 **Blocks** (`blocks.py`, seed 5) is for fine ballpoints (uni-ball Eye) on white A4: a city of square columns in
 isometric view. Tops stay paper, the left faces are hatched upright in teal (1.5 mm), the right faces along their slope
 in red (0.85 mm), and every visible edge is drawn once in black on top (`strokes.dedup` + `chain`). Plot
-`blocks-1-teal`, `-2-red`, `-3-black`, then `-4-sign` in black.
+`blocks-1-teal`, `-2-red`, `-3-black`, then `-4-sign` in black. **On A3** (`blocks/a3/`, placed like Quarry on A3): drawn
+with the spacings divided by 1.24 and scaled 1.24, so the hatching is as fine as on A4; plot `blocks-a3-1-teal`, `-2-red`,
+`-3-black`, `-4-sign`.
 
 **Ringed** (`ringed.py`) is for the white pens on blue A4: a ringed planet. White is light: its circles of latitude
 (2 mm pen) are all drawn where the sun is strong, every second one in half light, every fourth near the terminator,

@@ -3,7 +3,8 @@ Light from the left: the tops stay paper, the left faces are hatched upright in 
 faces along their slope in the other (dense), and every visible edge is drawn once in black on top.
 Hatching keeps a hair's gap from the edges, so the black line sits on clean paper.
 
-Usage: python blocks.py seed out-prefix      writes <out-prefix>-1-teal.svg, -2-red.svg, -3-black.svg
+Usage: python blocks.py seed out-prefix [scale]      writes <out-prefix>-1-teal.svg, -2-red.svg, -3-black.svg
+  scale: the drawing will be scaled by this later (rescale.py, for A3); spacings are given as plotted and divided by it
 """
 import math, random, sys
 from shapely.geometry import Polygon
@@ -11,11 +12,11 @@ from shapely.ops import unary_union
 from hatchkit import hatch, polys, write_svg
 from strokes import dedup, chain
 
-seed, pre = int(sys.argv[1]), sys.argv[2]
+seed, pre = int(sys.argv[1]), sys.argv[2]; SCALE = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 rng = random.Random(seed)
 N = 8                                                      # grid cells per side
-MED, DENSE = 1.5, 0.85                                     # hatch spacing, mm (uni-ball Eye, line about 0.35 mm)
-INSET = 0.45
+MED, DENSE = 1.5 / SCALE, 0.85 / SCALE                     # hatch spacing as plotted, mm (uni-ball Eye, line about 0.35 mm)
+INSET = 0.45 / SCALE
 C30, S30 = math.cos(math.radians(30)), .5
 
 # heights: a few towers, many low blocks, some empty plots; taller towards the back
