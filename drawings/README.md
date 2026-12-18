@@ -99,6 +99,15 @@ downloads `<name>-<n>-<pen>.svg` for each pen that has lines, plus `<name>-previ
 `pool/example-scene.json`, with its output in `pool/example-scene/`. Each pen's SVG goes through `gcode.py` (use
 `../pipeline/.venv/Scripts/python.exe`), and for an A3 sheet the G-code then goes through `rescale.py`, as for Quarry.
 
+**Grid editor** (`grid/`) is a browser editor for abstract drawings on a two-level grid: the sheet is divided into
+tiles, each tile into a fine grid, and every stroke runs along that lattice (horizontal, vertical, 45°). Click points
+to draw a stroke (double-click or Enter ends it); **Add random** adds one continuous stroke that walks from tile to
+tile and zig-zags through part of each, with its own fill, spacing and direction per tile. Each stroke has a pen.
+Serve `drawings/` with `python -m http.server 8000` and open http://localhost:8000/grid/ (no internet needed).
+Drawings autosave in the browser and save/load as JSON; **Export SVGs** downloads `<name>-<n>-<pen>.svg` per pen
+(lines a pen draws twice are dropped, strokes outside a shrunk grid are clipped) plus `<name>-preview.svg`. The example
+is `grid/example.json` with its files in `grid/example/`. Tests: `node --test grid/test/`.
+
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
 editor (`shapes-core.mjs`, copied from the editor by `sync_engine.mjs`). The eyes are at most 7 mm apart on
