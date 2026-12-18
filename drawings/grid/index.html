@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grid Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink: #1d2330; --muted: #6b7486; --line: #d9dee7; --bg: #f3f4f7; --accent: #2b6cb0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  body { display: grid; grid-template-columns: 1fr 300px; }
+  #stage { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #paper { width: 100%; height: 100%; cursor: crosshair; user-select: none; }
+  #paper .sheet { fill: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.18)); }
+  #paper .fine { stroke: #eef1f5; stroke-width: .15; }
+  #paper .tileline { stroke: #c9d3e0; stroke-width: .25; }
+  #paper .stroke { fill: none; stroke-width: .5; stroke-linecap: round; stroke-linejoin: round; }
+  #paper .sel { fill: none; stroke: #ffcf33; stroke-width: 2.2; stroke-opacity: .55; stroke-linecap: round; stroke-linejoin: round; }
+  #paper .rubber { fill: none; stroke-width: .5; stroke-dasharray: 1 1; }
+  #paper .cursor { fill: none; stroke: var(--accent); stroke-width: .3; }
+  aside { background: #fff; border-left: 1px solid var(--line); overflow-y: auto; padding: 14px 16px 24px; }
+  h1 { font-size: 15px; margin: 0 0 10px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 5px 0; flex-wrap: wrap; }
+  .row label { display: flex; gap: 5px; align-items: center; }
+  input[type=number] { width: 58px; }
+  input[type=text] { width: 100%; }
+  input, select, button { font: inherit; }
+  button { border: 1px solid var(--line); background: #f7f8fa; border-radius: 5px; padding: 4px 9px; cursor: pointer; }
+  button:hover { background: #eef1f5; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #pens { display: flex; flex-wrap: wrap; gap: 6px; }
+  #pens button { display: flex; gap: 6px; align-items: center; }
+  #pens button.active { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  #status { color: var(--muted); margin-top: 14px; white-space: pre-line; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .warn { color: #b03a2e; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="paper" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<aside>
+  <h1>Grid Editor</h1>
+  <div class="hint">Click points to draw a stroke; double-click or Enter ends it, Esc cancels, Backspace removes the
+    last point. Click a stroke to select it (Shift+click always starts a new stroke). Delete removes the selection.
+    Ctrl+Z / Ctrl+Y: undo / redo.</div>
+
+  <h2>Pen</h2>
+  <div id="pens"></div>
+  <div class="hint">With a stroke selected, a pen click recolours it.</div>
+
+  <h2>Random stroke</h2>
+  <div class="row"><label>tiles <input id="r-tiles" type="number" min="1" max="200" value="8"></label>
+    <label>seed <input id="r-seed" type="number" value="1"></label></div>
+  <div class="row"><label>fill <input id="r-fmin" type="number" min="0" max="1" step="0.05" value="0.3"></label>
+    <label>to <input id="r-fmax" type="number" min="0" max="1" step="0.05" value="1"></label></div>
+  <div class="row">steps <label><input id="r-s1" type="checkbox" checked>1</label><label><input id="r-s2" type="checkbox" checked>2</label><label><input id="r-s3" type="checkbox">3</label></div>
+  <div class="row">directions <label><input id="r-h" type="checkbox" checked>—</label><label><input id="r-v" type="checkbox" checked>|</label><label><input id="r-d" type="checkbox" checked>/ \</label></div>
+  <div class="row"><button id="add-random" class="primary">Add random</button><button id="reroll">Re-roll selected</button></div>
+
+  <h2>Sheet and grid</h2>
+  <div class="row"><select id="size"><option>A4</option><option>A3</option></select>
+    <select id="orient"><option value="portrait">portrait</option><option value="landscape">landscape</option></select>
+    <label>margin <input id="margin" type="number" min="0" max="80" value="15"></label></div>
+  <div class="row"><label>tile mm <input id="tile" type="number" min="2" max="300" step="0.5" value="20"></label>
+    <label>divisions <input id="n" type="number" min="1" max="40" value="6"></label></div>
+
+  <h2>File</h2>
+  <div class="row"><input id="name" type="text" value="grid"></div>
+  <div class="row"><button id="save">Save JSON</button><button id="load">Load JSON</button><input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="export" class="primary">Export SVGs</button></div>
+  <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="clear">New</button></div>
+  <div id="status"></div>
+</aside>
+<script type="module" src="./ui.mjs"></script>
+</body>
+</html>
