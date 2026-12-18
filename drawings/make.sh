@@ -121,3 +121,7 @@ $PY blocks.py 5 blocks/blocks && $PY gcode.py blocks/blocks-1-teal.svg blocks/bl
 $PY blocks.py 5 build/blocks-a3src 1.24 && $PY gcode.py build/blocks-a3src-1-teal.svg build/blocks-a3src-2-red.svg build/blocks-a3src-3-black.svg
 $PY rescale.py 1.24 105 157 107 145 297 420 -41.5 -65 blocks/a3 blocks/a3/preview.svg "build/blocks-a3src-1-teal.gcode=#1f8a8a=.35" "build/blocks-a3src-2-red.gcode=#c0392b=.35" "build/blocks-a3src-3-black.gcode=#111=.35" "blocks/blocks-4-sign.gcode=#111=.35=2,-14"
 for f in blocks/a3/blocks-a3src-*; do mv "$f" "${f/a3src/a3}"; done
+# Interference on A3: drawn with spacings divided by 1.24, scaled 1.24; 7 mm signature moved, not scaled
+$PY interference.py build/interference-a3src 1.24 && $PY gcode.py build/interference-a3src-1-orange.svg build/interference-a3src-2-blue.svg && $PY sign.py "Interference" 272 build/interference-a3src-3-sign.gcode 7
+$PY rescale.py 1.24 105 156 107 145 297 420 -41.5 -65 interference/a3 interference/a3/preview.svg "build/interference-a3src-1-orange.gcode=#f47a20=1.3" "build/interference-a3src-2-blue.gcode=#1f4fa8=1.3" "build/interference-a3src-3-sign.gcode=#111=.4=2,-37"
+for f in interference/a3/interference-a3src-*; do mv "$f" "${f/a3src/a3}"; done

@@ -3,18 +3,19 @@ blue, where both are odd orange, the rest stays paper, so a curved checkerboard 
 Each cell is hatched in arcs around its own family's centre (blue around one, orange around the other), one folded line
 per cell where possible, with a small gap of paper between cells. For two felt tips (pen 68) on white A4.
 
-Usage: python interference.py out-prefix      writes <out-prefix>-1-orange.svg and -2-blue.svg
+Usage: python interference.py out-prefix [scale]      writes <out-prefix>-1-orange.svg and -2-blue.svg
+  scale: the drawing will be scaled by this later (rescale.py, for A3); spacings are given as plotted and divided by it
 """
 import sys
 from shapely.geometry import Point, box
 from hatchkit import fold, lines, polys, write_svg
 
-pre = sys.argv[1]
+pre = sys.argv[1]; SCALE = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 FRAME = box(22, 28, 188, 254)                               # the picture, mm on the sheet
 CA, CB = (48, 92), (168, 214)                             # centres of the two ring families
 W = 15.0                                                    # ring width, mm
-SP = 2.3                                                    # hatch spacing (pen 68 draws about 1.3 mm)
-INSET = 1.1                                                 # half the line plus a gap of paper between cells
+SP = 2.3 / SCALE                                                    # hatch spacing (pen 68 draws about 1.3 mm)
+INSET = 1.1 / SCALE                                                 # half the line plus a gap of paper between cells
 
 ring = lambda c, i: Point(c).buffer((i + 1) * W, 256).difference(Point(c).buffer(i * W, 256))
 N = 40
