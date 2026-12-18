@@ -65,7 +65,15 @@ function exitPoint(L, t, u, from) {
 
 export function randomStroke(L, params) {
   const p = { ...DEFAULT_RANDOM, ...params };
-  const r = rng(p.seed), dirs = p.dirs.length ? p.dirs : ['h'], steps = p.steps.length ? p.steps : [1];
+  // saved params may come from a hand-edited file: keep only values that make sense
+  const steps = (Array.isArray(p.steps) ? p.steps : []).map(Number).filter((k) => [1, 2, 3].includes(k));
+  const dirs = (Array.isArray(p.dirs) ? p.dirs : []).filter((k) => ['h', 'v', 'd'].includes(k));
+  if (!steps.length) steps.push(1);
+  if (!dirs.length) dirs.push('h');
+  const f = (v, dflt) => (Number.isFinite(Number(v)) ? Math.min(1, Math.max(0, Number(v))) : dflt);
+  p.fillMin = f(p.fillMin, DEFAULT_RANDOM.fillMin); p.fillMax = Math.max(p.fillMin, f(p.fillMax, DEFAULT_RANDOM.fillMax));
+  p.tiles = Math.min(1000, Number.isFinite(Number(p.tiles)) ? Number(p.tiles) : DEFAULT_RANDOM.tiles);
+  const r = rng(p.seed);
   const walk = tileWalk(L, r, Math.max(1, p.tiles | 0));
   const out = [];
   const go = (q) => { if (!out.length) out.push(q); else out.push(...pathBetween(out.at(-1), q).slice(1)); };

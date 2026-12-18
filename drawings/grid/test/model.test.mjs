@@ -54,3 +54,25 @@ test('normalize fills defaults and keeps strokes', () => {
   assert.equal(d.strokes.length, 1);
   assert.ok(d.strokes[0].id); assert.equal(d.strokes[0].pen, DEFAULT_PENS[0].id);
 });
+
+test('a tile bigger than the usable area shrinks to fit inside the margin', () => {
+  for (const tile of [200, 300]) {
+    const d = newDrawing(); d.grid.tile = tile;
+    const L = layout(d);
+    assert.ok(L.x0 >= 15 - 1e-9 && L.y0 >= 15 - 1e-9, `tile ${tile}: x0 ${L.x0} y0 ${L.y0}`);
+    assert.ok(L.x0 + L.cols * L.tile <= 210 - 15 + 1e-9, `tile ${tile}: right edge`);
+  }
+});
+
+test('normalize clamps sizes, drops broken points and doubled pen ids', () => {
+  const d = normalize({
+    grid: { tile: 0.01, n: 100000 }, sheet: { margin: 500 },
+    pens: [{ id: 'a', colour: '#000' }, { id: 'a', colour: '#f00' }],
+    strokes: [{ pen: 'a', points: [[0, 0], [3], [2, 'x'], [4, 4]] }],
+  });
+  assert.equal(d.grid.tile, 2); assert.equal(d.grid.n, 40); assert.equal(d.sheet.margin, 80);
+  assert.equal(d.pens.length, 1);
+  assert.deepEqual(d.strokes[0].points, [[0, 0], [4, 4]]);
+  const L = layout(d);
+  for (const v of Object.values(L)) assert.ok(Number.isFinite(v));
+});

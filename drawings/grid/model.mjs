@@ -24,22 +24,36 @@ export function newDrawing() {
 }
 
 // Fill whatever a loaded file lacks with defaults; keep what it has.
+const clamp = (v, lo, hi, fallback) => {
+  const x = Number(v);
+  return v === '' || v == null || !Number.isFinite(x) ? fallback : Math.min(hi, Math.max(lo, x));
+};
+const finite = (v) => v !== '' && v != null && Number.isFinite(Number(v));
+
 export function normalize(obj) {
   const d = newDrawing(), o = obj && typeof obj === 'object' ? obj : {};
   const sheet = { ...d.sheet, ...(o.sheet || {}) };
   if (!SHEETS[sheet.size]) sheet.size = 'A4';
   if (sheet.orient !== 'landscape') sheet.orient = 'portrait';
+  sheet.margin = clamp(sheet.margin, 0, 80, 15);
   const grid = { ...d.grid, ...(o.grid || {}) };
-  grid.tile = Number(grid.tile) > 0 ? Number(grid.tile) : 20;
-  grid.n = Math.max(1, Math.round(Number(grid.n) || 6));
-  const pens = Array.isArray(o.pens) && o.pens.length ? o.pens.map((p, k) => ({ id: p.id || `pen${k + 1}`, name: p.name || `pen${k + 1}`, colour: p.colour || p.color || '#111111' })) : d.pens;
+  grid.tile = clamp(grid.tile, 2, 300, 20);
+  grid.n = Math.round(clamp(grid.n, 1, 40, 6));
+  let pens = (Array.isArray(o.pens) ? o.pens : []).filter((p) => p && typeof p === 'object')
+    .map((p, k) => {
+      const c = p.colour || p.color;
+      return { id: String(p.id || `pen${k + 1}`), name: String(p.name || p.id || `pen${k + 1}`), colour: /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#111111' };
+    })
+    .filter((p, k, all) => all.findIndex((q) => q.id === p.id) === k);   // a doubled pen id would plot its lines twice
+  if (!pens.length) pens = d.pens;
   const strokes = (Array.isArray(o.strokes) ? o.strokes : [])
     .filter((s) => s && Array.isArray(s.points))
     .map((s) => ({
       id: s.id || newId(),
       pen: pens.some((p) => p.id === s.pen) ? s.pen : pens[0].id,
       kind: s.kind === 'random' ? 'random' : 'manual',
-      points: s.points.map(([i, j]) => [Math.round(i), Math.round(j)]),
+      points: s.points.filter((q) => Array.isArray(q) && finite(q[0]) && finite(q[1]))
+        .map(([i, j]) => [Math.round(Number(i)), Math.round(Number(j))]),
       ...(s.params ? { params: s.params } : {}),
     }));
   return { sheet, grid, pens, strokes };
@@ -48,7 +62,8 @@ export function normalize(obj) {
 export function layout(drawing) {
   let [w, h] = SHEETS[drawing.sheet.size] || SHEETS.A4;
   if (drawing.sheet.orient === 'landscape') [w, h] = [h, w];
-  const m = Math.max(0, Number(drawing.sheet.margin) || 0), tile = drawing.grid.tile, n = drawing.grid.n;
+  const m = Math.min(Math.max(0, Number(drawing.sheet.margin) || 0), Math.min(w, h) / 2 - 1), n = drawing.grid.n;
+  const tile = Math.min(drawing.grid.tile, w - 2 * m, h - 2 * m);   // a tile larger than the usable area shrinks to fit
   const cols = Math.max(1, Math.floor((w - 2 * m) / tile)), rows = Math.max(1, Math.floor((h - 2 * m) / tile));
   return { w, h, cols, rows, n, tile, f: tile / n, x0: (w - cols * tile) / 2, y0: (h - rows * tile) / 2, I: cols * n, J: rows * n };
 }

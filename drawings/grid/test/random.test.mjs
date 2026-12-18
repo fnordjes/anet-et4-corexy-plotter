@@ -40,3 +40,11 @@ test('horizontal only: most moves are horizontal', () => {
   const h = m.filter(([, dj]) => dj === 0).length;
   assert.ok(h / m.length >= 0.7, `${h}/${m.length}`);
 });
+
+test('broken saved params do not hang or throw', () => {
+  for (const bad of [{ steps: [0] }, { steps: null }, { dirs: ['x'] }, { tiles: 'many' }, { fillMin: 2, fillMax: -1 }]) {
+    const p = randomStroke(L, { ...DEFAULT_RANDOM, ...bad, seed: 7 });
+    assert.ok(p.length > 1, JSON.stringify(bad));
+    for (const q of p) assert.ok(inGrid(L, q));
+  }
+});

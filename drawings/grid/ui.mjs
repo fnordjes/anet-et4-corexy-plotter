@@ -58,6 +58,7 @@ function render() {
 function status(L) {
   const outside = drawing.strokes.filter((s) => strokePath(s).some((p) => !inGrid(L, p))).length;
   $('status').innerHTML = `${drawing.strokes.length} strokes · ${L.cols} × ${L.rows} tiles · fine spacing ${L.f.toFixed(2)} mm` +
+    (L.tile < drawing.grid.tile ? `\n<span class="warn">tile shrunk to ${L.tile.toFixed(1)} mm to fit inside the margin</span>` : '') +
     (current ? `\ndrawing: ${current.length} point${current.length > 1 ? 's' : ''}` : '') +
     (outside ? `\n<span class="warn">${outside} stroke${outside > 1 ? 's' : ''} outside the grid: clipped on export</span>` : '');
 }
