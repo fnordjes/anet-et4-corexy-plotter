@@ -125,3 +125,6 @@ for f in blocks/a3/blocks-a3src-*; do mv "$f" "${f/a3src/a3}"; done
 $PY interference.py build/interference-a3src 1.24 && $PY gcode.py build/interference-a3src-1-orange.svg build/interference-a3src-2-blue.svg && $PY sign.py "Interference" 272 build/interference-a3src-3-sign.gcode 7
 $PY rescale.py 1.24 105 156 107 145 297 420 -41.5 -65 interference/a3 interference/a3/preview.svg "build/interference-a3src-1-orange.gcode=#f47a20=1.3" "build/interference-a3src-2-blue.gcode=#1f4fa8=1.3" "build/interference-a3src-3-sign.gcode=#111=.4=2,-37"
 for f in interference/a3/interference-a3src-*; do mv "$f" "${f/a3src/a3}"; done
+# Herzkurve, the Graphomat companion (A4), and on A3 (scaled 1.15: the square just fits the travel)
+$PY graphomat/herzkurve.py && $PY preview.py graphomat/preview-herzkurve.svg graphomat/herzkurve.gcode=#111=.4
+$PY rescale.py 1.15 105 146 107 145 297 420 -41.5 -65 graphomat/a3 graphomat/a3/preview-herzkurve.svg "graphomat/herzkurve.gcode=#111=.4" && mv -f graphomat/a3/herzkurve.gcode graphomat/a3/herzkurve-a3.gcode

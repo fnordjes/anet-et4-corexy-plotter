@@ -15,6 +15,11 @@ dark folded lines.
 [Zuse Z64 Graphomat](https://de.wikipedia.org/wiki/Graphomat_Z64): a string figure drawn as one closed
 line, plus a circle. One file, black ballpoint on A4.
 
+**Herzkurve** (`graphomat/herzkurve.py`) is Graphomat's companion: one closed line of 144 chords on a circle, each
+from point *k* to point *2k*, with the steps between chords running along the circle, so the circle draws itself and
+the chords' envelope is a cardioid. Same square and lettering. Black ballpoint; `graphomat/herzkurve.gcode` for A4,
+`graphomat/a3/herzkurve-a3.gcode` for A3 placed like Quarry on A3 (scaled 1.15, the most the square allows).
+
 **Good Knot** is an endless rope in a trefoil knot: lilac highlights, then black uni-ball, on A4.
 
 **Starry Knot** is a house from a 3D model on a Van Gogh night: black, then four felt tips. The first one
