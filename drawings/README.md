@@ -106,7 +106,10 @@ tile and zig-zags through part of each, with its own fill, spacing and direction
 Serve `drawings/` with `python -m http.server 8000` and open http://localhost:8000/grid/ (no internet needed).
 Drawings autosave in the browser and save/load as JSON; **Export SVGs** downloads `<name>-<n>-<pen>.svg` per pen
 (lines a pen draws twice are dropped, strokes outside a shrunk grid are clipped) plus `<name>-preview.svg`. The example
-is `grid/example.json` with its files in `grid/example/`. Tests: `node --test grid/test/`.
+is `grid/example.json` with its files in `grid/example/`. Tests: `node --test grid/test/`. Micha's first two drawings with
+it are in `grid/grid-1/` (teal + orange) and `grid/grid-2/` (red + blue), each with A3 G-code in `a3/` (plotted
+2026-12-19 with ballpoints, scaled 1.15:
+`python rescale.py 1.15 105 148.5 107 145 297 420 -41.5 -65 <out-dir> <preview.svg> <pen.gcode=colour=width> ...`).
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
