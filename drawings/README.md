@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope | Pipes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) | ![Pipes](pipes/a3/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope | Pipes | Interference | Blocks | Ringed | Evening House |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) | ![Pipes](pipes/a3/preview.svg) | ![Interference](interference/preview.svg) | ![Blocks](blocks/preview.svg) | ![Ringed](ringed/preview.svg) | ![Evening House](house/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -14,6 +14,11 @@ dark folded lines.
 **Graphomat** is a homage to the drawing on a
 [Zuse Z64 Graphomat](https://de.wikipedia.org/wiki/Graphomat_Z64): a string figure drawn as one closed
 line, plus a circle. One file, black ballpoint on A4.
+
+**Herzkurve** (`graphomat/herzkurve.py`) is Graphomat's companion: one closed line of 144 chords on a circle, each
+from point *k* to point *2k*, with the steps between chords running along the circle, so the circle draws itself and
+the chords' envelope is a cardioid. Same square and lettering. Black ballpoint; `graphomat/herzkurve.gcode` for A4,
+`graphomat/a3/herzkurve-a3.gcode` for A3 placed like Quarry on A3 (scaled 1.15, the most the square allows).
 
 **Good Knot** is an endless rope in a trefoil knot: lilac highlights, then black uni-ball, on A4.
 
@@ -88,6 +93,31 @@ bold pen the boxes and the image the camera records: vertical edges stay straigh
 arcs. `omniscope.py` (maths in `omniscope_geom.py`, scene in `omniscope/scene.json`). 25 × 35 cm placed like
 Breakout: `omniscope-1-thin` with a fineliner, `omniscope-2-bold` with a felt tip, `omniscope-3-sign` with the
 fineliner.
+
+**Interference** (`interference.py`) is for two felt tips (pen 68) on white A4: two families of concentric rings
+overlap, and where both ring numbers are even the cell is hatched blue, both odd orange, the rest stays paper. Each
+cell is hatched in arcs around its own family's centre, so the two colours weave across each other. Plot
+`interference-1-orange`, `-2-blue`, then `-3-sign` with a fine black pen.
+
+**Blocks** (`blocks.py`, seed 5) is for fine ballpoints (uni-ball Eye) on white A4: a city of square columns in
+isometric view. Tops stay paper, the left faces are hatched upright in teal (1.5 mm), the right faces along their slope
+in red (0.85 mm), and every visible edge is drawn once in black on top (`strokes.dedup` + `chain`). Plot
+`blocks-1-teal`, `-2-red`, `-3-black`, then `-4-sign` in black. **On A3** (`blocks/a3/`, placed like Quarry on A3): drawn
+with the spacings divided by 1.24 and scaled 1.24, so the hatching is as fine as on A4; plot `blocks-a3-1-teal`, `-2-red`,
+`-3-black`, `-4-sign`.
+
+**Ringed** (`ringed.py`) is for the white pens on blue A4: a ringed planet. White is light: its circles of latitude
+(2 mm pen) are all drawn where the sun is strong, every second one in half light, every fourth near the terminator,
+none on the night side. Rings, the lit limb and the stars (round dots) are the 1 mm pen; the rings break behind the
+planet, the planet behind the front of the rings. Plot `ringed-1-white2` with the 2 mm pen, then `-2-white1` and
+`-3-sign` (9 mm script) with the 1 mm pen.
+
+**Evening House** (`house/house_hatch.py`) is the house from Starry Knot (same model and view, `starry/draw.py`) in
+a low evening sun from the right: fine black outline on top of felt-tip hatching, orange on the sunlit sides (sparse
+where the sun is strong), blue on everything in shade and on the house's shadow across the lawn; windows stay paper.
+A thin frame holds the shadow. Landscape across portrait A4 like Starry Knot. It needs `build/house.json` (made by
+`starry/export.mjs` from the house model, which isn't in this repository). Plot `house-1-orange`, `-2-blue` (pen 68),
+then `-3-black` and `-4-sign` with a fine black pen.
 
 **Pool editor** (`pool/`) is a browser editor for inflatable letters and shapes floating on water, drawn as hatched
 lines: hatching follows each body's shading, with a waterline and ripples around it. Serve the folder with

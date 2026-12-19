@@ -116,3 +116,15 @@ $PY gcode.py omniscope/omniscope-1-thin.svg omniscope/omniscope-2-bold.svg
 $PY omniscope/sign.py && $PY build/gcode_fine.py omniscope/omniscope-3-sign.svg && sed -i 's/F2400/F1200/' omniscope/omniscope-3-sign.gcode
 $PY preview.py omniscope/preview.svg "omniscope/omniscope-1-thin.gcode=#555=.4" "omniscope/omniscope-2-bold.gcode=#111=1" "omniscope/omniscope-3-sign.gcode=#111=.4"
 $PY template.py
+# Blocks (A4), and Blocks on A3: drawn with spacings divided by 1.24, then scaled 1.24 onto the A3 sheet
+$PY blocks.py 5 blocks/blocks && $PY gcode.py blocks/blocks-1-teal.svg blocks/blocks-2-red.svg blocks/blocks-3-black.svg && $PY sign.py "Blocks" 272 blocks/blocks-4-sign.gcode 4.5
+$PY blocks.py 5 build/blocks-a3src 1.24 && $PY gcode.py build/blocks-a3src-1-teal.svg build/blocks-a3src-2-red.svg build/blocks-a3src-3-black.svg
+$PY rescale.py 1.24 105 157 107 145 297 420 -41.5 -65 blocks/a3 blocks/a3/preview.svg "build/blocks-a3src-1-teal.gcode=#1f8a8a=.35" "build/blocks-a3src-2-red.gcode=#c0392b=.35" "build/blocks-a3src-3-black.gcode=#111=.35" "blocks/blocks-4-sign.gcode=#111=.35=2,-14"
+for f in blocks/a3/blocks-a3src-*; do mv "$f" "${f/a3src/a3}"; done
+# Interference on A3: drawn with spacings divided by 1.24, scaled 1.24; 7 mm signature moved, not scaled
+$PY interference.py build/interference-a3src 1.24 && $PY gcode.py build/interference-a3src-1-orange.svg build/interference-a3src-2-blue.svg && $PY sign.py "Interference" 272 build/interference-a3src-3-sign.gcode 7
+$PY rescale.py 1.24 105 156 107 145 297 420 -41.5 -65 interference/a3 interference/a3/preview.svg "build/interference-a3src-1-orange.gcode=#f47a20=1.3" "build/interference-a3src-2-blue.gcode=#1f4fa8=1.3" "build/interference-a3src-3-sign.gcode=#111=.4=2,-37"
+for f in interference/a3/interference-a3src-*; do mv "$f" "${f/a3src/a3}"; done
+# Herzkurve, the Graphomat companion (A4), and on A3 (scaled 1.15: the square just fits the travel)
+$PY graphomat/herzkurve.py && $PY preview.py graphomat/preview-herzkurve.svg graphomat/herzkurve.gcode=#111=.4
+$PY rescale.py 1.15 105 146 107 145 297 420 -41.5 -65 graphomat/a3 graphomat/a3/preview-herzkurve.svg "graphomat/herzkurve.gcode=#111=.4" && mv -f graphomat/a3/herzkurve.gcode graphomat/a3/herzkurve-a3.gcode
