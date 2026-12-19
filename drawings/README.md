@@ -140,6 +140,11 @@ is `grid/example.json` with its files in `grid/example/`. Tests: `node --test gr
 it are in `grid/grid-1/` (teal + orange) and `grid/grid-2/` (red + blue), each with A3 G-code in `a3/` (plotted
 2026-12-19 with ballpoints, scaled 1.15:
 `python rescale.py 1.15 105 148.5 107 145 297 420 -41.5 -65 <out-dir> <preview.svg> <pen.gcode=colour=width> ...`).
+**Zigzag** (`grid/zigzag-fill.mjs`, `node grid/zigzag-fill.mjs [name] [seed] [lane]`) builds a Grid Editor drawing
+by script: one wide orange zigzag across the sheet, and teal small zigzags filling every tile, with their direction
+and size chosen per tile, leaving a free lane of `lane` grid steps around the orange line. It writes
+`grid/zigzag.json` (opens in the editor) and `grid/zigzag/`. Plotted on A3 with ballpoints on 2026-12-19 (teal 476 s,
+then orange drawn twice) from `grid/zigzag/a3/`.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
