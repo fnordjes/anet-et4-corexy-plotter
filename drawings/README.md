@@ -148,6 +148,11 @@ then orange drawn twice) from `grid/zigzag/a3/`. `grid/zigzag-2/` is seed 2 with
 line), not plotted. `grid/grid-3/` is Micha's third editor drawing (three random strokes, blue + orange), plotted on A3
 on 2026-12-19, orange first (203 s), then blue (474 s). `grid/grid-4/` is the fourth (16 random strokes, a green
 structure with short red accents), plotted on A3 the same day, green first (322 s), then red (63 s).
+**Dissolve** (`grid/dissolve.mjs`, `node grid/dissolve.mjs [name] [seed]`) is a scripted Grid Editor drawing on a finer
+grid (n = 12, 1.67 mm): every tile is hatched inside only (horizontal, vertical or either diagonal), fully at the top
+left and less and less towards the bottom right; where the hatching thins out, two or three sides of the tile's square
+appear in orange. Plotted on A3 with ballpoints on 2026-12-20 from `grid/dissolve/a3/`, blue (565 s) then orange
+(83 s); the 1.2 mm diagonal hatching came out clean.
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
