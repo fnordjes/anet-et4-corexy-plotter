@@ -146,7 +146,8 @@ and size chosen per tile, leaving a free lane of `lane` grid steps around the or
 `grid/zigzag.json` (opens in the editor) and `grid/zigzag/`. Plotted on A3 with ballpoints on 2026-12-19 (teal 476 s,
 then orange drawn twice) from `grid/zigzag/a3/`. `grid/zigzag-2/` is seed 2 with lane 0 (teal runs up to the orange
 line), not plotted. `grid/grid-3/` is Micha's third editor drawing (three random strokes, blue + orange), plotted on A3
-on 2026-12-19, orange first (203 s), then blue (474 s).
+on 2026-12-19, orange first (203 s), then blue (474 s). `grid/grid-4/` is the fourth (16 random strokes, a green
+structure with short red accents), plotted on A3 the same day, green first (322 s), then red (63 s).
 
 **Stereo Swarm** is a red/cyan anaglyph for 3D glasses: 40 tumbling cubes spread deep along the view
 axis, rendered for the left eye (cyan) and the right eye (red) by the stereo engine of the shape scene
