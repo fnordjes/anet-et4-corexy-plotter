@@ -4,17 +4,19 @@
 // pen: two or three sides of the tile's square, so the frames stay open. Writes <name>.json (opens in the editor) and
 // the export files into <name>/.
 //
-// Usage: node dissolve.mjs [name=dissolve] [seed=1]
+// Usage: node dissolve.mjs [name=dissolve] [seed=1] [from=corner] [hatch=blue] [frame=orange]
+//   from: corner (dense top left, dissolving to the bottom right) or centre (dense middle, dissolving to the edges)
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { newDrawing, layout } from './model.mjs';
 import { rng } from './random.mjs';
 import { exportFiles } from './export.mjs';
 
-const [name = 'dissolve', seedArg = '1'] = process.argv.slice(2);
+const [name = 'dissolve', seedArg = '1', from = 'corner', HATCH = 'blue', FRAME = 'orange'] = process.argv.slice(2);
+if (!['corner', 'centre'].includes(from)) throw new Error(`from must be corner or centre, not ${from}`);
 const r = rng(Number(seedArg));
 const d = newDrawing(); d.grid.n = 12;                               // 1.67 mm fine spacing: dense hatching
 const L = layout(d), n = L.n;
-const HATCH = 'blue', FRAME = 'orange';
+for (const p of [HATCH, FRAME]) if (!d.pens.some((q) => q.id === p)) throw new Error(`no pen ${p}: ${d.pens.map((q) => q.id).join(', ')}`);
 const clamp = (x) => Math.max(0, Math.min(1, x));
 
 // Hatch lines inside a tile, local coordinates 1..n-1, each line as [start, end]; serpentine order.
@@ -33,7 +35,9 @@ function hatchLines(dir) {
 
 let hatched = 0, framed = 0;
 for (let tj = 0; tj < L.rows; tj++) for (let ti = 0; ti < L.cols; ti++) {
-  const t = (ti / (L.cols - 1) + tj / (L.rows - 1)) / 2;            // 0 top left .. 1 bottom right
+  const u = ti / (L.cols - 1), v = tj / (L.rows - 1);
+  const t = from === 'corner' ? (u + v) / 2                         // 0 top left .. 1 bottom right
+    : Math.hypot(u - 0.5, v - 0.5) / Math.SQRT1_2;                   // 0 centre .. 1 corners
   const fill = clamp(1.45 - 1.75 * t + (r() - 0.5) * 0.55);
   const a = ti * n, b = tj * n;
 
