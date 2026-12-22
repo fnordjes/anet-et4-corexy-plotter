@@ -173,8 +173,10 @@ uses nearly the full drawing area, so it needs paper larger than A4, such as A3.
 **To plot one:** send `*-1-….gcode` (lighter pen), change the pen without moving the sheet, send
 `*-2-….gcode` (darker pen), then `*-3-sign.gcode` (black ballpoint). The files use pen up 65 / down 95.
 
-**Alignment sheet:** `template/template.gcode` draws the largest drawing area (216 × 331 mm) and corner
-marks for A4 and A5 portrait, both with their front-left corner at 0,0. It needs paper larger than A4.
+**Alignment sheet:** `template/template.gcode` (`python template.py`) draws the largest safe drawing area
+(X 0…214, Y −28…300, the travel `rescale.py` checks), corner marks for A4 and A5 portrait, both with their
+front-left corner at 0,0, and a CD guide: a 120 mm circle for the disc's edge, the 15 mm hole and a cross,
+centred on the A4 sheet at 105, 148.5. It needs paper larger than A4 (A3).
 
 **To rebuild everything:** `npm install`, set up `pipeline/.venv`, then `bash make.sh`.
 
