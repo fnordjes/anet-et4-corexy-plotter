@@ -86,7 +86,9 @@ def trace_ink(ink, w):
     """Pen strokes for a mask of ink, with a pen w px wide: (lines, fills).
 
     Areas wider than three pen widths, and small round blobs wider than 2.6 (pupils), are solid: they are filled
-    with nested outlines one pen width apart.
+    with nested outlines one pen width apart. A shape that is mostly thinner (a bold letter, thick only in a
+    stretch of its stem) is traced as a line instead, and so is a pupil-sized spot with a thick stroke going on
+    from it.
     Everything else is traced along its middle (skeleton_paths); small dots become tiny circles.
     """
     ink = np.asarray(ink, bool)
@@ -99,7 +101,19 @@ def trace_ink(ink, w):
                if max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) <= 2 * w]
     def grow(m, r): return cv2.dilate(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(2 * r) + 1,) * 2)) > 0
     # a blob's middle (dt > 1.3 w) lies a little further from its edge than a big area's: grow it 3 px more
-    solid = (grow(core, w) | grow(np.isin(lab, compact), w + 3)) & ink
+    solid = grow(core, w) & ink
+    # a shape that is only thick in a few places (a bold letter's stem) is traced as a line all along: filling
+    # just the thick stretch leaves loops in the middle of the stroke
+    clab, cn = ndimage.label(ink, structure=np.ones((3, 3)))
+    if cn:
+        frac = ndimage.sum(solid, clab, range(1, cn + 1)) / ndimage.sum(ink, clab, range(1, cn + 1))
+        solid &= np.isin(clab, 1 + np.nonzero(frac >= 0.5)[0])
+    # likewise a pupil-sized spot from which a thick stroke carries on is part of that stroke; a pupil only
+    # touches thin outlines
+    for i in compact:
+        blob = grow(lab == i, w + 3) & ink
+        ring = grow(blob, w) & ink & ~blob
+        if not ring.any() or dt[ring].max() <= w: solid |= blob
     lines = skeleton_paths(ink & ~solid, dot=max(2.0, w))
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     fill, cur = [], cv2.erode(solid.astype(np.uint8), k, iterations=max(1, round(w / 2)))

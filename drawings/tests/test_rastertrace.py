@@ -1,6 +1,7 @@
 import math, sys
 from pathlib import Path
 import numpy as np
+from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rastertrace import skeleton_paths
 
@@ -53,3 +54,42 @@ def test_outline_as_wide_as_a_pupil_stays_one_line():
     m = np.zeros((60, 200), bool); m[25:35, 10:190] = True              # 10 px wide stroke, pen 6 px
     lines, fill = trace_ink(m, 6)
     assert len(lines) == 1 and not fill
+
+
+def test_stroke_with_a_short_thick_middle_stays_one_line():
+    # a bold letter stem: thin at both ends, only a short stretch in the middle wider than three pen widths;
+    # filling that stretch and tracing the rest leaves loops in the middle of the stroke
+    from rastertrace import trace_ink
+    m = np.zeros((60, 220), bool); m[26:34, 10:210] = True              # 8 px stroke, pen 6 px
+    m[19:41, 95:125] = True                                             # 22 px wide for 30 px
+    lines, fill = trace_ink(m, 6)
+    assert not fill and len(lines) == 1
+
+
+def test_large_solid_area_is_filled():
+    from rastertrace import trace_ink
+    m = np.zeros((100, 100), bool); m[20:80, 20:80] = True
+    lines, fill = trace_ink(m, 6)
+    assert fill
+    assert len(lines) <= 1 and sum(math.dist(a, b) for p in lines for a, b in zip(p, p[1:])) <= 240   # at most its outline
+
+
+def test_stem_with_a_round_thick_spot_is_not_a_pupil():
+    # the thick spot is pupil-sized, but it sits in a long stroke: trace the stroke, don't fill the spot
+    from rastertrace import trace_ink
+    m = np.zeros((60, 220), bool); m[22:38, 10:210] = True              # 16 px stroke (a bold letter), pen 6 px
+    yy, xx = np.mgrid[:60, :220]; m |= np.hypot(xx - 110, yy - 30) <= 10 # 20 px round spot
+    lines, fill = trace_ink(m, 6)
+    assert not fill and len(lines) == 1
+
+
+def test_pupil_touching_the_eye_outline_is_still_filled():
+    from rastertrace import trace_ink
+    import cv2
+    yy, xx = np.mgrid[:80, :120]
+    m = cv2.ellipse(np.zeros((80, 120), np.uint8), (60, 40), (40, 22), 0, 0, 360, 1, 4) > 0   # eye outline, 4 px
+    m |= np.hypot(xx - 30, yy - 40) <= 9                                # pupil against its left edge
+    assert ndimage.label(m)[1] == 1
+    lines, fill = trace_ink(m, 6)
+    assert fill and all(math.dist(q, (30, 40)) < 12 for p in fill for q in p)
+    assert lines                                                        # the outline is still drawn
