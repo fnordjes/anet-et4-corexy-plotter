@@ -178,6 +178,20 @@ uses nearly the full drawing area, so it needs paper larger than A4, such as A3.
 front-left corner at 0,0, and a CD guide: a 120 mm circle for the disc's edge, the 15 mm hole and a cross,
 centred on the A4 sheet at 105, 148.5. It needs paper larger than A4 (A3).
 
+**CD labels and sleeves from line art:** `rastertrace.py` turns a black-and-white mask into pen strokes (one
+line along the middle of each stroke, small dots as tiny circles, solid areas and pupils filled with nested
+outlines). Three scripts use it, all placing the result on the alignment sheet's CD guide:
+- `cdtrace.py <image> [name] [clear=20] [pen=0.35] [fit=squeeze|cut] [reach]`: a round CD drawing (black line
+  art, the disc drawn in a square image) scaled to 120 mm. `cut` drops what lies inside the clear hub; `squeeze`
+  moves it outwards instead.
+- `colortrace.py <image> [name] [size=120] [pen=0.35]`: coloured line art (a CD case insert, 120 x 120 mm with
+  crop marks), one SVG per colour, black last.
+- `pennypepper.py <cut-out.xcf>`: a title lettering cut out in GIMP, a striped ring round the hole and a label
+  along the rim.
+
+Their output folders (`pennypepper*/`) trace a published cover and are kept out of the repository (`.gitignore`).
+Real plot times of these many-short-stroke traces are about twice `gcode.py`'s estimate.
+
 **To rebuild everything:** `npm install`, set up `pipeline/.venv`, then `bash make.sh`.
 
 Two colours only line up if both files keep the same origin, so `gcode.py` doesn't fit them to the

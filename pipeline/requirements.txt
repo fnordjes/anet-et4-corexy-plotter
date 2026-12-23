@@ -1,3 +1,5 @@
 vpype>=1.14
 vpype-gcode>=0.13
 pytest
+opencv-python-headless>=5.1
+scikit-image>=0.26
