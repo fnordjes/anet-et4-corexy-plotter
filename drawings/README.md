@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope | Pipes | Interference | Blocks | Ringed | Evening House |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) | ![Pipes](pipes/a3/preview.svg) | ![Interference](interference/preview.svg) | ![Blocks](blocks/preview.svg) | ![Ringed](ringed/preview.svg) | ![Evening House](house/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope | Pipes | Interference | Blocks | Ringed | Evening House | Octave | Vortex Burst | Smiley Crowd | Tribar | Impossible Cube | Penrose Stairs | Metamorphosis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) | ![Pipes](pipes/a3/preview.svg) | ![Interference](interference/preview.svg) | ![Blocks](blocks/preview.svg) | ![Ringed](ringed/preview.svg) | ![Evening House](house/preview.svg) | ![Octave](octave/preview.svg) | ![Vortex Burst](vortex/preview.svg) | ![Smiley Crowd](smileys/preview.svg) | ![Tribar](tribar/preview.svg) | ![Impossible Cube](impcube/preview.svg) | ![Penrose Stairs](stairs/preview.svg) | ![Metamorphosis](metamorph/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -169,6 +169,33 @@ round for the red pen.
 **Sleeper** is a person asleep under a blanket, from a cloth simulation (`sleeper/cloth.py`). The
 highlights are text marker (plotted twice for a stronger colour), the fabric is black uni-ball. It
 uses nearly the full drawing area, so it needs paper larger than A4, such as A3.
+
+**The eight-pen series** is for a set of eight uni-ball eye fine rollerballs (UB-157: black, violet, blue,
+light blue, green, orange, red, pink) on white A4, 120 g/m² or heavier. Each folder holds the generator
+(`<name>/<name>.py`, deterministic), its eight-layer source (`<name>-source.svg`, one Inkscape layer per pen, made in a
+Claude chat), and `split_layers.py` turns that into one plot SVG per pen, `<name>-<n>-<colour>`. No two colours
+overlap or cross, so the order of the pens doesn't matter for smearing; plot the dark pens last. Filled areas are
+hatched 0.8 to 1.8 mm apart, dots are tight spirals of at most 2 mm radius, so the liquid ink doesn't pool. Liquid ink
+skips when it is pushed hard: if lines break up, plot slower than F2400. Shapely is needed (`pip install shapely`).
+- **Octave** (`octave/octave.py`): eight nested guilloché braids, one per pen, over a band of flowing waves.
+- **Vortex Burst** (`vortex/vortex.py`, seed 7): evenly spaced streamlines (Jobard–Lefer, 1.15 mm apart) in a field of a
+  burst plus nine vortices; each line changes pen with its distance from the burst, black only in the vortex eyes.
+- **Smiley Crowd** (`smileys/smileys.py`, seed 25): 93 circle-packed, hand-drawn smileys, happy, surprised (!) or
+  confused (?), with doodled stars in the gaps; every line has a slight tremor and circles overshoot their start.
+- **Tribar** (`tribar/tribar.py`): a Reutersvärd/Penrose triangle of 19 isometric cubes on tumbling blocks. Visible
+  faces are worked out pairwise (face minus every block in front of it), and the lie is one exception in that rule:
+  the first two cubes of one bar count as in front of the far end of the third. Faces are hatched by direction
+  (light blue, blue, violet), outlines black, background green with orange and pink, frame red.
+- **Impossible Cube** (`impcube/impcube.py`): Escher's cube as a frame of 12 beams of small cubes in an orthographic
+  (not isometric) view; the beam down the back corner passes in front of the top front beam. `--list` shows the
+  beam pairs that cross in the picture; the number of the one to flip is the argument (default 12). Same pens as
+  Tribar; the background's hatched face turns with each 22 mm ring, so the blocks seem to flip.
+- **Penrose Stairs** (`stairs/stairs.py`): 34 steps around a ring, always up. The loop's gap in 3D points along
+  (1,1,1), which an isometric view can't see; depth is compared between neighbouring copies around the loop. The
+  rise per step is fixed by the flights, (a−c)/(2(a+c)), so steeper steps mean a smaller courtyard. Orange treads,
+  red and violet sides, black outlines, on a blue checkerboard floor hatched light blue and green, pink frame.
+- **Metamorphosis** (`metamorph/metamorph.py`), after Escher: red/blue squares bend into interlocking tiles,
+  dissolve into dots, regrow as green/orange/violet hexagons (properly three-coloured) and fold into cubes.
 
 **To plot one:** send `*-1-….gcode` (lighter pen), change the pen without moving the sheet, send
 `*-2-….gcode` (darker pen), then `*-3-sign.gcode` (black ballpoint). The files use pen up 65 / down 95.

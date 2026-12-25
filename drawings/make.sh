@@ -128,3 +128,10 @@ for f in interference/a3/interference-a3src-*; do mv "$f" "${f/a3src/a3}"; done
 # Herzkurve, the Graphomat companion (A4), and on A3 (scaled 1.15: the square just fits the travel)
 $PY graphomat/herzkurve.py && $PY preview.py graphomat/preview-herzkurve.svg graphomat/herzkurve.gcode=#111=.4
 $PY rescale.py 1.15 105 146 107 145 297 420 -41.5 -65 graphomat/a3 graphomat/a3/preview-herzkurve.svg "graphomat/herzkurve.gcode=#111=.4" && mv -f graphomat/a3/herzkurve.gcode graphomat/a3/herzkurve-a3.gcode
+# The eight-pen series (uni-ball eye fine set, white A4): generator -> 8-layer source -> one SVG and G-code per pen
+for n in octave vortex smileys tribar impcube stairs metamorph; do
+  $PY $n/$n.py >/dev/null
+  $PY split_layers.py $n/$n-source.svg $n/$n
+  $PY gcode.py $n/$n-[1-8]-*.svg
+  $PY preview.py $n/preview.svg $(for s in $n/$n-[1-8]-*.svg; do echo "${s%.svg}.gcode=$(grep -o 'stroke="#[0-9a-f]*"' $s | head -1 | cut -d'"' -f2)=.5"; done)
+done
