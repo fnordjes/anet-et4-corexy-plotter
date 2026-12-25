@@ -4,9 +4,9 @@ Two-colour drawings, and Graphomat in black only. Dissolve, Summit, Drift, Bloom
 the engine of [cube-scene-editor](https://github.com/fnordjes/cube-scene-editor), and the
 `*-scene.json` files open there. Nearly every face is hatched as one continuous folded line.
 
-| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope | Pipes | Interference | Blocks | Ringed | Evening House | Octave | Vortex Burst | Smiley Crowd | Tribar | Impossible Cube | Penrose Stairs | Metamorphosis |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) | ![Pipes](pipes/a3/preview.svg) | ![Interference](interference/preview.svg) | ![Blocks](blocks/preview.svg) | ![Ringed](ringed/preview.svg) | ![Evening House](house/preview.svg) | ![Octave](octave/preview.svg) | ![Vortex Burst](vortex/preview.svg) | ![Smiley Crowd](smileys/preview.svg) | ![Tribar](tribar/preview.svg) | ![Impossible Cube](impcube/preview.svg) | ![Penrose Stairs](stairs/preview.svg) | ![Metamorphosis](metamorph/preview.svg) |
+| Dissolve | Summit | Drift | Sleeper | Bloom | Aerial | Graphomat | Quarry | Good Knot | Starry Knot | Breakout | Disassociate | Stereo Swarm | Blueprint | Stack | Topple | Eismeer | Maze | Omniscope | Pipes | Interference | Blocks | Ringed | Evening House | Octave | Vortex Burst | Smiley Crowd | Tribar | Impossible Cube | Penrose Stairs | Metamorphosis | Metamorphosis II |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ![Dissolve](dissolve/preview.svg) | ![Summit](summit/preview.svg) | ![Drift](drift/preview.svg) | ![Sleeper](sleeper/preview.svg) | ![Bloom](bloom/preview.svg) | ![Aerial](aerial/preview.svg) | ![Graphomat](graphomat/preview.svg) | ![Quarry](quarry/preview.svg) | ![Good Knot](knot/preview.svg) | ![Starry Knot](starry/preview.svg) | ![Breakout](breakout/preview.svg) | ![Disassociate](disassociate/preview.svg) | ![Stereo Swarm](stereo/preview.svg) | ![Blueprint](blueprint/preview.svg) | ![Stack](stack/preview.svg) | ![Topple](topple/falling-preview.svg) | ![Eismeer](eismeer/preview.svg) | ![Maze](maze/preview.svg) | ![Omniscope](omniscope/preview.svg) | ![Pipes](pipes/a3/preview.svg) | ![Interference](interference/preview.svg) | ![Blocks](blocks/preview.svg) | ![Ringed](ringed/preview.svg) | ![Evening House](house/preview.svg) | ![Octave](octave/preview.svg) | ![Vortex Burst](vortex/preview.svg) | ![Smiley Crowd](smileys/preview.svg) | ![Tribar](tribar/preview.svg) | ![Impossible Cube](impcube/preview.svg) | ![Penrose Stairs](stairs/preview.svg) | ![Metamorphosis](metamorph/preview.svg) | ![Metamorphosis II](metamorph2/preview.svg) |
 
 **Aerial** is a scene made in the editor: orange outlines (a finer pen is crisper), with the shadows as
 dark folded lines.
@@ -196,6 +196,10 @@ skips when it is pushed hard: if lines break up, plot slower than F2400. Shapely
   red and violet sides, black outlines, on a blue checkerboard floor hatched light blue and green, pink frame.
 - **Metamorphosis** (`metamorph/metamorph.py`), after Escher: red/blue squares bend into interlocking tiles,
   dissolve into dots, regrow as green/orange/violet hexagons (properly three-coloured) and fold into cubes.
+- **Metamorphosis II** (`metamorph2/metamorph2.py`), diagonally from the top left: a triangle grid bends into
+  interlocking tiles (shared S-curved edges), the downward tiles spin away and vanish, the upward ones turn into a
+  pinwheel, round off into circles and unwind into spirals of alternating sense; the colour drifts red, orange,
+  pink, violet, blue, light blue, green. Changing shapes keep 0.8 mm from each other, the whole tiles and the frame.
 
 **To plot one:** send `*-1-….gcode` (lighter pen), change the pen without moving the sheet, send
 `*-2-….gcode` (darker pen), then `*-3-sign.gcode` (black ballpoint). The files use pen up 65 / down 95.

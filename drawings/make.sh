@@ -129,7 +129,7 @@ for f in interference/a3/interference-a3src-*; do mv "$f" "${f/a3src/a3}"; done
 $PY graphomat/herzkurve.py && $PY preview.py graphomat/preview-herzkurve.svg graphomat/herzkurve.gcode=#111=.4
 $PY rescale.py 1.15 105 146 107 145 297 420 -41.5 -65 graphomat/a3 graphomat/a3/preview-herzkurve.svg "graphomat/herzkurve.gcode=#111=.4" && mv -f graphomat/a3/herzkurve.gcode graphomat/a3/herzkurve-a3.gcode
 # The eight-pen series (uni-ball eye fine set, white A4): generator -> 8-layer source -> one SVG and G-code per pen
-for n in octave vortex smileys tribar impcube stairs metamorph; do
+for n in octave vortex smileys tribar impcube stairs metamorph metamorph2; do
   $PY $n/$n.py >/dev/null
   $PY split_layers.py $n/$n-source.svg $n/$n
   $PY gcode.py $n/$n-[1-8]-*.svg
