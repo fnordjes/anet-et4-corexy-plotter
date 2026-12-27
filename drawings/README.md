@@ -190,10 +190,17 @@ skips when it is pushed hard: if lines break up, plot slower than F2400. Shapely
   of plotting plus the pen changes. **On A3** (`tribar/a3/`, 12 % larger, the most the travel
   allows): lay the sheet like Quarry on A3; margins about 42 mm at the sides, 55 mm top and bottom.
   Plotted on A3 on 2026-12-27 in 46 min. Seat every pen the same way in the holder: a small offset uses up the gap.
-- **Impossible Cube** (`impcube/impcube.py`): Escher's cube as a frame of 12 beams of small cubes in an orthographic
-  (not isometric) view; the beam down the back corner passes in front of the top front beam. `--list` shows the
-  beam pairs that cross in the picture; the number of the one to flip is the argument (default 12). Same pens as
-  Tribar; the background's hatched face turns with each 22 mm ring, so the blocks seem to flip.
+- **Impossible Cube** (`impcube/impcube.py`): Escher's cube as a frame of 12 beams of small cubes, standing on a
+  corner and seen straight at one edge, so its left and right halves mirror each other. The beams cross twice beside
+  the middle; on the left the back beam passes in front. `--list` shows the beam pairs that cross in the picture; the
+  number of the one to flip is the argument (default 2, 6 for the right side). The view (`AZ`, `EL`) is chosen so
+  that every window is big enough for the background. Folded hatching as on Tribar, colours the other way round:
+  a warm cube (red, pink, orange) on cool blocks (blue lines, light blue and green), frame violet. The background's
+  hatched face turns with each 22 mm ring, so the blocks seem to flip. About 1 h of plotting. **On A3**
+  (`impcube/a3/`, 12 % larger): lay the sheet like Quarry on A3. Pens in the order violet, orange, pink, light blue,
+  green, red, blue, black. `penmarks.py` made the `-test-` files, marks in the margin below the frame: violet draws
+  boxes, then every pen draws a cross in its own box before its layer. If it is off centre, reseat the pen and send
+  the `-again` file, which uses the second row. Plotted on A3 on 2026-12-27 in 56 min.
 - **Penrose Stairs** (`stairs/stairs.py`): 34 steps around a ring, always up. The loop's gap in 3D points along
   (1,1,1), which an isometric view can't see; depth is compared between neighbouring copies around the loop. The
   rise per step is fixed by the flights, (a−c)/(2(a+c)), so steeper steps mean a smaller courtyard. Orange treads,

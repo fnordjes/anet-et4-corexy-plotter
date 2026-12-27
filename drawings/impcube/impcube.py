@@ -1,10 +1,16 @@
-"""Escher-style impossible cube: a frame of small cubes where one back beam
-passes in FRONT of a front beam. Same hatch-shading style, A4, 8 pens."""
+"""Escher-style impossible cube standing on a corner: a frame of small cubes where one back beam
+passes in FRONT of a front beam. Same folded hatching as tribar.py, A4, 8 pens.
+
+Usage: python impcube.py [crossing]     --list shows the beam pairs that cross in the picture"""
 from pathlib import Path
 import math, sys
-from shapely.geometry import Polygon, LineString, box
+from shapely.geometry import Polygon, box
 from shapely.ops import unary_union, linemerge
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import hatchkit
+from strokes import chain
 
+INSET = 0.7                                   # hatching to outline, and background to the frame (mm)
 W, H = 210, 297
 PENS = [("1-black", "#1a1a1a"), ("2-violet", "#5b3a8c"), ("3-blue", "#1d4f9a"),
         ("4-light-blue", "#1fa3df"), ("5-green", "#1e8a47"), ("6-orange", "#ec6a24"),
@@ -12,23 +18,35 @@ PENS = [("1-black", "#1a1a1a"), ("2-violet", "#5b3a8c"), ("3-blue", "#1d4f9a"),
 BLACK, VIOLET, BLUE, LBLUE, GREEN, ORANGE, RED, PINK = range(8)
 layers = {i: [] for i in range(8)}
 
-# ---------- camera: orthographic, generic (not isometric) ---------------------
-V = (1.0, 0.62, 0.78)                         # towards the viewer
-n = math.sqrt(sum(c * c for c in V)); V = tuple(c / n for c in V)
-RIGHT = (-V[1], V[0], 0.0); n = math.hypot(*RIGHT); RIGHT = tuple(c / n for c in RIGHT)
-UP = (V[1] * RIGHT[2] - V[2] * RIGHT[1], V[2] * RIGHT[0] - V[0] * RIGHT[2], V[0] * RIGHT[1] - V[1] * RIGHT[0])
+# ---------- camera: orthographic, the cube's space diagonal (1,1,1) points up ----
+AZ, EL = 0.0, math.radians(5)                 # turn around the diagonal (0: left and right mirror each other); height of the eye
 dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+mix = lambda s, a, t, b: tuple(s * p + t * q for p, q in zip(a, b))
+DIAG = (1 / math.sqrt(3),) * 3
+H1, H2 = (1 / math.sqrt(6), 1 / math.sqrt(6), -2 / math.sqrt(6)), (1 / math.sqrt(2), -1 / math.sqrt(2), 0.0)
+LEVEL = mix(math.cos(AZ), H1, math.sin(AZ), H2)
+V = mix(math.cos(EL), LEVEL, math.sin(EL), DIAG)       # towards the viewer
+UP = mix(-math.sin(EL), LEVEL, math.cos(EL), DIAG)
+RIGHT = (UP[1] * V[2] - UP[2] * V[1], UP[2] * V[0] - UP[0] * V[2], UP[0] * V[1] - UP[1] * V[0])
 proj = lambda p: (dot(p, RIGHT), -dot(p, UP))
+AXES = ("xface", "yface", "zface")
 
 
-def faces3d(x, y, z):
-    return {"top":   [(x, y, z + 1), (x + 1, y, z + 1), (x + 1, y + 1, z + 1), (x, y + 1, z + 1)],
-            "xface": [(x + 1, y, z), (x + 1, y + 1, z), (x + 1, y + 1, z + 1), (x + 1, y, z + 1)],
-            "yface": [(x, y + 1, z), (x + 1, y + 1, z), (x + 1, y + 1, z + 1), (x, y + 1, z + 1)]}
+def faces3d(x, y, z, view=V):
+    """The three faces of a unit cube that look towards the viewer."""
+    out = {}
+    for i, name in enumerate(AXES):
+        j, k = [a for a in range(3) if a != i]
+        pts = []
+        for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
+            q = [x, y, z]; q[i] += view[i] > 0; q[j] += u; q[k] += v
+            pts.append(tuple(q))
+        out[name] = pts
+    return out
 
 
 # ---------- the frame: 12 beams of cubes --------------------------------------
-N = 12
+N = 12                                        # with this view no window is too small for the background
 cubes = {}
 for x in range(N + 1):
     for y in range(N + 1):
@@ -45,8 +63,8 @@ for x in range(N + 1):
 raw = [proj(p) for c in cubes for f in faces3d(*c).values() for p in f]
 minx, maxx = min(p[0] for p in raw), max(p[0] for p in raw)
 miny, maxy = min(p[1] for p in raw), max(p[1] for p in raw)
-S = min(170 / (maxx - minx), 200 / (maxy - miny))
-OX, OY = W / 2 - S * (minx + maxx) / 2, 148 - S * (miny + maxy) / 2
+S = min(172 / (maxx - minx), 235 / (maxy - miny))
+OX, OY = W / 2 - S * (minx + maxx) / 2, H / 2 - S * (miny + maxy) / 2
 scr = lambda p: (OX + S * proj(p)[0], OY + S * proj(p)[1])
 
 info = []
@@ -66,7 +84,7 @@ if "--list" in sys.argv:
     for k, (a, b) in enumerate(cross):
         print(k, a, b, round(beam_poly[a].intersection(beam_poly[b]).area))
     sys.exit()
-FLIP = cross[int(sys.argv[1]) if len(sys.argv) > 1 else 12]   # 12 = back vertical beam over top front beam
+FLIP = cross[int(sys.argv[1]) if len(sys.argv) > 1 else 2]    # 2 = back beam over the front beam on the left, 6 = on the right
 
 
 def in_front(a, b):
@@ -86,52 +104,39 @@ silhouette = unary_union([i[3] for i in info])
 
 
 # ---------- drawing helpers -----------------------------------------------------
-def hatch(geom, angle_deg, spacing):
-    if geom.is_empty:
-        return []
-    a = math.radians(angle_deg)
-    d, nn = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
-    x0, y0, x1, y1 = geom.bounds
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    R = math.hypot(x1 - x0, y1 - y0) / 2 + 1
-    out, k, t = [], 0, -R
-    while t <= R:
-        px, py = cx + nn[0] * t, cy + nn[1] * t
-        seg = geom.intersection(LineString([(px - d[0] * R, py - d[1] * R), (px + d[0] * R, py + d[1] * R)]))
-        parts = [seg] if seg.geom_type == "LineString" else list(getattr(seg, "geoms", []))
-        parts = [list(p.coords) for p in parts if p.geom_type == "LineString" and p.length > 0.3]
-        if k % 2:
-            parts = [p[::-1] for p in parts[::-1]]
-        out += parts
-        t += spacing; k += 1
-    return out
-
-
-def outline(polys):
+def outline(polys, clear=None):
+    """Every edge once, joined into long strokes; clear is an area the lines stay out of."""
     lines = unary_union([p.boundary for p in polys])
+    if clear is not None:
+        lines = lines.difference(clear)
     merged = linemerge(lines) if lines.geom_type != "LineString" else lines
     gs = [merged] if merged.geom_type == "LineString" else list(merged.geoms)
-    return [list(g.coords) for g in gs if g.length > 0.2]
+    return chain([list(g.coords) for g in gs])
 
 
-def edge_angle(axis):
+def fit(face, axis, spacing):
+    """Hatch angle along the face's edge in direction axis, and the spacing nearest to the wanted one
+    whose rows exactly fill a whole face."""
     p0, p1 = scr((0, 0, 0)), scr(tuple(1 if i == axis else 0 for i in range(3)))
-    return math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+    height = Polygon([scr(p) for p in faces3d(0, 0, 0)[face]]).area / math.dist(p0, p1) - 2 * INSET
+    return (math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])),
+            0.999 * height / max(1, round(height / spacing)))
 
 
-# each face hatched parallel to one of its own edges
-SHADE = {"top": (LBLUE, edge_angle(0), 1.7), "yface": (BLUE, edge_angle(2), 1.05),
-         "xface": (VIOLET, edge_angle(1), 0.8)}
+# each face is one folded stroke, parallel to one of its own edges
+# warm cube on a cool background: the counterpart of tribar.py
+SHADE = {"zface": (ORANGE, *fit("zface", 0, 1.7)), "yface": (PINK, *fit("yface", 2, 1.05)),
+         "xface": (RED, *fit("xface", 2, 0.8))}
 for fname, poly in visible:
     pen, ang, sp = SHADE[fname]
-    layers[pen] += hatch(poly.buffer(-0.45), ang, sp)
+    layers[pen] += hatchkit.hatch(poly, sp, ang, INSET)
 layers[BLACK] += outline([p for _, p in visible])
 
 # ---------- background: Escher-ish rhombille stars radiating from the middle -----
 FRAME = box(12, 12, W - 12, H - 12)
 keep_out = silhouette.buffer(2.2)
 free = FRAME.difference(keep_out)
-free = unary_union([g for g in getattr(free, "geoms", [free]) if g.area > 120])  # skip slivers
+free = unary_union([g for g in getattr(free, "geoms", [free]) if g.area > 15])  # skip slivers
 C30 = math.cos(math.pi / 6)
 s2 = 7.0
 iso = lambda p: (W / 2 + s2 * (p[0] - p[1]) * C30, H / 2 + s2 * ((p[0] + p[1]) * .5 - p[2]))
@@ -142,20 +147,21 @@ for a in range(-40, 41):
         cx, cy = iso((a, b, c))
         if not (-15 < cx < W + 15 and -15 < cy < H + 15):
             continue
-        for fname, pts in faces3d(a, b, c).items():
+        for fname, pts in faces3d(a, b, c, (1, 1, 1)).items():
             poly = Polygon([iso(p) for p in pts]).intersection(free)
-            if poly.area > 0.3:
+            if poly.area > 1e-3:
                 bg.append((fname, poly, math.hypot(cx - W / 2, cy - H / 2)))
 for fname, poly, r in bg:
     # concentric bands: which face gets hatched rotates every ring -> blocks seem to flip
     ring = int(r / 22) % 3
-    if fname == ("top", "xface", "yface")[ring]:
-        layers[ORANGE] += hatch(poly.buffer(-0.4), 90, 1.3)
-    elif fname == ("xface", "yface", "top")[ring]:
-        layers[PINK] += hatch(poly.buffer(-0.4), 30, 1.7)
-layers[GREEN] += outline([p for _, p, _ in bg])
+    if fname == ("zface", "xface", "yface")[ring]:
+        layers[LBLUE] += hatchkit.hatch(poly, 1.16, -30 if fname == "zface" else 90, INSET)    # 5 rows fill a whole face
+    elif fname == ("xface", "yface", "zface")[ring]:
+        layers[GREEN] += hatchkit.hatch(poly, 1.55, -30 if fname == "xface" else 30, INSET)    # 4 rows
+# the violet frame is the background's edge, so blue stops short of it
+layers[BLUE] += outline([p for _, p, _ in bg], FRAME.boundary.buffer(INSET))
 for inset in (12, 10.2):
-    layers[RED].append([(inset, inset), (W - inset, inset), (W - inset, H - inset), (inset, H - inset), (inset, inset)])
+    layers[VIOLET].append([(inset, inset), (W - inset, inset), (W - inset, H - inset), (inset, H - inset), (inset, inset)])
 
 
 # ---------- output ------------------------------------------------------------
