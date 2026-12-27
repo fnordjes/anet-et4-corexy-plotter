@@ -1,8 +1,14 @@
 """Impossible Reutersvärd/Penrose cube triangle on a tumbling-blocks field. A4, 8 pens."""
 from pathlib import Path
 import math
-from shapely.geometry import Polygon, LineString, MultiLineString, box
+import sys
+from shapely.geometry import Polygon, box
 from shapely.ops import unary_union, linemerge
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import hatchkit
+from strokes import chain
+
+INSET = 0.7                                  # hatching to outline, and green to the red frame (mm)
 
 W, H = 210, 297
 C30 = math.cos(math.pi / 6)
@@ -75,41 +81,22 @@ silhouette = unary_union([c[3] for c in cube_faces])
 
 
 # ---------- hatching ------------------------------------------------------------
-def hatch(geom, angle_deg, spacing):
-    if geom.is_empty:
-        return []
-    a = math.radians(angle_deg)
-    d, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
-    x0, y0, x1, y1 = geom.bounds
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    R = math.hypot(x1 - x0, y1 - y0) / 2 + 1
-    out, k = [], 0
-    t = -R
-    while t <= R:
-        px, py = cx + n[0] * t, cy + n[1] * t
-        ln = LineString([(px - d[0] * R, py - d[1] * R), (px + d[0] * R, py + d[1] * R)])
-        seg = geom.intersection(ln)
-        parts = [seg] if seg.geom_type == "LineString" else list(getattr(seg, "geoms", []))
-        parts = [list(p.coords) for p in parts if p.geom_type == "LineString" and p.length > 0.3]
-        if k % 2:
-            parts = [p[::-1] for p in parts[::-1]]
-        out += parts
-        t += spacing; k += 1
-    return out
-
-
-def outline(polys):
+def outline(polys, clear=None):
+    """Every edge once, joined into long strokes; clear is an area the lines stay out of."""
     lines = unary_union([p.boundary for p in polys])
+    if clear is not None:
+        lines = lines.difference(clear)
     merged = linemerge(lines) if lines.geom_type != "LineString" else lines
     gs = [merged] if merged.geom_type == "LineString" else list(merged.geoms)
-    return [list(g.coords) for g in gs if g.length > 0.2]
+    return chain([list(g.coords) for g in gs])
 
 
 # triangle: shaded by direction, like Escher's lithographs
-SHADE = {"top": (LBLUE, 60, 1.7), "left": (BLUE, -60, 1.05), "right": (VIOLET, 0, 0.8)}
+# one folded stroke per face; the spacings make 10, 16 and 21 rows fill a whole face
+SHADE = {"top": (LBLUE, 60, 1.74), "left": (BLUE, -60, 1.045), "right": (VIOLET, 0, 0.784)}
 for fname, poly in visible:
     pen, ang, sp = SHADE[fname]
-    layers[pen] += hatch(poly.buffer(-0.45), ang, sp)
+    layers[pen] += hatchkit.hatch(poly, sp, ang, INSET)
 layers[BLACK] += outline([p for _, p in visible])
 
 # ---------- tumbling-blocks background (reads as cubes up OR down) ----------
@@ -126,15 +113,17 @@ for a in range(-40, 41):
         for fname, pts in faces3d(a, b, c).items():
             poly = Polygon([scr(p, s=s2, ox=W / 2, oy=H / 2) for p in pts])
             poly = poly.intersection(FRAME).difference(keep_out)
-            if poly.area > 0.3:
+            if poly.area > 1e-3:
                 bg_faces.append((fname, poly))
 
+# each face is one folded stroke
 for fname, poly in bg_faces:
     if fname == "top":
-        layers[ORANGE] += hatch(poly.buffer(-0.4), 60, 1.3)
+        layers[ORANGE] += hatchkit.hatch(poly, 1.16, 60, INSET)   # 5 rows fill a whole face
     elif fname == "left":
-        layers[PINK] += hatch(poly.buffer(-0.4), -60, 1.6)
-layers[GREEN] += outline([p for _, p in bg_faces])
+        layers[PINK] += hatchkit.hatch(poly, 1.55, -60, INSET)    # 4 rows
+# the red frame is the background's edge, so green stops short of it
+layers[GREEN] += outline([p for _, p in bg_faces], FRAME.boundary.buffer(INSET))
 
 # double frame
 for inset in (12, 10.2):

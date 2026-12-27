@@ -186,6 +186,10 @@ skips when it is pushed hard: if lines break up, plot slower than F2400. Shapely
   faces are worked out pairwise (face minus every block in front of it), and the lie is one exception in that rule:
   the first two cubes of one bar count as in front of the far end of the third. Faces are hatched by direction
   (light blue, blue, violet), outlines black, background green with orange and pink, frame red.
+  All faces are one folded stroke each; hatching and the red frame keep 0.7 mm from the outlines. About 50 min
+  of plotting plus the pen changes. **On A3** (`tribar/a3/`, 12 % larger, the most the travel
+  allows): lay the sheet like Quarry on A3; margins about 42 mm at the sides, 55 mm top and bottom.
+  Plotted on A3 on 2026-12-27 in 46 min. Seat every pen the same way in the holder: a small offset uses up the gap.
 - **Impossible Cube** (`impcube/impcube.py`): Escher's cube as a frame of 12 beams of small cubes in an orthographic
   (not isometric) view; the beam down the back corner passes in front of the top front beam. `--list` shows the
   beam pairs that cross in the picture; the number of the one to flip is the argument (default 12). Same pens as
