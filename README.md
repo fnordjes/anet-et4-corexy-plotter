@@ -59,3 +59,8 @@ export the STLs from the `.sc` files, and build the firmware as described in `fi
 Built and assembled; firmware set-up and calibration are in progress. The X/Y limits in the
 firmware come from the CAD and are to be re-measured on the machine (see `docs/assembly.md`,
 section 3).
+
+## License
+
+[MIT](LICENSE), except the `firmware/` folder: it contains configuration files from
+[Marlin](https://github.com/MarlinFirmware/Marlin) and is under the [GPL v3](firmware/LICENSE).
